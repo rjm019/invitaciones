@@ -27,6 +27,23 @@ const launch = () =>
     protocolTimeout: 900000,
   })
 
+/**
+ * Abre la portada (sobre, moño…) y comprueba que se abrió: un clic que cae mientras la
+ * pantalla de espera sigue encima no abre nada, y la comparación quedaría con otra página.
+ */
+export async function openCover(page) {
+  await page.waitForFunction(() => !document.querySelector('.invitation__loader'), { timeout: 300000 })
+  await sleep(1500)
+  const locked = () => page.evaluate(() => document.documentElement.classList.contains('is-scroll-locked'))
+  if (!(await locked())) return
+  for (let attempt = 0; attempt < 5 && (await locked()); attempt++) {
+    const button = await page.$('main > section:first-child button')
+    if (button) await button.click().catch(() => {})
+    await sleep(2000)
+  }
+  if (await locked()) throw new Error('La portada no se abrió')
+}
+
 async function capture(slug, dir) {
   fs.mkdirSync(dir, { recursive: true })
   const browser = await launch()
@@ -54,8 +71,7 @@ async function capture(slug, dir) {
   await page.goto(`${BASE}/e/${slug}`, { waitUntil: 'domcontentloaded', timeout: 300000 })
   await page.waitForSelector('.invitation.is-ready', { timeout: 300000 })
   await page.waitForFunction(() => document.querySelectorAll('main > section').length > 1, { timeout: 300000 })
-  const button = await page.$('main > section:first-child button')
-  if (button) await button.click().catch(() => {})
+  await openCover(page)
   await sleep(14000)
   const count = await page.evaluate(() => document.querySelectorAll('main > section').length)
   for (let i = 0; i < count; i++) {
