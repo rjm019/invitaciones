@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { computed, defineComponent, h } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { computed, defineComponent, h, nextTick } from 'vue'
 import { provideEvent } from '@/composables/useEvent'
 import type { EventConfig, ResolvedSection } from '@/types/event'
 import SectionShell from '../SectionShell.vue'
@@ -33,6 +33,28 @@ function render(section: Partial<ResolvedSection>) {
       },
     }),
   )
+}
+
+// El IntersectionObserver de happy-dom nunca avisa: aquí avisa de inmediato que la sección está
+// cerca, y el ambiente de tela (que espera a acercarse) se monta en el siguiente ciclo.
+async function renderNear(section: Partial<ResolvedSection>) {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private cb: (e: Array<{ isIntersecting: boolean }>) => void) {}
+      observe() {
+        this.cb([{ isIntersecting: true }])
+      }
+      disconnect() {}
+    },
+  )
+  try {
+    const wrapper = render(section)
+    await nextTick()
+    return wrapper
+  } finally {
+    vi.unstubAllGlobals()
+  }
 }
 
 describe('SectionShell: efectos de ambiente (Nueva York)', () => {
@@ -154,6 +176,34 @@ describe('SectionShell: capas de imagen', () => {
 })
 
 describe('SectionShell: efectos de tela y encaje', () => {
+  it('el ambiente de tela no se monta mientras la sección está lejos y se queda al acercarse', async () => {
+    const observers: Array<(e: Array<{ isIntersecting: boolean }>) => void> = []
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: (e: Array<{ isIntersecting: boolean }>) => void) {
+          observers.push(cb)
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    try {
+      const wrapper = render({ effects: ['petals'] })
+      await nextTick()
+      expect(wrapper.find('.ambience').exists()).toBe(false)
+      observers.forEach((cb) => cb([{ isIntersecting: true }]))
+      await nextTick()
+      expect(wrapper.find('.ambience').exists()).toBe(true)
+      observers.forEach((cb) => cb([{ isIntersecting: false }]))
+      await nextTick()
+      expect(wrapper.find('.ambience').exists()).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+
   const ALL = [
     'lace-spin',
     'lace-wave',
@@ -168,8 +218,8 @@ describe('SectionShell: efectos de tela y encaje', () => {
     'tulle-breathe',
   ]
 
-  it('pinta cada capa detrás del contenido y la marca como ambiente', () => {
-    const wrapper = render({ effects: ALL })
+  it('pinta cada capa detrás del contenido y la marca como ambiente', async () => {
+    const wrapper = await renderNear({ effects: ALL })
     expect(wrapper.findAll('.fab-doily')).toHaveLength(2)
     expect(wrapper.findAll('.fab-lace')).toHaveLength(2)
     expect(wrapper.findAll('.fab-draw')).toHaveLength(2)
@@ -191,8 +241,8 @@ describe('SectionShell: efectos de tela y encaje', () => {
     expect(wrapper.findAll('.ambience.fab').length).toBe(layers.length)
   })
 
-  it('el foco que viaja reemplaza al fijo y comparte la viñeta', () => {
-    const wrapper = render({ effects: ['spotlight', 'spotlight-travel'] })
+  it('el foco que viaja reemplaza al fijo y comparte la viñeta', async () => {
+    const wrapper = await renderNear({ effects: ['spotlight', 'spotlight-travel'] })
     expect(wrapper.findAll('.fab--spot')).toHaveLength(1)
     expect(wrapper.find('.fab--spot').classes()).toContain('fab--spot-travel')
   })
@@ -208,8 +258,8 @@ describe('SectionShell: efectos de tela y encaje', () => {
     expect(wrapper.find('.section__content').classes()).toContain('fx-reveal-target')
   })
 
-  it('toda duración y retraso pasa por la velocidad de la invitación', () => {
-    const wrapper = render({ effects: ['petals', 'light-dust', 'pearl-strands', 'lace-spin'] })
+  it('toda duración y retraso pasa por la velocidad de la invitación', async () => {
+    const wrapper = await renderNear({ effects: ['petals', 'light-dust', 'pearl-strands', 'lace-spin'] })
     for (const sel of ['.fab-petal', '.fab-mote', '.fab-doily']) {
       expect(wrapper.find(sel).attributes('style')).toContain('--motion-scale')
     }
@@ -218,8 +268,8 @@ describe('SectionShell: efectos de tela y encaje', () => {
 })
 
 describe('SectionShell: efectos de fiesta mexicana', () => {
-  it('pinta cada capa como ambiente y sin tapar el contenido', () => {
-    const wrapper = render({
+  it('pinta cada capa como ambiente y sin tapar el contenido', async () => {
+    const wrapper = await renderNear({
       effects: ['papel-picado', 'marigold', 'bloom', 'heartbeat', 'music-notes', 'sarape-drift', 'tile-flip'],
     })
     expect(wrapper.findAll('.fab-string')).toHaveLength(2)
@@ -238,8 +288,8 @@ describe('SectionShell: efectos de fiesta mexicana', () => {
     )
   })
 
-  it('juguetes y hilera de juguetes pintan sus dibujos como imagen, detrás del contenido', () => {
-    const wrapper = render({ effects: ['baby-icons', 'baby-strip'] })
+  it('juguetes y hilera de juguetes pintan sus dibujos como imagen, detrás del contenido', async () => {
+    const wrapper = await renderNear({ effects: ['baby-icons', 'baby-strip'] })
     expect(wrapper.findAll('.fab-toy')).toHaveLength(6)
     expect(wrapper.findAll('.fab-toy img')).toHaveLength(6)
     expect(wrapper.findAll('.fab-shelf__toy')).toHaveLength(7)
@@ -252,8 +302,8 @@ describe('SectionShell: efectos de fiesta mexicana', () => {
     for (const layer of wrapper.findAll('.fab')) expect(layer.attributes('aria-hidden')).toBe('true')
   })
 
-  it('su duración y retraso pasan por la velocidad de la invitación', () => {
-    const wrapper = render({ effects: ['papel-picado', 'marigold', 'bloom', 'music-notes', 'tile-flip'] })
+  it('su duración y retraso pasan por la velocidad de la invitación', async () => {
+    const wrapper = await renderNear({ effects: ['papel-picado', 'marigold', 'bloom', 'music-notes', 'tile-flip'] })
     for (const sel of ['.fab-flag', '.fab-marigold', '.fab-bloom', '.fab-note', '.fab-tile']) {
       expect(wrapper.find(sel).attributes('style')).toContain('--motion-scale')
     }
@@ -261,8 +311,8 @@ describe('SectionShell: efectos de fiesta mexicana', () => {
 })
 
 describe('SectionShell: mariachis tocando', () => {
-  it('pinta el trío chico, tocando y con notas que salen de sus instrumentos', () => {
-    const wrapper = render({ effects: ['mariachi-band'] })
+  it('pinta el trío chico, tocando y con notas que salen de sus instrumentos', async () => {
+    const wrapper = await renderNear({ effects: ['mariachi-band'] })
     expect(wrapper.findAll('.ambience.fab')).toHaveLength(1)
     expect(wrapper.find('.mb').classes()).toEqual(expect.arrayContaining(['mb--sm', 'is-playing']))
     expect(wrapper.findAll('.musico')).toHaveLength(3)
@@ -274,8 +324,8 @@ describe('SectionShell: mariachis tocando', () => {
 describe('SectionShell: efectos de baby shower', () => {
   const ALL = ['balloons', 'ribbon-curls', 'bow-tie', 'clouds', 'crib-mobile', 'daisies', 'bubbles', 'goose-walk']
 
-  it('pinta cada capa como ambiente, detrás del contenido', () => {
-    const wrapper = render({ effects: ALL })
+  it('pinta cada capa como ambiente, detrás del contenido', async () => {
+    const wrapper = await renderNear({ effects: ALL })
     expect(wrapper.findAll('.fab-balloon')).toHaveLength(7)
     expect(wrapper.findAll('.fab-curl')).toHaveLength(4)
     expect(wrapper.findAll('.fab-bowtie .rb')).toHaveLength(1)
@@ -296,15 +346,15 @@ describe('SectionShell: efectos de baby shower', () => {
     expect(Math.max(...layers)).toBeLessThan(content)
   })
 
-  it('su duración y retraso pasan por la velocidad de la invitación', () => {
-    const wrapper = render({ effects: ['balloons', 'ribbon-curls', 'clouds', 'daisies', 'bubbles'] })
+  it('su duración y retraso pasan por la velocidad de la invitación', async () => {
+    const wrapper = await renderNear({ effects: ['balloons', 'ribbon-curls', 'clouds', 'daisies', 'bubbles'] })
     for (const sel of ['.fab-balloon', '.fab-curl', '.fab-cloud', '.fab-daisy', '.fab-bubble']) {
       expect(wrapper.find(sel).attributes('style')).toContain('--motion-scale')
     }
   })
 
-  it('el gansito camina con dos globos, uno mirando a cada lado', () => {
-    const wrapper = render({ effects: ['goose-walk'] })
+  it('el gansito camina con dos globos, uno mirando a cada lado', async () => {
+    const wrapper = await renderNear({ effects: ['goose-walk'] })
     const geese = wrapper.findAll('.fab-goose .pg')
     expect(geese[0].classes()).toContain('is-walking')
     expect(geese[0].classes()).not.toContain('pg--flip')
@@ -313,8 +363,8 @@ describe('SectionShell: efectos de baby shower', () => {
 })
 
 describe('SectionShell: guirnalda y cigüeñas', () => {
-  it('la guirnalda es una capa con RibbonGarland, atada solo al entrar', () => {
-    const wrapper = render({ effects: ['garland'] })
+  it('la guirnalda es una capa con RibbonGarland, atada solo al entrar', async () => {
+    const wrapper = await renderNear({ effects: ['garland'] })
     expect(wrapper.find('section').classes()).toContain('fx-garland')
     expect(wrapper.findAll('.fab-garland .rg')).toHaveLength(1)
     expect(wrapper.find('.fab').attributes('aria-hidden')).toBe('true')
@@ -324,8 +374,8 @@ describe('SectionShell: guirnalda y cigüeñas', () => {
     expect(layer).toBeLessThan(content)
   })
 
-  it('dos cigüeñas aleteando: la grande hacia la derecha y la chica, volteada, hacia la izquierda', () => {
-    const wrapper = render({ effects: ['stork-flight'] })
+  it('dos cigüeñas aleteando: la grande hacia la derecha y la chica, volteada, hacia la izquierda', async () => {
+    const wrapper = await renderNear({ effects: ['stork-flight'] })
     expect(wrapper.find('section').classes()).toContain('fx-stork-flight')
     const storks = wrapper.findAll('.fab-stork .fs')
     expect(storks).toHaveLength(2)

@@ -214,6 +214,28 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
           <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
           <feComposite in="d" in2="ga" operator="in" />
         </filter>
+        <!-- mismos primitivos, región ajustada al espacio local de cada pieza chica -->
+        <filter :id="`${fid}-leaf`" filterUnits="userSpaceOnUse" x="-6" y="-16" width="50" height="34">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+          <feComposite in="d" in2="ga" operator="in" />
+        </filter>
+        <filter :id="`${fid}-sprig`" filterUnits="userSpaceOnUse" x="-6" y="-28" width="46" height="36">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+          <feComposite in="d" in2="ga" operator="in" />
+        </filter>
+        <filter :id="`${fid}-daisy`" filterUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+          <feComposite in="d" in2="ga" operator="in" />
+        </filter>
       </defs>
 
       <!-- lazos y colas del centro: bandas de satén, el revés más oscuro -->
@@ -271,7 +293,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
                 :key="`s${n}`"
                 :transform="`translate(${p.x} ${p.y}) rotate(${p.rot}) scale(2)`"
               >
-                <g class="rg__leaf" :style="wag(p.i, s.key as 'l' | 'r')" :filter="`url(#${fid})`">
+                <g class="rg__leaf" :style="wag(p.i, s.key as 'l' | 'r')" :filter="`url(#${fid}-sprig)`">
                   <g class="rg__wag">
                     <path class="stem stem--thin" d="M0 0C8 -5 18 -7 26 -5" />
                     <path class="stem stem--thin" d="M16 -6C18 -11 21 -14 25 -15" />
@@ -289,7 +311,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
                 :key="`l${n}`"
                 :transform="`translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${l.s})`"
               >
-                <g class="rg__leaf" :style="wag(l.i, s.key as 'l' | 'r')" :filter="`url(#${fid})`">
+                <g class="rg__leaf" :style="wag(l.i, s.key as 'l' | 'r')" :filter="`url(#${fid}-leaf)`">
                   <g class="rg__wag">
                     <path class="leaf" :d="LEAF" />
                     <path class="leaf leaf--2" transform="translate(1 1.4)" :d="LEAF" />
@@ -306,7 +328,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
 
       <!-- margaritas: una grande en el extremo derecho y otra chica a la izquierda -->
       <g v-for="d in daisies" :key="d.key" :transform="d.t">
-        <g class="rg__daisy" :filter="`url(#${fid})`">
+        <g class="rg__daisy" :filter="`url(#${fid}-daisy)`">
           <g class="rg__daisy-sway">
             <ellipse
               v-for="a in DAISY_PETALS"

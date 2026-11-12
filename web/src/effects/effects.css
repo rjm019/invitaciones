@@ -626,7 +626,7 @@
 .section.is-idle *,
 .section.is-idle *::before,
 .section.is-idle *::after {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 .section.is-idle
   > :is(.ambience, .section__sparkles, .section__sheen, .section__tint, .section__disco) {
