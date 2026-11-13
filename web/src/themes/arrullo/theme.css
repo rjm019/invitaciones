@@ -61,6 +61,8 @@
   --pattern-ink: color-mix(in srgb, var(--color-primary-soft) 85%, transparent);
   --pattern-size: 1.7rem;
   --pattern-fade: 9rem;
+  /* Las rayas de arriba, del mismo ancho que las de la página. */
+  --pattern-stripe-size: 4.2rem;
 }
 :root[data-theme='arrullo'] .section--bg-paper {
   --color-text: #7a5a3c;

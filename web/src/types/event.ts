@@ -119,7 +119,7 @@ export type SilhouetteStyle = 'notch' | 'none'
 export type FilletStyle = 'burgundy' | 'gold' | 'none'
 
 /** Estampado de tela sobre el color del panel o de la página: rayas, vichy (entero o solo arriba, desvaneciéndose) o lunares. */
-export type PatternStyle = 'stripes' | 'gingham' | 'gingham-top' | 'dots' | 'none'
+export type PatternStyle = 'stripes' | 'gingham' | 'gingham-top' | 'stripes-top' | 'dots' | 'none'
 
 /** Un recuerdo de la historia (sección "historia"). */
 export interface StoryMoment {

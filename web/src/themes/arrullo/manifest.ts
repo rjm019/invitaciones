@@ -43,7 +43,7 @@ const theme: ThemeManifest = {
   // Un solo panel de papel crema para todas las secciones (las rayas quedan detrás, en la página)
   // y el mismo remate arriba: vichy rosa que se desvanece y la guirnalda de moño.
   panels: [{ color: 'paper' }],
-  sectionPattern: 'gingham-top',
+  sectionPattern: 'stripes-top',
   // Cada sección: su entrada (se alternan), el título que se traza (caligrafía donde el diseño
   // usa FxText; si no, tinta), la guirnalda que siempre se mece, un ambiente distinto al de sus
   // vecinas y el brillo de los botones.

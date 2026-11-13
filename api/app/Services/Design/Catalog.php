@@ -299,6 +299,7 @@ final class Catalog
         'rayas' => ['value' => 'stripes', 'label' => 'Rayas'],
         'vichy' => ['value' => 'gingham', 'label' => 'Vichy (cuadros)'],
         'vichy_arriba' => ['value' => 'gingham-top', 'label' => 'Vichy arriba (se desvanece)'],
+        'rayas_arriba' => ['value' => 'stripes-top', 'label' => 'Rayas arriba (se desvanecen)'],
         'lunares' => ['value' => 'dots', 'label' => 'Lunares'],
         'ninguno' => ['value' => 'none', 'label' => 'Sin estampado'],
     ];
@@ -347,6 +348,7 @@ final class Catalog
             ['value' => 'rayas', 'label' => 'Rayas'],
             ['value' => 'vichy', 'label' => 'Vichy (cuadros)'],
             ['value' => 'vichy_arriba', 'label' => 'Vichy arriba (se desvanece)'],
+            ['value' => 'rayas_arriba', 'label' => 'Rayas arriba (se desvanecen)'],
             ['value' => 'lunares', 'label' => 'Lunares'],
             ['value' => 'ninguno', 'label' => 'Sin estampado'],
         ]],
@@ -491,6 +493,7 @@ final class Catalog
             ['value' => 'rayas', 'label' => 'Rayas'],
             ['value' => 'vichy', 'label' => 'Vichy (cuadros)'],
             ['value' => 'vichy_arriba', 'label' => 'Vichy arriba (se desvanece)'],
+            ['value' => 'rayas_arriba', 'label' => 'Rayas arriba (se desvanecen)'],
             ['value' => 'lunares', 'label' => 'Lunares'],
             ['value' => 'ninguno', 'label' => 'Sin estampado'],
         ]],
