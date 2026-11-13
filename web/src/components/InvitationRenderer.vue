@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ButterflyFlight from '@/components/ui/ButterflyFlight.vue'
 import CelebrationBurst from '@/components/ui/CelebrationBurst.vue'
 import DeadlineNotice from '@/components/ui/DeadlineNotice.vue'
@@ -11,7 +11,8 @@ import MiniPlayer from '@/components/ui/MiniPlayer.vue'
 import PageLoader from '@/components/ui/PageLoader.vue'
 import SectionShell from '@/components/ui/SectionShell.vue'
 import { sectionRegistry } from '@/components/sectionRegistry'
-import { useAssetsReady } from '@/composables/useAssetsReady'
+import { READY_TIMEOUT_MS, useAssetsReady } from '@/composables/useAssetsReady'
+import { whenSpritesSettled } from '@/composables/useArtSprites'
 import { provideCelebration } from '@/composables/useCelebration'
 import { provideEvent } from '@/composables/useEvent'
 import { provideMusic } from '@/composables/useMusic'
@@ -179,7 +180,26 @@ const assetsReady = useAssetsReady(() =>
       }
     : null,
 )
-const ready = computed(() => assetsReady.value && designsReady.value)
+// Las estampas de la guirnalda de la portada también se esperan, con el mismo tope de tiempo. Se
+// empieza a esperar cuando lo demás está listo: para entonces la portada ya pidió las suyas.
+const spritesReady = ref(false)
+let spritesTimer: ReturnType<typeof setTimeout> | undefined
+const stopSprites = watch(
+  () => assetsReady.value && designsReady.value,
+  async (both) => {
+    if (!both || spritesTimer) return
+    spritesTimer = setTimeout(() => (spritesReady.value = true), READY_TIMEOUT_MS)
+    await nextTick()
+    await whenSpritesSettled()
+    spritesReady.value = true
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  stopSprites()
+  clearTimeout(spritesTimer)
+})
+const ready = computed(() => assetsReady.value && designsReady.value && spritesReady.value)
 // Ya visible la portada, en el siguiente cuadro se monta todo lo demás.
 const complete = shallowRef(false)
 watch(ready, (isReady) => {

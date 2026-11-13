@@ -4,6 +4,7 @@ import CanvasLayer from '@/components/ui/CanvasLayer.vue'
 import FabricAmbience from '@/components/ui/FabricAmbience.vue'
 import SectionAmbience from '@/components/ui/SectionAmbience.vue'
 import { useEvent } from '@/composables/useEvent'
+import { useIdleMount } from '@/composables/useIdleMount'
 import { useInView } from '@/composables/useInView'
 import { provideSectionState } from '@/composables/useSectionState'
 import { useSectionCanvas } from '@/composables/useSectionCanvas'
@@ -100,6 +101,8 @@ provideSectionState({ near })
 // y luego se queda montado (la pausa de .is-idle ya lo congela cuando está lejos).
 const nearOnce = ref(false)
 watch(near, (v) => { if (v) nearOnce.value = true }, { immediate: true })
+// Además de al acercarse, se monta por turnos en ratos libres: al llegar, ya está armado.
+const idleTurn = useIdleMount(() => fabric.value)
 const entered = useInView(root, { once: true, threshold: 0.25 })
 
 // Lienzo: lo que se acomodó a mano. Los elementos que ya existen los mueve el composable; los
@@ -192,7 +195,7 @@ const classes = computed(() => [
       </div>
     </div>
     <SectionAmbience v-if="ambience" :section="section" />
-    <FabricAmbience v-if="fabric && nearOnce" :section="section" :entered="entered" />
+    <FabricAmbience v-if="fabric && (nearOnce || idleTurn)" :section="section" :entered="entered" />
     <div
       v-reveal="reveals"
       class="section__content"

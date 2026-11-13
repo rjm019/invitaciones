@@ -17,7 +17,7 @@ describe('tema arrullo', () => {
     const manifest = await loadTheme('arrullo')
     expect(manifest?.label).toBe('Arrullo · baby shower')
     expect(manifest?.panels).toEqual([{ color: 'paper' }])
-    expect(manifest?.sectionPattern).toBe('gingham-top')
+    expect(manifest?.sectionPattern).toBe('stripes-top')
     const assets = themeAssets('arrullo')
     for (const section of Object.values(manifest!.sections)) {
       for (const file of Object.values(section.decor ?? {})) {

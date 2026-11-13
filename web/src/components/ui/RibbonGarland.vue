@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import ArtSprite from '@/components/ui/ArtSprite.vue'
+import { provideArtSprites } from '@/composables/useArtSprites'
 import {
   applyTransform,
   boxOfPoints,
+  originInWindow,
   originPercent,
   pieceWindow,
   piecePlacement,
@@ -26,15 +29,37 @@ import {
  * rotate; con "menos movimiento" queda atada y quieta. Color: `--bow-color`, `--bow-color-dark`
  * y `--bow-color-soft` (respaldo en `--color-primary`, `-strong`, `-soft`), hojas en
  * `--color-accent`, margarita en `--color-paper` y `--color-mantequilla`. Sirve en cualquier tema.
- * Capas: nada se mueve dentro de un `<svg>`. Cada pieza que se anima es un `div.rg-node` del
- * tamaño de la caja del dibujo (1000 × H unidades) y sus trazos van en un `<svg class="rg-piece">`
- * chico con su ventana (`artLayerService`); los filtros solo envuelven trazos quietos y viven en
- * un `<svg>` aparte de tamaño 0. Los orígenes de giro van en % de la caja, en línea.
+ * Estampas: cada pieza (hoja, racimo, margarita, cola, lazo, listón, rama y nudo) es un
+ * `ArtSprite`: se pinta una vez con su filtro de grano, se hornea a imagen y las 18 guirnaldas
+ * muestran la misma. Cada pieza que se anima es su propio `<img>` (o, si no se pudo hornear, un
+ * `<span>` con su `<svg>` en línea), del tamaño de su ventana (`artLayerService`) y con el origen
+ * de giro en % de esa ventana, en línea. La entrada va en `scale`, `rotate` y `opacity`
+ * (transición) y el vaivén en `transform` (animación): nada animado es un elemento SVG. Cada lado
+ * es el único contenedor de su listón, cola y rama, y el derecho es el izquierdo volteado dentro
+ * de sus propios fotogramas. Con `sprites` en falso todo queda en línea (la portada, si hornear
+ * la retrasara).
  */
 const props = withDefaults(
-  defineProps<{ tied?: boolean; sway?: boolean; size?: 'md' | 'lg'; tone?: string }>(),
-  { tied: true, sway: false, size: 'md', tone: undefined },
+  defineProps<{ tied?: boolean; sway?: boolean; size?: 'md' | 'lg'; tone?: string; sprites?: boolean }>(),
+  { tied: true, sway: false, size: 'md', tone: undefined, sprites: true },
 )
+
+const root = ref<HTMLElement | null>(null)
+// Lo que cambia la pintura de las estampas: colores del listón, de las hojas y de la margarita.
+const PAINT_VARS = [
+  '--_bow',
+  '--_bow-dark',
+  '--_bow-soft',
+  '--_cool',
+  '--_leaf',
+  '--_leaf-dark',
+  '--_paper',
+  '--color-mantequilla',
+  '--color-oro',
+] as const
+const sprites = provideArtSprites(() => `garland-${props.size}`, root, 1000, PAINT_VARS, {
+  enabled: () => props.sprites,
+})
 
 const fid = `rg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -153,7 +178,8 @@ const stemD = computed(
 )
 
 // Pieza en su capa: `t` es el transform de SVG que la coloca (el mismo de antes), `viewBox` y
-// `place` el lugar de su `<svg>` en la caja y `origin` el punto de giro en % de la caja.
+// `place` el lugar de su `<img>` en la caja, `origin` el punto de giro en % de esa imagen y `i`
+// el orden de entrada.
 interface Piece {
   t: string
   viewBox: string
@@ -171,15 +197,14 @@ const LEAF_AREA: Box = { x: -6, y: -16, w: 50, h: 34 }
 const SPRIG_AREA: Box = { x: -6, y: -28, w: 46, h: 36 }
 const DAISY_AREA: Box = { x: -60, y: -60, w: 120, h: 120 }
 const place = (area: Box, ops: TransformOp[]) => {
-  const p = piecePlacement(pieceWindow(area, ops), 1000, H.value)
-  return { viewBox: p.viewBox, place: p.style }
+  const win = pieceWindow(area, ops)
+  const p = piecePlacement(win, 1000, H.value)
+  return { viewBox: p.viewBox, place: p.style, win }
 }
-const piece = (ops: TransformOp[], area: Box, fill: Box, i: number): Piece => ({
-  t: svgTransform(ops),
-  ...place(area, ops),
-  origin: originPercent(applyTransform([fill.x, fill.y + fill.h / 2], ops), 1000, H.value),
-  i,
-})
+const piece = (ops: TransformOp[], area: Box, fill: Box, i: number): Piece => {
+  const { win, ...at } = place(area, ops)
+  return { t: svgTransform(ops), ...at, origin: originInWindow(applyTransform([fill.x, fill.y + fill.h / 2], ops), win), i }
+}
 const PAIRS = 11
 const foliage = computed(() => {
   const leaves: Piece[] = []
@@ -237,48 +262,67 @@ const LOOP_OPS: [string, TransformOp[]][] = [
   ['l', []],
   ['r', [{ translate: [1000, 0] }, { scale: [-1, 1] }, { rotate: 3, around: [500, KNOT_Y] }]],
 ]
+// Lado, lazos y nudo crecen y se mecen desde el nudo (500, 150); la cola, desde la esquina; las
+// margaritas, desde su centro. Cada origen va en % de la ventana de su imagen.
+const KNOT_AT: Pt = [500, KNOT_Y]
 const loops = computed(() =>
-  LOOP_OPS.map(([key, ops]) => ({ key, t: svgTransform(ops), ...place(loopArea.value, ops) })),
+  LOOP_OPS.map(([key, ops]) => {
+    const { win, ...at } = place(loopArea.value, ops)
+    return { key, t: svgTransform(ops), ...at, origin: originInWindow(KNOT_AT, win) }
+  }),
 )
-// El lado derecho es el izquierdo volteado; el volteo va en un nodo HTML (`scaleX(-1)` sobre la
-// caja) para que la cola y las hojas giren igual que antes dentro del lado volteado.
-const sides = [
-  { key: 'l', flip: undefined },
-  { key: 'r', flip: { transform: 'scaleX(-1)' } },
-]
+// El lado derecho es el izquierdo volteado: el volteo vive en el lado mismo (CSS y fotogramas).
+const SIDES = ['l', 'r'] as const
 const ribbon = computed(() => place(ribbonArea.value, []))
-const curl = computed(() => place(curlArea.value, []))
+const curl = computed(() => {
+  const { win, ...at } = place(curlArea.value, [])
+  return { ...at, origin: originInWindow([CORNER.x, Y(CORNER.y)], win) }
+})
 const stem = computed(() => place(stemArea.value, []))
-const knot = computed(() => place(KNOT_AREA, []))
-// Lado, vaivén, lazos y nudo crecen y se mecen desde el nudo (500, 150); la cola, desde la esquina.
-const knotOrigin = computed(() => originPercent([500, KNOT_Y], 1000, H.value))
-const curlOrigin = computed(() => originPercent([CORNER.x, Y(CORNER.y)], 1000, H.value))
-// Las margaritas crecen y se mecen desde su centro.
+const knot = computed(() => {
+  const { win, ...at } = place(KNOT_AREA, [])
+  return { ...at, origin: originInWindow(KNOT_AT, win) }
+})
+// Los lados giran desde el nudo, en % de la caja entera.
+const knotOrigin = computed(() => originPercent(KNOT_AT, 1000, H.value))
 const daisies = computed(() =>
   (
     [
       ['big', [{ translate: [944, Y(124)] }, { scale: 1.08 }]],
       ['small', [{ translate: [58, Y(118)] }, { scale: 0.55 }]],
     ] as [string, TransformOp[]][]
-  ).map(([key, ops]) => ({
-    key,
-    t: svgTransform(ops),
-    ...place(DAISY_AREA, ops),
-    origin: originPercent(applyTransform([0, 0], ops), 1000, H.value),
-  })),
+  ).map(([key, ops]) => {
+    const { win, ...at } = place(DAISY_AREA, ops)
+    return { key, t: svgTransform(ops), ...at, origin: originInWindow(applyTransform([0, 0], ops), win) }
+  }),
 )
+// Las piezas que se hornean (las dos caras de la guirnalda comparten las suyas).
+const pieceNames = computed(() => [
+  ...loops.value.map((l) => `loop-${l.key}`),
+  'ribbon',
+  'curl',
+  'stem',
+  'knot',
+  ...daisies.value.map((d) => `daisy-${d.key}`),
+  ...foliage.value.sprigs.map((_, n) => `sprig-${n}`),
+  ...foliage.value.leaves.map((_, n) => `leaf-${n}`),
+])
+// Con todas horneadas ya no hace falta la fuente (los filtros).
+const stamped = computed(() => sprites.allReady(pieceNames.value))
 const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
 </script>
 
 <template>
   <div
+    ref="root"
     class="rg"
     :class="[{ 'is-tied': tied, 'is-sway': sway }, `rg--${size}`]"
     :style="rootStyle"
     aria-hidden="true"
   >
     <div class="rg__box" :style="{ aspectRatio: `1000 / ${H}` }">
-      <svg class="rg__defs" width="0" height="0" focusable="false" aria-hidden="true">
+      <!-- fuente de las estampas: solo existe mientras alguna pieza se hornea o va en línea -->
+      <svg v-if="!stamped" class="rg__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
           <!-- el ruido va anclado al espacio del dibujo: cada pieza solo recorta su región -->
           <filter :id="`${fid}-loop`" filterUnits="userSpaceOnUse" :x="loopArea.x" :y="loopArea.y" :width="loopArea.w" :height="loopArea.h">
@@ -342,176 +386,167 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
       </svg>
 
       <!-- lazos y colas del centro: bandas de satén, el revés más oscuro -->
-      <div
+      <ArtSprite
         v-for="l in loops"
         :key="l.key"
-        class="rg-node rg__loop"
+        :name="`loop-${l.key}`"
+        :view-box="l.viewBox"
+        class="rg-piece rg__loop"
         :class="`rg__loop--${l.key}`"
-        :style="{ transformOrigin: knotOrigin }"
+        :style="{ ...l.place, transformOrigin: l.origin }"
       >
-        <div class="rg-node rg__loop-sway" :style="{ transformOrigin: knotOrigin }">
-          <svg class="rg-piece" :viewBox="l.viewBox" :style="l.place" focusable="false">
-            <g :transform="l.t || undefined">
-              <g :filter="`url(#${fid}-loop)`">
-                <path class="wash" :d="centerTailD" />
-                <path class="wash wash--2" transform="translate(3 4)" :d="centerTailD" />
-                <path class="pigment" :d="centerTailD" />
-                <path class="wash" :d="LOOP" />
-                <path class="wash wash--2" transform="translate(4 5)" :d="LOOP" />
-                <path class="back" :d="LOOP_BACK" />
-                <path class="pleat" :d="LOOP_PLEATS" />
-                <path class="pigment" :d="LOOP" />
-                <path class="sheen" :d="LOOP_SHEEN" />
-              </g>
-            </g>
-          </svg>
-        </div>
-      </div>
+        <g :transform="l.t || undefined">
+          <g :filter="`url(#${fid}-loop)`">
+            <path class="wash" :d="centerTailD" />
+            <path class="wash wash--2" transform="translate(3 4)" :d="centerTailD" />
+            <path class="pigment" :d="centerTailD" />
+            <path class="wash" :d="LOOP" />
+            <path class="wash wash--2" transform="translate(4 5)" :d="LOOP" />
+            <path class="back" :d="LOOP_BACK" />
+            <path class="pleat" :d="LOOP_PLEATS" />
+            <path class="pigment" :d="LOOP" />
+            <path class="sheen" :d="LOOP_SHEEN" />
+          </g>
+        </g>
+      </ArtSprite>
 
       <!-- cada lado: listón en guirnalda, cola de la esquina y rama de hojas; sale del nudo y se despliega -->
       <div
-        v-for="s in sides"
-        :key="s.key"
+        v-for="side in SIDES"
+        :key="side"
         class="rg-node rg__side"
-        :class="`rg__side--${s.key}`"
+        :class="`rg__side--${side}`"
         :style="{ transformOrigin: knotOrigin }"
       >
-        <div class="rg-node rg__sway" :style="{ transformOrigin: knotOrigin }">
-          <!-- volteo del lado derecho (sin volteo en el izquierdo) -->
-          <div class="rg-node" :style="s.flip">
-            <svg class="rg-piece" :viewBox="ribbon.viewBox" :style="ribbon.place" focusable="false">
-              <g :filter="`url(#${fid}-ribbon)`">
-                <g class="rg__ribbon">
-                  <path class="wash" :d="garlandD" />
-                  <path class="wash wash--2" transform="translate(3 5)" :d="garlandD" />
-                  <path class="pigment" :d="garlandD" />
-                  <path class="pleat" :d="GARLAND_PLEATS" />
-                  <path class="sheen" transform="translate(-3 -10)" :d="garlandSheen" />
-                </g>
-              </g>
-            </svg>
+        <ArtSprite name="ribbon" :view-box="ribbon.viewBox" class="rg-piece" :style="ribbon.place">
+          <g :filter="`url(#${fid}-ribbon)`">
+            <g class="rg__ribbon">
+              <path class="wash" :d="garlandD" />
+              <path class="wash wash--2" transform="translate(3 5)" :d="garlandD" />
+              <path class="pigment" :d="garlandD" />
+              <path class="pleat" :d="GARLAND_PLEATS" />
+              <path class="sheen" transform="translate(-3 -10)" :d="garlandSheen" />
+            </g>
+          </g>
+        </ArtSprite>
 
-            <!-- cola de la esquina: se dobla y cuelga; se balancea desde el doblez -->
-            <div class="rg-node rg__curl" :style="{ transformOrigin: curlOrigin }">
-              <svg class="rg-piece" :viewBox="curl.viewBox" :style="curl.place" focusable="false">
-                <g :filter="`url(#${fid}-curl)`">
-                  <g class="rg__ribbon">
-                    <path class="wash" :d="cornerTailD" />
-                    <path class="wash wash--2" transform="translate(3 4)" :d="cornerTailD" />
-                    <path class="back" :d="cornerTailD" />
-                    <path class="pigment" :d="cornerTailD" />
-                    <path class="sheen" transform="translate(-6 0)" :d="cornerTailSheen" />
-                    <path class="fold-tri" :d="foldD" />
-                  </g>
-                </g>
-              </svg>
-            </div>
+        <!-- cola de la esquina: se dobla y cuelga; se balancea desde el doblez -->
+        <ArtSprite
+          name="curl"
+          :view-box="curl.viewBox"
+          class="rg-piece rg__curl"
+          :style="{ ...curl.place, transformOrigin: curl.origin }"
+        >
+          <g :filter="`url(#${fid}-curl)`">
+            <g class="rg__ribbon">
+              <path class="wash" :d="cornerTailD" />
+              <path class="wash wash--2" transform="translate(3 4)" :d="cornerTailD" />
+              <path class="back" :d="cornerTailD" />
+              <path class="pigment" :d="cornerTailD" />
+              <path class="sheen" transform="translate(-6 0)" :d="cornerTailSheen" />
+              <path class="fold-tri" :d="foldD" />
+            </g>
+          </g>
+        </ArtSprite>
 
-            <!-- rama de hojas lanceoladas con nervadura y racimos de bayas -->
-            <div class="rg__foliage">
-              <svg class="rg-piece" :viewBox="stem.viewBox" :style="stem.place" focusable="false">
-                <path class="stem" :d="stemD" :filter="`url(#${fid}-stem)`" />
-              </svg>
-              <div
-                v-for="(p, n) in foliage.sprigs"
-                :key="`s${n}`"
-                class="rg-node rg__leaf"
-                :style="{ ...wag(p.i, s.key as 'l' | 'r'), transformOrigin: p.origin }"
-              >
-                <div class="rg-node rg__wag" :style="{ transformOrigin: p.origin }">
-                  <svg class="rg-piece" :viewBox="p.viewBox" :style="p.place" focusable="false">
-                    <g :transform="p.t">
-                      <g :filter="`url(#${fid}-sprig)`">
-                        <path class="stem stem--thin" d="M0 0C8 -5 18 -7 26 -5" />
-                        <path class="stem stem--thin" d="M16 -6C18 -11 21 -14 25 -15" />
-                        <circle class="berry" cx="27" cy="-5" r="6.4" />
-                        <circle class="berry berry--2" cx="26" cy="-16" r="5.6" />
-                        <circle class="berry" cx="17" cy="-12" r="5" />
-                        <circle class="glint" cx="25.2" cy="-7" r="1.8" />
-                        <circle class="glint" cx="24.4" cy="-17.6" r="1.6" />
-                        <circle class="glint" cx="15.6" cy="-13.6" r="1.4" />
-                      </g>
-                    </g>
-                  </svg>
-                </div>
-              </div>
-              <div
-                v-for="(l, n) in foliage.leaves"
-                :key="`l${n}`"
-                class="rg-node rg__leaf"
-                :style="{ ...wag(l.i, s.key as 'l' | 'r'), transformOrigin: l.origin }"
-              >
-                <div class="rg-node rg__wag" :style="{ transformOrigin: l.origin }">
-                  <svg class="rg-piece" :viewBox="l.viewBox" :style="l.place" focusable="false">
-                    <g :transform="l.t">
-                      <g :filter="`url(#${fid}-leaf)`">
-                        <path class="leaf" :d="LEAF" />
-                        <path class="leaf leaf--2" transform="translate(1 1.4)" :d="LEAF" />
-                        <path class="leaf leaf--back" :d="LEAF_BACK" />
-                        <path class="leaf-edge" :d="LEAF" />
-                        <path class="vein" :d="LEAF_VEINS" />
-                      </g>
-                    </g>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- rama de hojas lanceoladas con nervadura y racimos de bayas -->
+        <ArtSprite name="stem" :view-box="stem.viewBox" class="rg-piece" :style="stem.place">
+          <path class="stem" :d="stemD" :filter="`url(#${fid}-stem)`" />
+        </ArtSprite>
+        <ArtSprite
+          v-for="(p, n) in foliage.sprigs"
+          :key="`s${n}`"
+          :name="`sprig-${n}`"
+          :view-box="p.viewBox"
+          class="rg-piece rg__leaf"
+          :style="{ ...wag(p.i, side), ...p.place, transformOrigin: p.origin }"
+        >
+          <g :transform="p.t">
+            <g :filter="`url(#${fid}-sprig)`">
+              <path class="stem stem--thin" d="M0 0C8 -5 18 -7 26 -5" />
+              <path class="stem stem--thin" d="M16 -6C18 -11 21 -14 25 -15" />
+              <circle class="berry" cx="27" cy="-5" r="6.4" />
+              <circle class="berry berry--2" cx="26" cy="-16" r="5.6" />
+              <circle class="berry" cx="17" cy="-12" r="5" />
+              <circle class="glint" cx="25.2" cy="-7" r="1.8" />
+              <circle class="glint" cx="24.4" cy="-17.6" r="1.6" />
+              <circle class="glint" cx="15.6" cy="-13.6" r="1.4" />
+            </g>
+          </g>
+        </ArtSprite>
+        <ArtSprite
+          v-for="(l, n) in foliage.leaves"
+          :key="`l${n}`"
+          :name="`leaf-${n}`"
+          :view-box="l.viewBox"
+          class="rg-piece rg__leaf"
+          :style="{ ...wag(l.i, side), ...l.place, transformOrigin: l.origin }"
+        >
+          <g :transform="l.t">
+            <g :filter="`url(#${fid}-leaf)`">
+              <path class="leaf" :d="LEAF" />
+              <path class="leaf leaf--2" transform="translate(1 1.4)" :d="LEAF" />
+              <path class="leaf leaf--back" :d="LEAF_BACK" />
+              <path class="leaf-edge" :d="LEAF" />
+              <path class="vein" :d="LEAF_VEINS" />
+            </g>
+          </g>
+        </ArtSprite>
       </div>
 
       <!-- margaritas: una grande en el extremo derecho y otra chica a la izquierda -->
-      <div
+      <ArtSprite
         v-for="d in daisies"
         :key="d.key"
-        class="rg-node rg__daisy"
-        :style="{ transformOrigin: d.origin }"
+        :name="`daisy-${d.key}`"
+        :view-box="d.viewBox"
+        class="rg-piece rg__daisy"
+        :style="{ ...d.place, transformOrigin: d.origin }"
       >
-        <div class="rg-node rg__daisy-sway" :style="{ transformOrigin: d.origin }">
-          <svg class="rg-piece" :viewBox="d.viewBox" :style="d.place" focusable="false">
-            <g :transform="d.t">
-              <g :filter="`url(#${fid}-daisy)`">
-                <ellipse
-                  v-for="a in DAISY_PETALS"
-                  :key="a"
-                  class="petal"
-                  cx="0"
-                  cy="-27"
-                  rx="10"
-                  ry="22"
-                  :transform="`rotate(${a})`"
-                />
-                <ellipse
-                  v-for="a in DAISY_PETALS"
-                  :key="`s${a}`"
-                  class="petal-shade"
-                  cx="0"
-                  cy="-14"
-                  rx="4"
-                  ry="9"
-                  :transform="`rotate(${a + 15})`"
-                />
-                <circle class="eye" r="11" />
-                <circle class="eye-glint" cx="-3" cy="-3.6" r="3.4" />
-              </g>
-            </g>
-          </svg>
-        </div>
-      </div>
+        <g :transform="d.t">
+          <g :filter="`url(#${fid}-daisy)`">
+            <ellipse
+              v-for="a in DAISY_PETALS"
+              :key="a"
+              class="petal"
+              cx="0"
+              cy="-27"
+              rx="10"
+              ry="22"
+              :transform="`rotate(${a})`"
+            />
+            <ellipse
+              v-for="a in DAISY_PETALS"
+              :key="`s${a}`"
+              class="petal-shade"
+              cx="0"
+              cy="-14"
+              rx="4"
+              ry="9"
+              :transform="`rotate(${a + 15})`"
+            />
+            <circle class="eye" r="11" />
+            <circle class="eye-glint" cx="-3" cy="-3.6" r="3.4" />
+          </g>
+        </g>
+      </ArtSprite>
 
       <!-- nudo: almohadilla con dos arrugas, más intensa que los lazos -->
-      <div class="rg-node rg__knot" :style="{ transformOrigin: knotOrigin }">
-        <svg class="rg-piece" :viewBox="knot.viewBox" :style="knot.place" focusable="false">
-          <g :filter="`url(#${fid}-knot)`">
-            <path class="knot" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
-            <path class="knot knot--2" transform="translate(2 3)" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
-            <path class="shade" d="M529 142C538 160 534 180 525 187C511 197 490 196 480 190C502 192 522 180 529 142Z" />
-            <path class="crease" d="M483 128C478 146 478 168 486 190M512 126C510 148 512 170 518 190" />
-            <path class="pigment" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
-            <path class="gloss gloss--knot" d="M480 140C486 130 498 126 514 128" />
-          </g>
-        </svg>
-      </div>
+      <ArtSprite
+        name="knot"
+        :view-box="knot.viewBox"
+        class="rg-piece rg__knot"
+        :style="{ ...knot.place, transformOrigin: knot.origin }"
+      >
+        <g :filter="`url(#${fid}-knot)`">
+          <path class="knot" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
+          <path class="knot knot--2" transform="translate(2 3)" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
+          <path class="shade" d="M529 142C538 160 534 180 525 187C511 197 490 196 480 190C502 192 522 180 529 142Z" />
+          <path class="crease" d="M483 128C478 146 478 168 486 190M512 126C510 148 512 170 518 190" />
+          <path class="pigment" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
+          <path class="gloss gloss--knot" d="M480 140C486 130 498 126 514 128" />
+        </g>
+      </ArtSprite>
     </div>
   </div>
 </template>
@@ -528,7 +563,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
   display: block;
   width: 100%;
 }
-/* Caja del dibujo (1000 × H unidades, alto por aspect-ratio), nodos que la cubren y piezas en su ventana. */
+/* Caja del dibujo (1000 × H unidades, alto por aspect-ratio), los lados que la cubren y piezas en su ventana. */
 .rg__box {
   position: relative;
   width: 100%;
@@ -547,7 +582,6 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
   position: absolute;
   display: block;
   height: auto;
-  overflow: visible;
 }
 
 /* Pintura: formas rellenas en dos lavados, borde fino de pigmento y luces en blanco. */
@@ -690,27 +724,32 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
   fill-opacity: 0.55;
 }
 
-/* Cada pieza crece o se mece desde su apoyo: el origen va en línea, en % de la caja del dibujo
-   (nudo, esquina, centro de la margarita, borde izquierdo a media altura de cada hoja). */
+/* Cada pieza crece o se mece desde su apoyo: el origen va en línea, en % de la ventana de su
+   imagen (nudo, esquina, centro de la margarita, borde izquierdo a media altura de cada hoja) y
+   los lados, en % de la caja. La entrada va en scale/rotate/opacity y el vaivén en transform. */
 
 /* Desatado: solo el nudo, chico. */
 .rg__loop {
-  transform: scale(0.04);
+  scale: 0.04;
   opacity: 0;
   transition:
-    transform calc(0.35s * var(--motion-scale, 1)) ease-in,
+    scale calc(0.35s * var(--motion-scale, 1)) ease-in,
     opacity calc(0.25s * var(--motion-scale, 1)) ease-in;
 }
 .rg__side {
-  transform: scaleX(0.05);
+  scale: 0.05 1;
   opacity: 0;
   transition:
-    transform calc(0.3s * var(--motion-scale, 1)) ease-in,
+    scale calc(0.3s * var(--motion-scale, 1)) ease-in,
     opacity calc(0.2s * var(--motion-scale, 1)) ease-in;
 }
+/* El lado derecho es el izquierdo volteado. */
+.rg__side--r {
+  transform: scaleX(-1);
+}
 .rg__knot {
-  transform: scale(0.6);
-  transition: transform calc(0.45s * var(--motion-scale, 1)) cubic-bezier(0.34, 1.56, 0.64, 1);
+  scale: 0.6;
+  transition: scale calc(0.45s * var(--motion-scale, 1)) cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .rg__leaf {
   scale: 0.15;
@@ -731,12 +770,12 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
 .is-tied .rg__loop,
 .is-tied .rg__side,
 .is-tied .rg__knot {
-  transform: none;
+  scale: 1;
   opacity: 1;
 }
 .is-tied .rg__loop {
   transition:
-    transform calc(0.9s * var(--motion-scale, 1)) cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale calc(0.9s * var(--motion-scale, 1)) cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity calc(0.3s * var(--motion-scale, 1)) ease-out;
 }
 .is-tied .rg__loop--r {
@@ -744,7 +783,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
 }
 .is-tied .rg__side {
   transition:
-    transform calc(1.3s * var(--motion-scale, 1)) cubic-bezier(0.25, 0.9, 0.35, 1),
+    scale calc(1.3s * var(--motion-scale, 1)) cubic-bezier(0.25, 0.9, 0.35, 1),
     opacity calc(0.4s * var(--motion-scale, 1)) ease-out;
   transition-delay: calc(0.5s * var(--motion-scale, 1));
 }
@@ -766,10 +805,10 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
 }
 
 /* Vaivén: cada lado desde el nudo, el rizo desde la esquina y cada hoja a destiempo. */
-.is-sway.is-tied .rg__side--l .rg__sway {
+.is-sway.is-tied .rg__side--l {
   animation: rg-sway-l calc(5.2s * var(--motion-scale, 1)) ease-in-out infinite alternate;
 }
-.is-sway.is-tied .rg__side--r .rg__sway {
+.is-sway.is-tied .rg__side--r {
   animation: rg-sway-r calc(6s * var(--motion-scale, 1)) ease-in-out infinite alternate;
   animation-delay: calc(-1.7s * var(--motion-scale, 1));
 }
@@ -780,17 +819,17 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
   animation-duration: calc(4.4s * var(--motion-scale, 1));
   animation-delay: calc(-1.2s * var(--motion-scale, 1));
 }
-.is-sway.is-tied .rg__loop--l .rg__loop-sway {
+.is-sway.is-tied .rg__loop--l {
   animation: rg-breathe calc(5s * var(--motion-scale, 1)) ease-in-out infinite alternate;
 }
-.is-sway.is-tied .rg__loop--r .rg__loop-sway {
+.is-sway.is-tied .rg__loop--r {
   animation: rg-breathe calc(5.6s * var(--motion-scale, 1)) ease-in-out infinite alternate-reverse;
 }
-.is-sway.is-tied .rg__wag {
+.is-sway.is-tied .rg__leaf {
   animation: rg-wag calc(var(--wd, 3.6s) * var(--motion-scale, 1)) ease-in-out infinite alternate;
   animation-delay: calc(var(--wl, 0s) * var(--motion-scale, 1));
 }
-.is-sway.is-tied .rg__daisy-sway {
+.is-sway.is-tied .rg__daisy {
   animation: rg-daisy calc(6.4s * var(--motion-scale, 1)) ease-in-out infinite alternate;
 }
 
@@ -802,12 +841,13 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
     transform: rotate(1.1deg);
   }
 }
+/* El volteo del lado derecho va dentro de sus fotogramas. */
 @keyframes rg-sway-r {
   from {
-    transform: rotate(1.4deg);
+    transform: rotate(1.4deg) scaleX(-1);
   }
   to {
-    transform: rotate(-1.1deg);
+    transform: rotate(-1.1deg) scaleX(-1);
   }
 }
 @keyframes rg-curl {
@@ -850,11 +890,11 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
   .rg__daisy {
     transition: none !important;
   }
-  .rg__sway,
+  .rg__side,
   .rg__curl,
-  .rg__loop-sway,
-  .rg__wag,
-  .rg__daisy-sway {
+  .rg__loop,
+  .rg__leaf,
+  .rg__daisy {
     animation: none !important;
   }
 }

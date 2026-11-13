@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { spriteStats } from '@/composables/useArtSprites'
 import { createStallMeter } from '@/services/stallMeterService'
 
 /**
@@ -13,6 +14,7 @@ const fps = shallowRef(0)
 const longest = shallowRef(0)
 const stalled = shallowRef(0)
 const elements = shallowRef(0)
+const sprites = shallowRef({ baked: 0, inline: 0, pending: 0 })
 
 let frame = 0
 let timer: ReturnType<typeof setInterval> | undefined
@@ -28,6 +30,7 @@ function refresh() {
   longest.value = Math.round(stats.longestStall)
   stalled.value = Math.round(stats.stalledTime)
   elements.value = document.querySelectorAll('*').length
+  sprites.value = spriteStats()
 }
 
 function reset() {
@@ -56,6 +59,7 @@ onBeforeUnmount(() => {
     <div>atasco más largo {{ longest }} ms</div>
     <div>tiempo atascado {{ stalled }} ms</div>
     <div>{{ elements }} elementos</div>
+    <div>estampas: {{ sprites.baked }} horneadas, {{ sprites.inline }} en línea</div>
     <div class="perf-meter__hint">toca para poner en ceros</div>
   </div>
 </template>

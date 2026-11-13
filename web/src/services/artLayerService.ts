@@ -104,3 +104,8 @@ export function piecePlacement(
 export function originPercent(p: Pt, width: number, height: number): string {
   return `${(p[0] / width) * 100}% ${(p[1] / height) * 100}%`
 }
+
+/** `transform-origin` en % de la ventana de una pieza (la caja de su propio `<img>`) para un punto del dibujo. */
+export function originInWindow(p: Pt, win: Box): string {
+  return `${((p[0] - win.x) / win.w) * 100}% ${((p[1] - win.y) / win.h) * 100}%`
+}
