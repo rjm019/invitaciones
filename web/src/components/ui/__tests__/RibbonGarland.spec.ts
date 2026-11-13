@@ -28,9 +28,30 @@ describe('RibbonGarland', () => {
     const md = mount(RibbonGarland)
     const lg = mount(RibbonGarland, { props: { size: 'lg', tone: '#7fa8c9' } })
     expect(lg.find('.rg').classes()).toContain('rg--lg')
-    const h = (w: typeof md) => Number(w.find('svg').attributes('viewBox')?.split(' ')[3])
+    const h = (w: typeof md) => Number(w.find('.rg__box').attributes('style')?.match(/aspect-ratio:\s*1000\s*\/\s*(\d+)/)?.[1])
+    expect(h(md)).toBe(350)
     expect(h(lg)).toBeGreaterThan(h(md))
     expect(lg.find('.rg').attributes('style')).toContain('--bow-color: #7fa8c9')
+  })
+
+  // Recorre todo el dibujo en el DOM simulado: con la suite completa en paralelo puede pasar de 5 s.
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const w = mount(RibbonGarland, { props: { sway: true } })
+    const root = w.element as Element
+    const animated = ['rg__loop', 'rg__loop-sway', 'rg__side', 'rg__sway', 'rg__curl', 'rg__leaf', 'rg__wag', 'rg__daisy', 'rg__daisy-sway', 'rg__knot']
+    for (const c of animated) {
+      const nodes = root.querySelectorAll(`.${c}`)
+      expect(nodes.length, c).toBeGreaterThan(0)
+      for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+      // ninguno vive dentro de un svg
+      expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+    }
+    // los filtros solo están en piezas, y ninguna pieza contiene un nodo animado
+    expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.rg-piece [filter]').length)
+    expect(root.querySelectorAll('[filter] .rg-node, .rg-piece .rg-node').length).toBe(0)
+    // cada pieza en su ventana, con su origen de giro en la caja
+    expect(w.findAll('.rg-piece').every((p) => p.attributes('viewBox')?.split(' ').length === 4)).toBe(true)
+    expect(w.find('.rg__knot').attributes('style')).toContain('transform-origin: 50%')
   })
 
   it('cada guirnalda lleva su propio filtro (sin ids repetidos)', () => {

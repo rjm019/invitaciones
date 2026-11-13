@@ -424,3 +424,12 @@ Todo es global: el tema `arrullo` solo les pone valor en su manifest (`web/src/t
 - **`PartyGoose.vue`**: gansito con gorro y moño. Props: `pose` (`standing` o `sitting`), `walking` (anda), `balloons` (cuántos globos), `flip`, `size`. Mejilla y moño del listón y detalles en `--color-oro`; pico y patas llevan su naranja fijo.
 - **`FlyingStork.vue`**: cigüeña blanca de alas con puntas negras que lleva un bultito de tela. Props: `flying` (aletea), `flip`, `size`. El bultito toma `--bow-color`; pico y patas llevan su naranja fijo.
 - **`CribMobile.vue`**: móvil de cuna con luna, estrellas, nube y globo. Props: `playing` (gira y cada pieza se balancea a su ritmo), `size`. El globo toma el listón; luna, estrellas y aro, `--color-oro`; la nube, `--color-paper`.
+
+## Rendimiento de figuras animadas (12-nov)
+
+Reglas para cualquier dibujo animado nuevo (acuarelas en línea como `RibbonGarland`):
+
+- **Nada se anima dentro de un `<svg>`.** Cada pieza que se mueve es un `div` posicionado (`inset: 0` sobre la caja del dibujo) con su propio `<svg>` de ventana (`viewBox` en coordenadas del dibujo); así la mueve el compositor y no se repinta. Los `transform-origin` pasan a % de la caja. Geometría (ventana de una pieza, origen en %) en `services/artLayerService.ts`.
+- **Ningún filtro SVG envuelve algo que se mueve**, y cada filtro lleva una región a la medida de su pieza (con `userSpaceOnUse` la región se mide en el espacio local de la pieza).
+- **La pausa lejos de la pantalla es real**: `.section.is-idle` usa `!important`, así que un componente no la puede anular con el atajo `animation:`. Los efectos de tela (`FabricAmbience`) se montan la primera vez que la sección se acerca.
+- Medir y comparar antes y después con `web/scripts/rendimiento/` (README ahí).
