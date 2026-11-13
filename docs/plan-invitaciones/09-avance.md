@@ -652,7 +652,7 @@ Rama `feature/tema-arrullo`, desde `main`. Empezó el 11-nov. **Unida a `main` (
 
 ## 12-nov · Rendimiento del tema `arrullo` (baby shower de Emilia)
 
-Rama `feature/rendimiento-arrullo`, desde `main`. Motivo: la invitación de Emilia tardaba en pintarse, en algunos celulares no cargaba y en el gestor casi no se podía editar. **Regla del usuario: ningún efecto, movimiento ni diseño cambia; solo la ejecución.**
+Rama `feature/rendimiento-arrullo`, unida a `main` y **publicada en Fly el 12-nov (release v44)**; sin push a GitHub. Motivo: la invitación de Emilia tardaba en pintarse, en algunos celulares no cargaba y en el gestor casi no se podía editar. **Regla del usuario: ningún efecto, movimiento ni diseño cambia; solo la ejecución.**
 
 - **Causas medidas** (Chromium a 390 px, `web/scripts/rendimiento/medir.mjs`): 12 475 elementos, 1 119 grupos con filtro de acuarela y 1 079 animaciones corriendo con 16 de 18 secciones fuera de la pantalla. (1) La pausa de secciones lejanas (`.section.is-idle *` en `effects/effects.css`) perdía contra el atajo `animation:` de los componentes: nunca pausaba. (2) Los filtros (`feTurbulence` + `feDisplacementMap`) envolvían piezas que se mueven dentro de un `<svg>`: se recalculaban en cada cuadro, en el hilo principal. (3) Cada hoja de la guirnalda usaba la región de filtro del dibujo completo.
 - **Etapa 1:** `animation-play-state: paused !important` en `.is-idle`; `SectionShell` monta `FabricAmbience` la primera vez que la sección se acerca (y lo deja montado); filtros de la guirnalda con región a la medida de cada hoja, racimo y margarita. Medido: lista en 3.5 s (antes 31.5 s), 3 584 elementos al cargar, ~114–162 animaciones corriendo.
