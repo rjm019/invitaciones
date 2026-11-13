@@ -5,6 +5,7 @@ import FabricAmbience from '@/components/ui/FabricAmbience.vue'
 import SectionAmbience from '@/components/ui/SectionAmbience.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
+import { provideSectionState } from '@/composables/useSectionState'
 import { useSectionCanvas } from '@/composables/useSectionCanvas'
 import { vReveal } from '@/directives/reveal'
 import { backgroundVars } from '@/services/backgroundService'
@@ -94,6 +95,7 @@ const reveals = computed(() => props.section.effects.some((e) => REVEALS.include
 // secciones con luces, escarcha o la ciudad, el celular no se satura (ver effects.css).
 const root = ref<HTMLElement | null>(null)
 const near = useInView(root, { once: false, rootMargin: '60% 0px', threshold: 0 })
+provideSectionState({ near })
 // El ambiente de tela es pesado: no se monta hasta que la sección se acerca por primera vez
 // y luego se queda montado (la pausa de .is-idle ya lo congela cuando está lejos).
 const nearOnce = ref(false)

@@ -23,9 +23,19 @@ describe('FlyingStork', () => {
       components: { FlyingStork },
       template: '<div><FlyingStork /><FlyingStork /></div>',
     })
-    const [a, b] = w.findAll('filter').map((f) => f.attributes('id'))
-    expect(a).toBeTruthy()
-    expect(a).not.toBe(b)
+    const ids = w.findAll('filter').map((f) => f.attributes('id'))
+    expect(ids.every(Boolean)).toBe(true)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('un filtro por pieza, con la región de su caja', () => {
+    const w = mount(FlyingStork)
+    const filters = w.findAll('filter')
+    expect(filters).toHaveLength(5)
+    // ninguna región es la del dibujo entero (500 × 320)
+    for (const f of filters) expect(Number(f.attributes('width'))).toBeLessThan(400)
+    expect(w.find('.fs__bundle [filter]').attributes('filter')).toMatch(/-bundle\)$/)
+    expect(w.find('.fs__wing--far [filter]').attributes('filter')).toMatch(/-far\)$/)
   })
 
   it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {

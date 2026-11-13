@@ -47,11 +47,20 @@ const place = (area: Box, ops: TransformOp[] = []) => {
   const p = piecePlacement(pieceWindow(area, ops), W, H)
   return { viewBox: p.viewBox, place: p.style }
 }
-const farWing = place({ x: 52, y: 10, w: 204, h: 128 }, [{ translate: [14, -6] }, { scale: 0.94 }])
-const legs = place({ x: 4, y: 146, w: 166, h: 50 })
-const body = place({ x: 54, y: 90.5, w: 382, h: 71.9 })
-const nearWing = place({ x: 52, y: 10, w: 207, h: 128 })
-const bundle = place({ x: 356.4, y: 115, w: 86.2, h: 114 })
+const AREAS: Record<'far' | 'legs' | 'body' | 'near' | 'bundle', Box> = {
+  far: { x: 52, y: 10, w: 204, h: 128 },
+  legs: { x: 4, y: 146, w: 166, h: 50 },
+  body: { x: 54, y: 90.5, w: 382, h: 71.9 },
+  near: { x: 52, y: 10, w: 207, h: 128 },
+  bundle: { x: 356.4, y: 115, w: 86.2, h: 114 },
+}
+const farWing = place(AREAS.far, [{ translate: [14, -6] }, { scale: 0.94 }])
+const legs = place(AREAS.legs)
+const body = place(AREAS.body)
+const nearWing = place(AREAS.near)
+const bundle = place(AREAS.bundle)
+// Un filtro por pieza, con la región de su caja (el ruido va anclado al espacio del dibujo).
+const FILTER_KEYS = Object.keys(AREAS) as (keyof typeof AREAS)[]
 // Cada ala gira desde el hombro (246, 116) y el bultito desde el pico (398, 118).
 const wingOrigin = originPercent([246, 116], W, H)
 const bundleOrigin = originPercent([398, 118], W, H)
@@ -62,7 +71,16 @@ const bundleOrigin = originPercent([398, 118], W, H)
     <div class="fs__box">
       <svg class="fs__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
-          <filter :id="fid" filterUnits="userSpaceOnUse" x="-20" y="-20" width="500" height="320">
+          <filter
+            v-for="k in FILTER_KEYS"
+            :id="`${fid}-${k}`"
+            :key="k"
+            filterUnits="userSpaceOnUse"
+            :x="AREAS[k].x"
+            :y="AREAS[k].y"
+            :width="AREAS[k].w"
+            :height="AREAS[k].h"
+          >
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="14" result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d" />
             <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="6" result="g" />
@@ -81,7 +99,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
           <!-- ala lejana: más tenue, a destiempo -->
           <div class="fs-node fs__wing fs__wing--far" :style="{ transformOrigin: wingOrigin }">
             <svg class="fs-piece" :viewBox="farWing.viewBox" :style="farWing.place" focusable="false">
-              <g transform="translate(14 -6) scale(0.94)" :filter="`url(#${fid})`">
+              <g transform="translate(14 -6) scale(0.94)" :filter="`url(#${fid}-far)`">
                 <path class="white white--far" :d="WING" />
                 <g :clip-path="`url(#${wingClip})`">
                   <path class="tips tips--far" :d="WING_TIPS" />
@@ -93,7 +111,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
 
           <!-- patas largas hacia atrás -->
           <svg class="fs-piece" :viewBox="legs.viewBox" :style="legs.place" focusable="false">
-            <g :filter="`url(#${fid})`">
+            <g :filter="`url(#${fid}-legs)`">
               <path class="leg" d="M156 150C116 160 72 166 22 170" />
               <path class="leg" d="M166 152C126 168 84 178 34 186" />
               <path class="toe" d="M22 170L8 166M22 170L10 176M22 170L12 171M34 186L20 182M34 186L22 192M34 186L24 187" />
@@ -102,7 +120,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
 
           <!-- cuerpo, cola y cuello -->
           <svg class="fs-piece" :viewBox="body.viewBox" :style="body.place" focusable="false">
-            <g :filter="`url(#${fid})`">
+            <g :filter="`url(#${fid}-body)`">
               <path class="white" d="M98 134L58 130L62 142L100 146C130 160 220 158 270 142C300 130 296 112 266 106C204 96 124 108 98 134Z" />
               <path class="white-2" transform="translate(2 3)" d="M98 134C124 108 204 96 266 106C296 112 300 130 270 142C220 158 130 160 100 146Z" />
               <path class="shade" d="M100 146C130 160 220 158 262 146C240 152 210 154 170 152C140 151 118 149 100 146Z" />
@@ -129,7 +147,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
           <!-- ala cercana -->
           <div class="fs-node fs__wing fs__wing--near" :style="{ transformOrigin: wingOrigin }">
             <svg class="fs-piece" :viewBox="nearWing.viewBox" :style="nearWing.place" focusable="false">
-              <g :filter="`url(#${fid})`">
+              <g :filter="`url(#${fid}-near)`">
                 <path class="white" :d="WING" />
                 <path class="white-2" transform="translate(3 4)" :d="WING" />
                 <g :clip-path="`url(#${wingClip})`">
@@ -145,7 +163,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
           <!-- bultito colgado del pico: pañal de tela anudado que se mece como péndulo -->
           <div class="fs-node fs__bundle" :style="{ transformOrigin: bundleOrigin }">
             <svg class="fs-piece" :viewBox="bundle.viewBox" :style="bundle.place" focusable="false">
-              <g :filter="`url(#${fid})`">
+              <g :filter="`url(#${fid}-bundle)`">
                 <path class="cord" d="M398 119C397 125 397 130 398 136" />
                 <g transform="translate(398 138)">
                   <!-- puntas del nudo -->

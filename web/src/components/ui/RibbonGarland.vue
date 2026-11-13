@@ -280,7 +280,36 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
     <div class="rg__box" :style="{ aspectRatio: `1000 / ${H}` }">
       <svg class="rg__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
-          <filter :id="fid" filterUnits="userSpaceOnUse" x="-60" y="-60" width="1120" :height="H + 120">
+          <!-- el ruido va anclado al espacio del dibujo: cada pieza solo recorta su región -->
+          <filter :id="`${fid}-loop`" filterUnits="userSpaceOnUse" :x="loopArea.x" :y="loopArea.y" :width="loopArea.w" :height="loopArea.h">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+          <filter :id="`${fid}-ribbon`" filterUnits="userSpaceOnUse" :x="ribbonArea.x" :y="ribbonArea.y" :width="ribbonArea.w" :height="ribbonArea.h">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+          <filter :id="`${fid}-curl`" filterUnits="userSpaceOnUse" :x="curlArea.x" :y="curlArea.y" :width="curlArea.w" :height="curlArea.h">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+          <filter :id="`${fid}-stem`" filterUnits="userSpaceOnUse" :x="stemArea.x" :y="stemArea.y" :width="stemArea.w" :height="stemArea.h">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+          <filter :id="`${fid}-knot`" filterUnits="userSpaceOnUse" :x="KNOT_AREA.x" :y="KNOT_AREA.y" :width="KNOT_AREA.w" :height="KNOT_AREA.h">
             <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d" />
             <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
@@ -323,7 +352,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
         <div class="rg-node rg__loop-sway" :style="{ transformOrigin: knotOrigin }">
           <svg class="rg-piece" :viewBox="l.viewBox" :style="l.place" focusable="false">
             <g :transform="l.t || undefined">
-              <g :filter="`url(#${fid})`">
+              <g :filter="`url(#${fid}-loop)`">
                 <path class="wash" :d="centerTailD" />
                 <path class="wash wash--2" transform="translate(3 4)" :d="centerTailD" />
                 <path class="pigment" :d="centerTailD" />
@@ -351,7 +380,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
           <!-- volteo del lado derecho (sin volteo en el izquierdo) -->
           <div class="rg-node" :style="s.flip">
             <svg class="rg-piece" :viewBox="ribbon.viewBox" :style="ribbon.place" focusable="false">
-              <g :filter="`url(#${fid})`">
+              <g :filter="`url(#${fid}-ribbon)`">
                 <g class="rg__ribbon">
                   <path class="wash" :d="garlandD" />
                   <path class="wash wash--2" transform="translate(3 5)" :d="garlandD" />
@@ -365,7 +394,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
             <!-- cola de la esquina: se dobla y cuelga; se balancea desde el doblez -->
             <div class="rg-node rg__curl" :style="{ transformOrigin: curlOrigin }">
               <svg class="rg-piece" :viewBox="curl.viewBox" :style="curl.place" focusable="false">
-                <g :filter="`url(#${fid})`">
+                <g :filter="`url(#${fid}-curl)`">
                   <g class="rg__ribbon">
                     <path class="wash" :d="cornerTailD" />
                     <path class="wash wash--2" transform="translate(3 4)" :d="cornerTailD" />
@@ -381,7 +410,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
             <!-- rama de hojas lanceoladas con nervadura y racimos de bayas -->
             <div class="rg__foliage">
               <svg class="rg-piece" :viewBox="stem.viewBox" :style="stem.place" focusable="false">
-                <path class="stem" :d="stemD" :filter="`url(#${fid})`" />
+                <path class="stem" :d="stemD" :filter="`url(#${fid}-stem)`" />
               </svg>
               <div
                 v-for="(p, n) in foliage.sprigs"
@@ -473,7 +502,7 @@ const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => i * 30)
       <!-- nudo: almohadilla con dos arrugas, más intensa que los lazos -->
       <div class="rg-node rg__knot" :style="{ transformOrigin: knotOrigin }">
         <svg class="rg-piece" :viewBox="knot.viewBox" :style="knot.place" focusable="false">
-          <g :filter="`url(#${fid})`">
+          <g :filter="`url(#${fid}-knot)`">
             <path class="knot" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
             <path class="knot knot--2" transform="translate(2 3)" d="M470 138C480 120 520 120 530 138C539 156 535 178 525 186C511 196 489 196 475 186C465 176 461 156 470 138Z" />
             <path class="shade" d="M529 142C538 160 534 180 525 187C511 197 490 196 480 190C502 192 522 180 529 142Z" />

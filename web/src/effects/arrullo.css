@@ -90,11 +90,17 @@
   position: absolute;
   top: 0;
   width: 2.1rem;
-  overflow: visible;
   transform-origin: 50% 0;
   animation:
     fab-curl-swing calc(3.4s * var(--motion-scale)) ease-in-out infinite alternate,
     fab-curl-spring calc(3.4s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+/* El envoltorio HTML es el que se mueve; el dibujo va quieto adentro. */
+.fab-curl > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .fab-curl--r .fab-curl__ribbon,
 .fab-curl--r .fab-curl__glint {
@@ -202,10 +208,22 @@
   aspect-ratio: 60 / 100;
   height: auto;
   translate: -50% 0;
-  overflow: visible;
   transform-origin: 50% 100%;
   scale: 0;
   rotate: -30deg;
+}
+/* Dos envoltorios HTML: .fab-daisy brota y .fab-daisy__sway se mece; el giro total es la suma. */
+.fab-daisy__sway {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.fab-daisy__sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .fab-daisy__stem {
   fill: none;
@@ -232,9 +250,11 @@
 .fab.is-in .fab-daisy {
   animation:
     fab-daisy-grow calc(0.9s * var(--motion-scale)) cubic-bezier(0.3, 1.4, 0.5, 1)
-      var(--fab-grow-delay, 0s) both,
-    fab-daisy-sway var(--fab-sway-time, 5s) ease-in-out var(--fab-sway-delay, 1s) infinite
-      alternate;
+      var(--fab-grow-delay, 0s) both;
+}
+.fab.is-in .fab-daisy__sway {
+  animation: fab-daisy-sway var(--fab-sway-time, 5s) ease-in-out var(--fab-sway-delay, 1s) infinite
+    alternate;
 }
 @keyframes fab-daisy-grow {
   from {
@@ -538,6 +558,7 @@
   /* Todo quieto y ya puesto; globos, burbujas y nubes no se pintan. */
   .fab-curl,
   .fab.is-in .fab-daisy,
+  .fab.is-in .fab-daisy__sway,
   .fab.is-in .fab-toy,
   .fab.is-in .fab-toy__img,
   .fab.is-in .fab-shelf__toy,

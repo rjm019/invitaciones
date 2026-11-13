@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createAudioPlayer, formatTime, type AudioLike } from '../audioService'
+import { createAudioPlayer, formatTime, onlyTimeChanged, type AudioLike } from '../audioService'
 
 /** Audio falso: dispara los mismos eventos que el real. */
 class FakeAudio extends EventTarget implements AudioLike {
@@ -158,5 +158,20 @@ describe('audioService · segundo de inicio', () => {
     fake.dispatchEvent(new Event('canplay'))
     expect(fake.currentTime).toBe(0)
     expect(fake.loop).toBe(true)
+  })
+})
+
+describe('onlyTimeChanged', () => {
+  const base = createAudioPlayer('/m.mp3', () => new FakeAudio()).state()
+
+  it('es verdadero si solo cambió el avance', () => {
+    expect(onlyTimeChanged(base, { ...base, current: 42 })).toBe(true)
+    expect(onlyTimeChanged(base, { ...base })).toBe(true)
+  })
+
+  it('es falso si cambió cualquier otra cosa', () => {
+    expect(onlyTimeChanged(base, { ...base, current: 5, playing: true })).toBe(false)
+    expect(onlyTimeChanged(base, { ...base, duration: 99 })).toBe(false)
+    expect(onlyTimeChanged(base, { ...base, error: 'x' })).toBe(false)
   })
 })

@@ -59,8 +59,24 @@ describe('RibbonGarland', () => {
       components: { RibbonGarland },
       template: '<div><RibbonGarland /><RibbonGarland /></div>',
     })
-    const [a, b] = w.findAll('filter').map((f) => f.attributes('id'))
-    expect(a).toBeTruthy()
-    expect(a).not.toBe(b)
+    const ids = w.findAll('filter').map((f) => f.attributes('id'))
+    expect(ids.every(Boolean)).toBe(true)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('el filtro de cada pieza lleva la región de su caja, no la de todo el dibujo', () => {
+    const w = mount(RibbonGarland)
+    const regions = new Map(
+      w.findAll('filter').map((f) => [f.attributes('id')!.replace(/^.*-(?=[a-z]+$)/, ''), Number(f.attributes('width'))]),
+    )
+    for (const piece of ['loop', 'ribbon', 'curl', 'stem', 'knot']) {
+      expect(regions.has(piece), piece).toBe(true)
+    }
+    // el listón en guirnalda es la pieza más ancha y ninguna llega a los 1120 del filtro único anterior
+    expect(Math.max(...regions.values())).toBeLessThan(1120)
+    expect(regions.get('knot')!).toBeLessThan(200)
+    // cada pieza usa su filtro
+    expect(w.find('.rg__knot [filter]').attributes('filter')).toMatch(/-knot\)$/)
+    expect(w.find('.rg__curl [filter]').attributes('filter')).toMatch(/-curl\)$/)
   })
 })

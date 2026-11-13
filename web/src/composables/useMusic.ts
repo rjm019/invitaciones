@@ -10,6 +10,7 @@ import {
 } from 'vue'
 import {
   createAudioPlayer,
+  onlyTimeChanged,
   type AudioLike,
   type AudioPlayer,
   type AudioState,
@@ -70,6 +71,10 @@ export function provideMusic(
   let unsubscribe: (() => void) | null = null
   const state = ref<AudioState>(createAudioPlayer(null, create).state())
   const spotifyUri = () => spotify?.uri() ?? null
+  const playerInView = ref(false)
+  // Último estado del reproductor: con el reproductor fuera de la pantalla, si solo avanzó el
+  // tiempo se guarda sin publicar (nadie lo muestra); al entrar a la pantalla se publica.
+  let latest: AudioState | null = null
   // Los avisos de canción nueva sobreviven a que el reproductor se vuelva a crear.
   const trackListeners = new Set<() => void>()
   let stopTracks: (() => void) | null = null
@@ -91,10 +96,17 @@ export function provideMusic(
       } else {
         player = createAudioPlayer(url, create, from)
       }
-      unsubscribe = player.subscribe((s) => (state.value = s))
+      unsubscribe = player.subscribe((s) => {
+        latest = s
+        if (!playerInView.value && onlyTimeChanged(state.value, s)) return
+        state.value = s
+      })
     },
     { immediate: true },
   )
+  watch(playerInView, (v) => {
+    if (v && latest) state.value = latest
+  })
   onBeforeUnmount(teardown)
 
   const context: MusicContext = {
@@ -105,7 +117,7 @@ export function provideMusic(
     seek: (s) => player?.seek(s),
     skip: (d) => player?.skip(d),
     setLoop: (l) => player?.setLoop(l),
-    playerInView: ref(false),
+    playerInView,
     source: () => (spotifyUri() ? 'spotify' : 'file'),
     spotifyHost: () => (spotifyUri() ? (spotify?.host() ?? null) : null),
     attachSpotify(container, height) {

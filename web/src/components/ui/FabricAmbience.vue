@@ -442,13 +442,11 @@ const tileArt = [tile1, tile2, tile3, tile4]
   </div>
 
   <div v-if="curls.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
-    <svg
+    <span
       v-for="(c, i) in curls"
       :key="i"
       class="fab-curl"
       :class="`fab-curl--${c.corner}`"
-      viewBox="0 0 40 120"
-      preserveAspectRatio="none"
       :style="{
         [c.corner === 'l' ? 'left' : 'right']: `${c.x}rem`,
         height: `${c.length}rem`,
@@ -457,9 +455,11 @@ const tileArt = [tile1, tile2, tile3, tile4]
         animationDelay: motionTime(c.delay),
       }"
     >
+      <svg viewBox="0 0 40 120" preserveAspectRatio="none" focusable="false">
       <path class="fab-curl__ribbon" d="M20 0V6C1 8 1 28 20 30C39 32 39 50 20 52C1 54 1 72 20 74C39 76 39 92 20 94C8 96 8 108 20 110" />
       <path class="fab-curl__glint" d="M20 0V6C1 8 1 28 20 30C39 32 39 50 20 52C1 54 1 72 20 74C39 76 39 92 20 94C8 96 8 108 20 110" />
-    </svg>
+      </svg>
+    </span>
   </div>
 
   <div v-if="bowTie" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
@@ -487,11 +487,10 @@ const tileArt = [tile1, tile2, tile3, tile4]
   </div>
 
   <div v-if="daisies.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
-    <svg
+    <span
       v-for="(d, i) in daisies"
       :key="i"
       class="fab-daisy"
-      viewBox="0 0 60 100"
       :style="{
         left: `${d.left}%`,
         width: `${d.size}rem`,
@@ -501,6 +500,8 @@ const tileArt = [tile1, tile2, tile3, tile4]
         '--fab-sway-delay': motionTime(d.delay + 1),
       }"
     >
+      <span class="fab-daisy__sway">
+      <svg viewBox="0 0 60 100" focusable="false">
       <path class="fab-daisy__stem" d="M30 34C28 58 32 80 30 100" />
       <path class="fab-daisy__leaf" d="M30 70C20 70 12 64 8 54C20 52 28 58 30 70Z" />
       <path class="fab-daisy__leaf" d="M30 86C40 86 48 80 52 70C40 68 32 74 30 86Z" />
@@ -517,7 +518,9 @@ const tileArt = [tile1, tile2, tile3, tile4]
         />
         <circle class="fab-daisy__eye" cx="30" cy="30" r="6.4" />
       </g>
-    </svg>
+      </svg>
+      </span>
+    </span>
   </div>
 
   <div v-if="bubbles.length" class="ambience fab fab--tall" :class="[bleed, stateClass]" aria-hidden="true">

@@ -632,6 +632,10 @@
   > :is(.ambience, .section__sparkles, .section__sheen, .section__tint, .section__disco) {
   visibility: hidden;
 }
+/* El ambiente lejano no se mide ni se pinta (el navegador sin content-visibility usa lo de arriba). */
+.section.is-idle > .ambience {
+  content-visibility: hidden;
+}
 
 /* panorámica (pan): la imagen de fondo se desliza despacio de lado a lado */
 .fx-pan .section__bg {
