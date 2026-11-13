@@ -9,22 +9,15 @@
  * página: cuadros por segundo, animaciones corriendo, secciones en pausa, tiempo del hilo
  * principal y elementos cuyo estilo se recalcula por cuadro.
  */
-import puppeteer from 'puppeteer-core'
+import { BASE, lanzar, sleep } from './comun.mjs'
 
-const BASE = process.env.SITIO ?? 'http://localhost:5173'
 const slug = process.argv[2]
 if (!slug) {
   console.error('uso: medir.mjs <slug>')
   process.exit(1)
 }
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-const browser = await puppeteer.launch({
-  executablePath: '/usr/bin/chromium-browser',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-  timeout: 180000,
-  protocolTimeout: 900000,
-})
+const browser = await lanzar()
 const page = await browser.newPage()
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
 const cdp = await page.createCDPSession()

@@ -11,42 +11,14 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import puppeteer from 'puppeteer-core'
+import { BASE, abrirPortada, lanzar, sleep } from './comun.mjs'
 
-const BASE = process.env.SITIO ?? 'http://localhost:5173'
 const TIMES = [1000, 3700]
 const CLOCK = Date.UTC(2026, 10, 12, 18, 0, 0)
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-const launch = () =>
-  puppeteer.launch({
-    executablePath: '/usr/bin/chromium-browser',
-    // La música siempre arranca (de ella depende el reproductor y el móvil de cuna).
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required'],
-    timeout: 180000,
-    protocolTimeout: 900000,
-  })
-
-/**
- * Abre la portada (sobre, moño…) y comprueba que se abrió: un clic que cae mientras la
- * pantalla de espera sigue encima no abre nada, y la comparación quedaría con otra página.
- */
-export async function openCover(page) {
-  await page.waitForFunction(() => !document.querySelector('.invitation__loader'), { timeout: 300000 })
-  await sleep(1500)
-  const locked = () => page.evaluate(() => document.documentElement.classList.contains('is-scroll-locked'))
-  if (!(await locked())) return
-  for (let attempt = 0; attempt < 5 && (await locked()); attempt++) {
-    const button = await page.$('main > section:first-child button')
-    if (button) await button.click().catch(() => {})
-    await sleep(2000)
-  }
-  if (await locked()) throw new Error('La portada no se abrió')
-}
 
 async function capture(slug, dir) {
   fs.mkdirSync(dir, { recursive: true })
-  const browser = await launch()
+  const browser = await lanzar()
   const page = await browser.newPage()
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await page.evaluateOnNewDocument((now) => {
@@ -71,7 +43,7 @@ async function capture(slug, dir) {
   await page.goto(`${BASE}/e/${slug}`, { waitUntil: 'domcontentloaded', timeout: 300000 })
   await page.waitForSelector('.invitation.is-ready', { timeout: 300000 })
   await page.waitForFunction(() => document.querySelectorAll('main > section').length > 1, { timeout: 300000 })
-  await openCover(page)
+  await abrirPortada(page)
   await sleep(14000)
   const count = await page.evaluate(() => document.querySelectorAll('main > section').length)
   for (let i = 0; i < count; i++) {
@@ -98,7 +70,7 @@ async function capture(slug, dir) {
 }
 
 async function diff(dirA, dirB) {
-  const browser = await launch()
+  const browser = await lanzar()
   const page = await browser.newPage()
   const files = fs.readdirSync(dirA).filter((f) => f.endsWith('.png')).sort()
   let worst = 0

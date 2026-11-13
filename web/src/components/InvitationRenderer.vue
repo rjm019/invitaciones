@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, shallowRef, watch } from 'vue'
 import ButterflyFlight from '@/components/ui/ButterflyFlight.vue'
 import CelebrationBurst from '@/components/ui/CelebrationBurst.vue'
 import DeadlineNotice from '@/components/ui/DeadlineNotice.vue'
@@ -48,6 +48,10 @@ import type { EventConfig, ResolvedSection, SectionBackground } from '@/types/ev
  * la pantalla de espera, y luego aparece completa. El resto de las secciones (y Spotify)
  * se monta justo después, mientras el invitado ve el sobre.
  */
+// Medidor para el celular: solo se descarga con `?medir=1` en la dirección.
+const measuring = new URLSearchParams(location.search).has('medir')
+const PerfMeter = measuring ? defineAsyncComponent(() => import('@/components/ui/PerfMeter.vue')) : null
+
 const props = defineProps<{
   event: EventConfig
   /** Solo en el editor del gestor: sobre abierto o cerrado, y sin sonido. */
@@ -246,6 +250,7 @@ onBeforeUnmount(() => revert?.())
       </main>
       <DeadlineNotice v-if="ready && !preview" />
       <InvitationFooter v-if="complete" />
+      <component :is="PerfMeter" v-if="PerfMeter && ready" />
       <template v-if="complete">
         <MiniPlayer />
         <CelebrationBurst />
