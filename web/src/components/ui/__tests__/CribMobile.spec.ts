@@ -24,4 +24,19 @@ describe('CribMobile', () => {
     expect(w.attributes('aria-hidden')).toBeUndefined()
     expect(w.find('.cm__art').attributes('aria-hidden')).toBe('true')
   })
+
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const w = mount(CribMobile, { props: { playing: true } })
+    const root = w.element as Element
+    for (const c of ['cm__twist-wrap', 'cm__twist', 'cm__untwist', 'cm__swing']) {
+      const nodes = root.querySelectorAll(`.${c}`)
+      expect(nodes.length, c).toBeGreaterThan(0)
+      for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+      expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+    }
+    expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.cm-piece [filter]').length)
+    expect(root.querySelectorAll('[filter] .cm-node, .cm-piece .cm-node').length).toBe(0)
+    // cada pieza conserva su ritmo propio
+    expect(w.find('.cm__swing').attributes('style')).toContain('--dur')
+  })
 })

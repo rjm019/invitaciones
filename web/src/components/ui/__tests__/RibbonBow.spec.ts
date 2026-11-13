@@ -36,4 +36,19 @@ describe('RibbonBow', () => {
     expect(a).toBeTruthy()
     expect(a).not.toBe(b)
   })
+
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const w = mount(RibbonBow, { props: { sway: true } })
+    const root = w.element as Element
+    for (const c of ['rb__tail', 'rb__tail-sway', 'rb__loop', 'rb__loop-sway', 'rb__knot']) {
+      const nodes = root.querySelectorAll(`.${c}`)
+      expect(nodes.length, c).toBeGreaterThan(0)
+      for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+      expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+    }
+    expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.rb-piece [filter]').length)
+    expect(root.querySelectorAll('[filter] .rb-node, .rb-piece .rb-node').length).toBe(0)
+    expect(w.findAll('.rb-piece').every((p) => p.attributes('viewBox')?.split(' ').length === 4)).toBe(true)
+    expect(w.find('.rb__knot').attributes('style')).toContain('transform-origin: 50%')
+  })
 })

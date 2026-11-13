@@ -19,4 +19,19 @@ describe('BabyPram', () => {
     expect(w.find('.bp').classes()).toContain('is-rolling')
     expect(w.find('.bp').attributes('style')).toContain('width: 20rem')
   })
+
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const w = mount(BabyPram, { props: { rolling: true } })
+    const root = w.element as Element
+    for (const c of ['bp__body', 'bp__hood', 'bp__bow', 'bp__wheel']) {
+      const nodes = root.querySelectorAll(`.${c}`)
+      expect(nodes.length, c).toBeGreaterThan(0)
+      for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+      expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+    }
+    expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.bp-piece [filter]').length)
+    expect(root.querySelectorAll('[filter] .bp-node, .bp-piece .bp-node').length).toBe(0)
+    // cada rueda gira desde su centro: (112, 220) en la caja 20 8 290 262
+    expect(w.find('.bp__wheel--a').attributes('style')).toContain(`transform-origin: ${(92 / 290) * 100}% ${(212 / 262) * 100}%`)
+  })
 })

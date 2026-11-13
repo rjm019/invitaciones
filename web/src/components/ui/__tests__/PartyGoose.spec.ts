@@ -36,4 +36,28 @@ describe('PartyGoose', () => {
     expect(w.findAll('.pg__balloon')).toHaveLength(2)
     expect(w.find('.pg__lid').exists()).toBe(true)
   })
+
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const poses: { props: InstanceType<typeof PartyGoose>['$props']; animated: string[] }[] = [
+      { props: { walking: true, balloons: 3, flip: true }, animated: ['pg__art', 'pg__balloon', 'pg__leg', 'pg__torso', 'pg__bow', 'pg__head'] },
+      {
+        props: { pose: 'sitting', balloons: 3, walking: true, flip: true },
+        animated: ['pg__art', 'pg__balloon', 'pg__bow', 'pg__bow-tail', 'pg__head', 'pg__lid'],
+      },
+    ]
+    for (const { props, animated } of poses) {
+      const w = mount(PartyGoose, { props })
+      const root = w.element as Element
+      for (const c of animated) {
+        const nodes = root.querySelectorAll(`.${c}`)
+        expect(nodes.length, c).toBeGreaterThan(0)
+        for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+        expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+      }
+      expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.pg-piece [filter]').length)
+      expect(root.querySelectorAll('[filter] .pg-node, .pg-piece .pg-node').length).toBe(0)
+      // el volteo va por fuera de lo que se mueve
+      expect(w.find('.pg__art').attributes('style')).toContain('scaleX(-1)')
+    }
+  })
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp } from '@/services/artLayerService'
 
 /**
  * Móvil de cuna en acuarela: un aro colgado de un hilo y, de él, a distintas alturas, una luna
@@ -14,6 +15,10 @@ import { useId } from 'vue'
  * y aro) y `--color-paper` (nube). Mide el ancho de su contenedor o `size` (CSS). El `slot` se
  * pone encima (centrado, o donde indique `--cm-slot-top`, en %): la música lo usa para su botón.
  * Sirve en cualquier tema.
+ * Capas: nada se mueve dentro de un `<svg>`. Cada pieza que se anima es un `div.cm-node` del
+ * tamaño de la caja del dibujo y sus trazos van en un `<svg class="cm-piece">` chico con su
+ * ventana (`artLayerService`); el filtro vive en un `<svg>` aparte de tamaño 0 y solo envuelve
+ * trazos quietos. Los orígenes de giro van en % de la caja, en línea.
  */
 withDefaults(defineProps<{ playing?: boolean; size?: string }>(), {
   playing: false,
@@ -21,6 +26,29 @@ withDefaults(defineProps<{ playing?: boolean; size?: string }>(), {
 })
 
 const fid = `cm-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+
+// Lugar de cada pieza en la caja del dibujo (300 × 330): la región de su filtro (su caja ±6 %)
+// o, en lo que cuelga, la caja de su hilo y su figura con ese margen, en coordenadas locales.
+const W = 300
+const H = 330
+const place = (area: Box, ops: TransformOp[] = []) => {
+  const p = piecePlacement(pieceWindow(area, ops), W, H)
+  return { viewBox: p.viewBox, place: p.style }
+}
+const hook = place({ x: 144.4, y: 1.4, w: 11.2, h: 11.3 })
+const ringBack = place({ x: 33.5, y: 7.6, w: 233, h: 81.8 })
+const ringFront = place({ x: 33.5, y: 73.2, w: 233, h: 13.8 })
+const HANG_AREAS: Record<string, Box> = {
+  moon: { x: -39.7, y: -5, w: 61, h: 175.2 },
+  star: { x: -29.2, y: -4, w: 60.4, h: 206.5 },
+  cloud: { x: -61, y: -7, w: 119.3, h: 164 },
+  star2: { x: -24.9, y: -4, w: 51, h: 218 },
+  balloon: { x: -32.1, y: -5, w: 66.6, h: 196 },
+}
+// El conjunto gira desde el gancho (150, 10) y se cierra desde (150, 0); cada pieza se
+// contra-escala y se balancea desde su punto de apoyo en el aro.
+const driftOrigin = originPercent([150, 10], W, H)
+const twistOrigin = originPercent([150, 0], W, H)
 
 const RING = { cx: 150, cy: 74, rx: 104, ry: 11 }
 // Cada pieza cuelga del aro en x; el punto de apoyo (0,0) queda sobre el borde de adelante.
@@ -37,6 +65,11 @@ const pieces = [
   y: Math.round(hang(p.x) * 10) / 10,
   style: { '--dur': `${p.dur}s`, '--delay': `${p.delay}s`, '--tilt': `${p.tilt}deg` },
 }))
+const hanging = pieces.map((p) => ({
+  ...p,
+  ...place(HANG_AREAS[p.key], [{ translate: [p.x, p.y] }]),
+  origin: originPercent([p.x, p.y], W, H),
+}))
 
 const STAR =
   'M0 -22C3.6 -22 5 -16 7 -10C11 -7.6 20 -9 22 -4.6C23.6 -1 18 3 14.6 6.4C15.6 11 19 19 15.4 21.4C11.6 23.8 5 18.6 0 15.6C-5 18.6 -11.6 23.8 -15.4 21.4C-19 19 -15.6 11 -14.6 6.4C-18 3 -23.6 -1 -22 -4.6C-20 -9 -11 -7.6 -7 -10C-5 -16 -3.6 -22 0 -22Z'
@@ -47,88 +80,98 @@ const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28
 
 <template>
   <div class="cm" :class="{ 'is-playing': playing }" :style="size ? { width: size } : undefined" :aria-hidden="$slots.default ? undefined : 'true'">
-    <svg class="cm__art" viewBox="0 0 300 330" focusable="false" aria-hidden="true">
-      <defs>
-        <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
-          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
-          <feComposite in="d" in2="ga" operator="in" />
-        </filter>
-      </defs>
+    <div class="cm__art" aria-hidden="true">
+      <svg class="cm__defs" width="0" height="0" focusable="false" aria-hidden="true">
+        <defs>
+          <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+        </defs>
+      </svg>
 
       <!-- gancho y hilo fijos al techo -->
-      <g :filter="`url(#${fid})`">
-        <circle class="gold-dot" cx="150" cy="7" r="5" />
-        <circle class="hook-hole" cx="150" cy="7" r="1.8" />
-      </g>
+      <svg class="cm-piece" :viewBox="hook.viewBox" :style="hook.place" focusable="false">
+        <g :filter="`url(#${fid})`">
+          <circle class="gold-dot" cx="150" cy="7" r="5" />
+          <circle class="hook-hole" cx="150" cy="7" r="1.8" />
+        </g>
+      </svg>
 
       <!-- todo lo que cuelga gira como péndulo de torsión -->
-      <g class="cm__twist-wrap">
-        <g class="cm__twist">
-          <g :filter="`url(#${fid})`">
-            <path class="thread" d="M150 12L47 76M150 12L253 76M150 12L150 85" />
-            <!-- aro: parte de atrás, piezas, parte de adelante -->
-            <path class="ring ring--back" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 1 ${RING.cx + RING.rx} ${RING.cy}`" />
-          </g>
-
-          <g v-for="p in pieces" :key="p.key" :transform="`translate(${p.x} ${p.y})`">
-            <g class="cm__untwist">
-              <g class="cm__swing" :style="p.style">
-                <path class="thread" :d="`M0 0L0 ${p.len}`" />
-                <!-- luna dormida -->
-                <g v-if="p.key === 'moon'" :transform="`translate(0 ${p.len})`" :filter="`url(#${fid})`">
-                  <path class="gold-wash" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
-                  <path class="gold-wash gold-wash--2" transform="translate(2.2 1.6)" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
-                  <path class="shade" d="M-34 38C-30 60 -8 72 12 66C-2 66 -18 58 -26 44C-30 40 -32 40 -34 38Z" />
-                  <path class="gold-edge" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
-                  <path class="gloss" d="M-28 14C-24 6 -16 1 -8 -1" />
-                  <path class="lash-line" d="M-27 40C-24 44 -19 44 -16 41M-26.6 44.4L-28 47M-23 46L-23.6 49M-19.4 45L-19.4 48" />
-                  <ellipse class="cheek" cx="-20" cy="51" rx="4.6" ry="3" />
-                  <circle class="gold-dot gold-dot--small" cx="14" cy="-3" r="1.1" />
-                </g>
-                <!-- estrellas -->
-                <g v-else-if="p.key === 'star' || p.key === 'star2'" :transform="`translate(0 ${p.len + 22}) scale(${p.key === 'star' ? 1 : 0.8}) rotate(${p.key === 'star' ? -8 : 10})`" :filter="`url(#${fid})`">
-                  <path class="gold-wash" :d="STAR" />
-                  <path class="gold-wash gold-wash--2" transform="translate(1.8 1.6)" :d="STAR" />
-                  <path class="shade" d="M-14.6 6.4C-15.6 11 -19 19 -15.4 21.4C-11.6 23.8 -5 18.6 0 15.6C5 18.6 11.6 23.8 15.4 21.4C14 17 6 14 0 12C-6 14 -12 16 -14.6 6.4Z" />
-                  <path class="gold-edge" :d="STAR" />
-                  <path class="gloss" d="M-4 -14L-2 -8M-13 -3L-8 -3" />
-                  <circle class="cheek-dot" cx="-5" cy="2" r="1.3" />
-                  <circle class="cheek-dot" cx="5" cy="2" r="1.3" />
-                </g>
-                <!-- nube -->
-                <g v-else-if="p.key === 'cloud'" :transform="`translate(0 ${p.len + 22})`" :filter="`url(#${fid})`">
-                  <path class="cloud" :d="CLOUD" />
-                  <path class="cloud-2" transform="translate(2 2)" :d="CLOUD" />
-                  <path class="shade" d="M-54 10C-52 20 -46 22 -38 22L38 22C52 22 54 12 44 9C26 20 -30 24 -54 10Z" />
-                  <path class="cloud-edge" :d="CLOUD" />
-                  <path class="gloss" d="M-36 -6C-30 -12 -22 -14 -16 -12" />
-                  <path class="lash-line" d="M-14 6C-11 9 -7 9 -4 6M6 6C9 9 13 9 16 6" />
-                  <ellipse class="cheek" cx="-18" cy="11" rx="4" ry="2.6" />
-                  <ellipse class="cheek" cx="20" cy="11" rx="4" ry="2.6" />
-                </g>
-                <!-- globo -->
-                <g v-else :transform="`translate(0 ${p.len})`" :filter="`url(#${fid})`">
-                  <path class="balloon" :d="BALLOON" />
-                  <path class="balloon balloon--2" transform="translate(2.4 2)" :d="BALLOON" />
-                  <path class="shade" d="M27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-14 46 12 48 27 28Z" />
-                  <path class="balloon-edge" :d="BALLOON" />
-                  <path class="gloss" d="M-17 14C-16 7 -11 3 -5 3" />
-                  <path class="balloon-knot" d="M-4 68L0 63L4 68Z" />
-                </g>
-              </g>
+      <div class="cm-node cm__twist-wrap" :style="{ transformOrigin: driftOrigin }">
+        <div class="cm-node cm__twist" :style="{ transformOrigin: twistOrigin }">
+          <svg class="cm-piece" :viewBox="ringBack.viewBox" :style="ringBack.place" focusable="false">
+            <g :filter="`url(#${fid})`">
+              <path class="thread" d="M150 12L47 76M150 12L253 76M150 12L150 85" />
+              <!-- aro: parte de atrás, piezas, parte de adelante -->
+              <path class="ring ring--back" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 1 ${RING.cx + RING.rx} ${RING.cy}`" />
             </g>
-          </g>
+          </svg>
 
-          <g :filter="`url(#${fid})`">
-            <path class="ring ring--front" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 0 ${RING.cx + RING.rx} ${RING.cy}`" />
-            <path class="ring-hi" :d="`M${RING.cx - RING.rx + 14} ${RING.cy + 6}A${RING.rx - 14} ${RING.ry - 2} 0 0 0 ${RING.cx + RING.rx - 40} ${RING.cy + 9}`" />
-          </g>
-        </g>
-      </g>
-    </svg>
+          <div v-for="p in hanging" :key="p.key" class="cm-node cm__untwist" :style="{ transformOrigin: p.origin }">
+            <div class="cm-node cm__swing" :style="{ ...p.style, transformOrigin: p.origin }">
+              <svg class="cm-piece" :viewBox="p.viewBox" :style="p.place" focusable="false">
+                <g :transform="`translate(${p.x} ${p.y})`">
+                  <path class="thread" :d="`M0 0L0 ${p.len}`" />
+                  <!-- luna dormida -->
+                  <g v-if="p.key === 'moon'" :transform="`translate(0 ${p.len})`" :filter="`url(#${fid})`">
+                    <path class="gold-wash" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
+                    <path class="gold-wash gold-wash--2" transform="translate(2.2 1.6)" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
+                    <path class="shade" d="M-34 38C-30 60 -8 72 12 66C-2 66 -18 58 -26 44C-30 40 -32 40 -34 38Z" />
+                    <path class="gold-edge" d="M0 -4C-24 -4 -38 16 -34 38C-30 60 -8 72 12 66C-6 62 -14 46 -12 30C-10 14 -2 2 14 -3C8 -4 4 -4 0 -4Z" />
+                    <path class="gloss" d="M-28 14C-24 6 -16 1 -8 -1" />
+                    <path class="lash-line" d="M-27 40C-24 44 -19 44 -16 41M-26.6 44.4L-28 47M-23 46L-23.6 49M-19.4 45L-19.4 48" />
+                    <ellipse class="cheek" cx="-20" cy="51" rx="4.6" ry="3" />
+                    <circle class="gold-dot gold-dot--small" cx="14" cy="-3" r="1.1" />
+                  </g>
+                  <!-- estrellas -->
+                  <g v-else-if="p.key === 'star' || p.key === 'star2'" :transform="`translate(0 ${p.len + 22}) scale(${p.key === 'star' ? 1 : 0.8}) rotate(${p.key === 'star' ? -8 : 10})`" :filter="`url(#${fid})`">
+                    <path class="gold-wash" :d="STAR" />
+                    <path class="gold-wash gold-wash--2" transform="translate(1.8 1.6)" :d="STAR" />
+                    <path class="shade" d="M-14.6 6.4C-15.6 11 -19 19 -15.4 21.4C-11.6 23.8 -5 18.6 0 15.6C5 18.6 11.6 23.8 15.4 21.4C14 17 6 14 0 12C-6 14 -12 16 -14.6 6.4Z" />
+                    <path class="gold-edge" :d="STAR" />
+                    <path class="gloss" d="M-4 -14L-2 -8M-13 -3L-8 -3" />
+                    <circle class="cheek-dot" cx="-5" cy="2" r="1.3" />
+                    <circle class="cheek-dot" cx="5" cy="2" r="1.3" />
+                  </g>
+                  <!-- nube -->
+                  <g v-else-if="p.key === 'cloud'" :transform="`translate(0 ${p.len + 22})`" :filter="`url(#${fid})`">
+                    <path class="cloud" :d="CLOUD" />
+                    <path class="cloud-2" transform="translate(2 2)" :d="CLOUD" />
+                    <path class="shade" d="M-54 10C-52 20 -46 22 -38 22L38 22C52 22 54 12 44 9C26 20 -30 24 -54 10Z" />
+                    <path class="cloud-edge" :d="CLOUD" />
+                    <path class="gloss" d="M-36 -6C-30 -12 -22 -14 -16 -12" />
+                    <path class="lash-line" d="M-14 6C-11 9 -7 9 -4 6M6 6C9 9 13 9 16 6" />
+                    <ellipse class="cheek" cx="-18" cy="11" rx="4" ry="2.6" />
+                    <ellipse class="cheek" cx="20" cy="11" rx="4" ry="2.6" />
+                  </g>
+                  <!-- globo -->
+                  <g v-else :transform="`translate(0 ${p.len})`" :filter="`url(#${fid})`">
+                    <path class="balloon" :d="BALLOON" />
+                    <path class="balloon balloon--2" transform="translate(2.4 2)" :d="BALLOON" />
+                    <path class="shade" d="M27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-14 46 12 48 27 28Z" />
+                    <path class="balloon-edge" :d="BALLOON" />
+                    <path class="gloss" d="M-17 14C-16 7 -11 3 -5 3" />
+                    <path class="balloon-knot" d="M-4 68L0 63L4 68Z" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <svg class="cm-piece" :viewBox="ringFront.viewBox" :style="ringFront.place" focusable="false">
+            <g :filter="`url(#${fid})`">
+              <path class="ring ring--front" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 0 ${RING.cx + RING.rx} ${RING.cy}`" />
+              <path class="ring-hi" :d="`M${RING.cx - RING.rx + 14} ${RING.cy + 6}A${RING.rx - 14} ${RING.ry - 2} 0 0 0 ${RING.cx + RING.rx - 40} ${RING.cy + 9}`" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
     <div v-if="$slots.default" class="cm__slot"><slot /></div>
   </div>
 </template>
@@ -147,9 +190,26 @@ const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28
   display: block;
   width: 100%;
 }
+/* Caja del dibujo (300 × 330, alto por aspect-ratio), nodos que la cubren y piezas en su ventana. */
 .cm__art {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 300 / 330;
+}
+.cm__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.cm-node {
+  position: absolute;
+  inset: 0;
+}
+.cm-piece {
+  position: absolute;
+  display: block;
   height: auto;
   overflow: visible;
 }
@@ -274,23 +334,8 @@ const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28
 }
 
 /* Péndulo de torsión sin 3D: el conjunto se cierra y se abre (scaleX) y cada pieza se
-   contra-escala al revés, con los mismos tiempos, para no deformarse: solo cambia su lugar. */
-.cm__twist-wrap,
-.cm__twist,
-.cm__untwist,
-.cm__swing {
-  transform-box: view-box;
-}
-.cm__twist-wrap {
-  transform-origin: 150px 10px;
-}
-.cm__twist {
-  transform-origin: 150px 0;
-}
-.cm__untwist,
-.cm__swing {
-  transform-origin: 0 0;
-}
+   contra-escala al revés, con los mismos tiempos, para no deformarse: solo cambia su lugar.
+   Los orígenes van en línea, en % de la caja. */
 .is-playing .cm__twist-wrap {
   animation: cm-drift calc(6.4s * var(--motion-scale, 1)) ease-in-out infinite alternate;
 }

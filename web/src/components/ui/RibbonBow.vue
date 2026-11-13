@@ -1,5 +1,13 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import {
+  originPercent,
+  pieceWindow,
+  piecePlacement,
+  svgTransform,
+  type Box,
+  type TransformOp,
+} from '@/services/artLayerService'
 
 /**
  * Moño de listón de satén en acuarela: dos lazos, nudo y dos colas con punta en V. Cada forma
@@ -11,6 +19,10 @@ import { computed, useId } from 'vue'
  * ni vaivén y queda en su estado final. Color: `--bow-color` (listón), `--bow-color-dark` y
  * `--bow-color-soft`, con respaldo en `--color-primary`, `-strong` y `-soft`; `tone` los pisa
  * con un solo color y deriva los otros dos. Sirve en cualquier tema.
+ * Capas: nada se mueve dentro de un `<svg>`. Cada pieza que se anima es un `div.rb-node` del
+ * tamaño de la caja del dibujo y sus trazos van en un `<svg class="rb-piece">` chico con su
+ * ventana (`artLayerService`); el filtro vive en un `<svg>` aparte de tamaño 0 y solo envuelve
+ * trazos quietos. Los orígenes de giro van en % de la caja, en línea.
  */
 const props = withDefaults(
   defineProps<{ tied?: boolean; sway?: boolean; size?: string; tone?: string }>(),
@@ -40,88 +52,126 @@ const LOOP_GLOSS = 'M176 112C152 76 118 50 80 52'
 const LOOP_GLOSS_LOW = 'M170 150C130 168 80 164 54 140'
 const LOOP_PLEATS =
   'M190 134C176 124 164 112 156 98M190 140C172 138 158 134 146 126M190 146C172 150 158 152 142 150'
-const loops = [
-  { key: 'l', t: '' },
-  { key: 'r', t: 'translate(400 0) scale(-0.97 0.97) rotate(4 200 138)' },
+// Lugar de cada pieza en la caja del dibujo (400 × 310): las ventanas son la región de cada
+// filtro (su caja ±6 %), en coordenadas locales, y el lado derecho lleva su transform de antes.
+const W = 400
+const H = 310
+const place = (area: Box, ops: TransformOp[] = []) => {
+  const p = piecePlacement(pieceWindow(area, ops), W, H)
+  return { viewBox: p.viewBox, place: p.style }
+}
+const LOOP_AREA: Box = { x: 16.7, y: 31.5, w: 190, h: 143.2 }
+const loops = (
+  [
+    ['l', []],
+    ['r', [{ translate: [400, 0] }, { scale: [-0.97, 0.97] }, { rotate: 4, around: [200, 138] }]],
+  ] as [string, TransformOp[]][]
+).map(([key, ops]) => ({ key, t: svgTransform(ops), ...place(LOOP_AREA, ops) }))
+const ground = place({ x: 79, y: 294, w: 242, h: 12 })
+const tails = [
+  { key: 'l', ...place({ x: 106, y: 139, w: 111, h: 168 }) },
+  { key: 'r', ...place({ x: 184.9, y: 139.3, w: 113.2, h: 161.4 }) },
 ]
+const knot = place({ x: 168, y: 110.4, w: 68, h: 62.5 })
+// Lazos y nudo crecen y se mecen desde el centro (200, 140); las colas, desde arriba (200, 150).
+const centerOrigin = originPercent([200, 140], W, H)
+const tailOrigin = originPercent([200, 150], W, H)
 </script>
 
 <template>
   <div class="rb" :class="{ 'is-tied': tied, 'is-sway': sway }" :style="rootStyle" aria-hidden="true">
-    <svg viewBox="0 0 400 310" focusable="false">
-      <defs>
-        <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g" />
-          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
-          <feComposite in="d" in2="ga" operator="in" />
-        </filter>
-      </defs>
+    <div class="rb__box">
+      <svg class="rb__defs" width="0" height="0" focusable="false" aria-hidden="true">
+        <defs>
+          <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g" />
+            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feComposite in="d" in2="ga" operator="in" />
+          </filter>
+        </defs>
+      </svg>
       <!-- sombra suave en el suelo -->
-      <ellipse class="rb__ground" cx="200" cy="300" rx="120" ry="5" />
+      <svg class="rb-piece" :viewBox="ground.viewBox" :style="ground.place" focusable="false">
+        <ellipse class="rb__ground" cx="200" cy="300" rx="120" ry="5" />
+      </svg>
 
       <!-- colas -->
-      <g class="rb__tail rb__tail--l">
-        <g class="rb__tail-sway">
-          <g :filter="`url(#${fid})`">
-            <path class="wash" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
-            <path class="wash-2" transform="translate(3 2)" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
-            <path class="shade" d="M148 296C172 252 196 204 208 150L200 150C190 196 168 244 140 280Z" />
-            <path class="edge" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
-            <path class="crease" d="M198 152C176 200 150 244 128 280" />
-            <path class="gloss" d="M190 160C176 198 154 234 130 268" />
-            <path class="knot-shade" d="M188 148L208 150L204 180C198 170 192 160 188 148Z" />
-          </g>
-        </g>
-      </g>
-      <g class="rb__tail rb__tail--r">
-        <g class="rb__tail-sway">
-          <g :filter="`url(#${fid})`">
-            <path class="wash" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
-            <path class="wash-2" transform="translate(-3 2)" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
-            <path class="shade" d="M252 290C230 246 206 200 194 152L202 152C214 198 240 244 262 270Z" />
-            <path class="edge" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
-            <path class="crease" d="M202 152C224 198 250 232 276 268" />
-            <path class="gloss" d="M214 162C226 196 248 224 270 252" />
-            <path class="knot-shade" d="M212 148L192 150L196 180C202 170 208 160 212 148Z" />
-          </g>
-        </g>
-      </g>
+      <div class="rb-node rb__tail rb__tail--l" :style="{ transformOrigin: tailOrigin }">
+        <div class="rb-node rb__tail-sway" :style="{ transformOrigin: tailOrigin }">
+          <svg class="rb-piece" :viewBox="tails[0].viewBox" :style="tails[0].place" focusable="false">
+            <g :filter="`url(#${fid})`">
+              <path class="wash" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
+              <path class="wash-2" transform="translate(3 2)" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
+              <path class="shade" d="M148 296C172 252 196 204 208 150L200 150C190 196 168 244 140 280Z" />
+              <path class="edge" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
+              <path class="crease" d="M198 152C176 200 150 244 128 280" />
+              <path class="gloss" d="M190 160C176 198 154 234 130 268" />
+              <path class="knot-shade" d="M188 148L208 150L204 180C198 170 192 160 188 148Z" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="rb-node rb__tail rb__tail--r" :style="{ transformOrigin: tailOrigin }">
+        <div class="rb-node rb__tail-sway" :style="{ transformOrigin: tailOrigin }">
+          <svg class="rb-piece" :viewBox="tails[1].viewBox" :style="tails[1].place" focusable="false">
+            <g :filter="`url(#${fid})`">
+              <path class="wash" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
+              <path class="wash-2" transform="translate(-3 2)" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
+              <path class="shade" d="M252 290C230 246 206 200 194 152L202 152C214 198 240 244 262 270Z" />
+              <path class="edge" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
+              <path class="crease" d="M202 152C224 198 250 232 276 268" />
+              <path class="gloss" d="M214 162C226 196 248 224 270 252" />
+              <path class="knot-shade" d="M212 148L192 150L196 180C202 170 208 160 212 148Z" />
+            </g>
+          </svg>
+        </div>
+      </div>
 
       <!-- lazos -->
-      <g v-for="l in loops" :key="l.key" class="rb__loop" :class="`rb__loop--${l.key}`">
-        <g class="rb__loop-sway">
-          <g :transform="l.t || undefined">
-            <g :filter="`url(#${fid})`">
-              <path class="wash" :d="LOOP_OUT" />
-              <path class="wash-2" transform="translate(2.5 2.5)" :d="LOOP_OUT" />
-              <path class="back" :d="LOOP_IN" />
-              <path class="shade" :d="LOOP_SHADE" />
-              <path class="edge" :d="LOOP_OUT" />
-              <path class="edge edge--in" :d="LOOP_IN" />
-              <path class="gloss" :d="LOOP_GLOSS" />
-              <path class="gloss gloss--low" :d="LOOP_GLOSS_LOW" />
-              <path class="crease" :d="LOOP_PLEATS" />
-              <path class="pleat" d="M192 134C178 128 168 118 162 106L174 120Z" />
-              <path class="pleat" d="M192 145C176 148 164 150 150 148L168 143Z" />
+      <div
+        v-for="l in loops"
+        :key="l.key"
+        class="rb-node rb__loop"
+        :class="`rb__loop--${l.key}`"
+        :style="{ transformOrigin: centerOrigin }"
+      >
+        <div class="rb-node rb__loop-sway" :style="{ transformOrigin: centerOrigin }">
+          <svg class="rb-piece" :viewBox="l.viewBox" :style="l.place" focusable="false">
+            <g :transform="l.t || undefined">
+              <g :filter="`url(#${fid})`">
+                <path class="wash" :d="LOOP_OUT" />
+                <path class="wash-2" transform="translate(2.5 2.5)" :d="LOOP_OUT" />
+                <path class="back" :d="LOOP_IN" />
+                <path class="shade" :d="LOOP_SHADE" />
+                <path class="edge" :d="LOOP_OUT" />
+                <path class="edge edge--in" :d="LOOP_IN" />
+                <path class="gloss" :d="LOOP_GLOSS" />
+                <path class="gloss gloss--low" :d="LOOP_GLOSS_LOW" />
+                <path class="crease" :d="LOOP_PLEATS" />
+                <path class="pleat" d="M192 134C178 128 168 118 162 106L174 120Z" />
+                <path class="pleat" d="M192 145C176 148 164 150 150 148L168 143Z" />
+              </g>
             </g>
-          </g>
-        </g>
-      </g>
+          </svg>
+        </div>
+      </div>
 
       <!-- nudo -->
-      <g class="rb__knot">
-        <g :filter="`url(#${fid})`">
-          <path class="wash" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
-          <path class="wash-2" transform="translate(2 2.5)" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
-          <path class="shade" d="M226 124C233 136 231 152 223 161C212 169 190 169 180 162C198 164 218 156 226 124Z" />
-          <path class="edge" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
-          <path class="crease" d="M184 122C180 134 180 150 186 162M196 116C192 134 193 152 198 166M210 116C208 132 210 150 214 165" />
-          <path class="gloss gloss--knot" d="M182 128C186 120 198 117 210 118" />
-        </g>
-      </g>
-    </svg>
+      <div class="rb-node rb__knot" :style="{ transformOrigin: centerOrigin }">
+        <svg class="rb-piece" :viewBox="knot.viewBox" :style="knot.place" focusable="false">
+          <g :filter="`url(#${fid})`">
+            <path class="wash" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
+            <path class="wash-2" transform="translate(2 2.5)" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
+            <path class="shade" d="M226 124C233 136 231 152 223 161C212 169 190 169 180 162C198 164 218 156 226 124Z" />
+            <path class="edge" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
+            <path class="crease" d="M184 122C180 134 180 150 186 162M196 116C192 134 193 152 198 166M210 116C208 132 210 150 214 165" />
+            <path class="gloss gloss--knot" d="M182 128C186 120 198 117 210 118" />
+          </g>
+        </svg>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -134,9 +184,25 @@ const loops = [
   display: block;
   width: 12rem;
 }
-.rb svg {
-  display: block;
+/* Caja del dibujo (400 × 310, alto por aspect-ratio), nodos que la cubren y piezas en su ventana. */
+.rb__box {
+  position: relative;
   width: 100%;
+  aspect-ratio: 400 / 310;
+}
+.rb__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.rb-node {
+  position: absolute;
+  inset: 0;
+}
+.rb-piece {
+  position: absolute;
+  display: block;
   height: auto;
   overflow: visible;
 }
@@ -203,23 +269,8 @@ const loops = [
   opacity: 0.14;
 }
 
-/* Cada pieza crece o cae desde su punto de apoyo: lazos y nudo desde el centro, colas desde arriba. */
-.rb__loop,
-.rb__knot,
-.rb__tail,
-.rb__loop-sway,
-.rb__tail-sway {
-  transform-box: view-box;
-}
-.rb__loop,
-.rb__knot,
-.rb__loop-sway {
-  transform-origin: 200px 140px;
-}
-.rb__tail,
-.rb__tail-sway {
-  transform-origin: 200px 150px;
-}
+/* Cada pieza crece o cae desde su punto de apoyo (en línea, en % de la caja): lazos y nudo
+   desde el centro, colas desde arriba. */
 
 /* Desatado: solo el nudo, chico. */
 .rb__loop {

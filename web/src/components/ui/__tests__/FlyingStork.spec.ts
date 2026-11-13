@@ -27,4 +27,23 @@ describe('FlyingStork', () => {
     expect(a).toBeTruthy()
     expect(a).not.toBe(b)
   })
+
+  it('nada se anima dentro de un svg y ningún filtro envuelve algo que se mueve', { timeout: 30000 }, () => {
+    const w = mount(FlyingStork, { props: { flying: true, flip: true } })
+    const root = w.element as Element
+    for (const c of ['fs__art', 'fs__bob', 'fs__wing', 'fs__bundle']) {
+      const nodes = root.querySelectorAll(`.${c}`)
+      expect(nodes.length, c).toBeGreaterThan(0)
+      for (const n of nodes) expect(n.tagName, c).toBe('DIV')
+      expect(root.querySelectorAll(`svg .${c}`).length, c).toBe(0)
+    }
+    expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.fs-piece [filter]').length)
+    expect(root.querySelectorAll('[filter] .fs-node, .fs-piece .fs-node').length).toBe(0)
+    // el recorte del ala vive en el svg compartido y cada ala lo usa dentro de su pieza
+    expect(root.querySelectorAll('.fs__defs clipPath').length).toBe(1)
+    expect(root.querySelectorAll('.fs-piece [clip-path]').length).toBe(2)
+    // el volteo va por fuera de lo que se mueve
+    expect(w.find('.fs__art').attributes('style')).toContain('scaleX(-1)')
+    expect(w.find('.fs__wing').attributes('style')).toContain('transform-origin')
+  })
 })
