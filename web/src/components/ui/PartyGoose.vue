@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import ArtSprite from '@/components/ui/ArtSprite.vue'
+import { provideArtSprites } from '@/composables/useArtSprites'
 import {
   boxOfPoints,
   originPercent,
@@ -34,6 +36,8 @@ import {
  * en un `<svg>` aparte de tamaño 0 y solo envuelven trazos quietos (sentado, el moño y la cara se
  * parten para que las colas y el párpado tengan su nodo). El volteo va en un nodo HTML por fuera
  * de todo lo que se mueve y los orígenes de giro van en % de la caja, en línea.
+ * Estampas: cada pieza es un `ArtSprite` (se pinta una vez con su filtro y se hornea a imagen; si no
+ * se puede, queda el `<svg>` en línea de siempre).
  */
 const props = withDefaults(
   defineProps<{
@@ -45,6 +49,11 @@ const props = withDefaults(
   }>(),
   { walking: false, balloons: 0, flip: false, size: undefined, pose: 'standing' },
 )
+
+const root = ref<HTMLElement | null>(null)
+// Lo que cambia la pintura de las estampas: gorro, moño, globos, oro, papel y sombras.
+const PAINT_VARS = ['--_bow', '--_bow-dark', '--_bow-soft', '--_oro', '--_paper', '--_cool'] as const
+const sprites = provideArtSprites(() => 'party-goose', root, 300, PAINT_VARS)
 
 const fid = `pg-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const clipId = `${fid}-hat`
@@ -172,17 +181,35 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
   '--delay': `${b.delay}s`,
   '--tilt': `${b.tilt}deg`,
 })
+// Con todas las piezas horneadas ya no hace falta la fuente (los filtros): el `<svg>` de definiciones se quita.
+const stamped = computed(() => {
+  const n = shown.value.length
+  const names =
+    props.pose === 'sitting'
+      ? [
+          'sit-ground', 'sit-body', 'sit-wing', 'sit-neck', 'sit-bow-tail-a', 'sit-bow-tail-b', 'sit-bow',
+          'sit-face', 'sit-lid-eye', 'sit-lid-lash', 'sit-hat', 'sit-leg-0', 'sit-leg-1',
+          ...Array.from({ length: n }, (_, i) => `sit-balloon-${i}`),
+        ]
+      : [
+          'stand-ground', 'stand-leg-a', 'stand-leg-b', 'stand-body', 'stand-wing', 'stand-neck', 'stand-bow',
+          'stand-head',
+          ...Array.from({ length: n }, (_, i) => `stand-balloon-${i}`),
+        ]
+  return sprites.allReady(names)
+})
 </script>
 
 <template>
   <div
+    ref="root"
     class="pg"
     :class="{ 'is-walking': walking, 'pg--flip': flip, 'pg--sit': pose === 'sitting' }"
     :style="size ? { width: size } : undefined"
     aria-hidden="true"
   >
     <div class="pg__box" :style="{ aspectRatio: `${vb.w} / ${vb.h}` }">
-      <svg class="pg__defs" width="0" height="0" focusable="false" aria-hidden="true">
+      <svg v-if="!stamped" class="pg__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
           <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="n" />
@@ -234,9 +261,9 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
 
       <!-- volteo (sin volteo si no hay flip) -->
       <div v-if="pose !== 'sitting'" class="pg-node pg__art" :style="flip ? { transform: 'scaleX(-1)' } : undefined">
-        <svg class="pg-piece" :viewBox="stand.ground.viewBox" :style="stand.ground.place" focusable="false">
+        <ArtSprite name="stand-ground" :view-box="stand.ground.viewBox" class="pg-piece" :style="stand.ground.place">
           <ellipse class="pg__ground" cx="150" cy="352" rx="96" ry="5" />
-        </svg>
+        </ArtSprite>
 
         <!-- globos con su hilo: salen del ala y flotan cada uno a su ritmo -->
         <div
@@ -246,7 +273,7 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
           :class="`pg__balloon--${i}`"
           :style="{ ...flapStyle(b), transformOrigin: stand.balloonOrigin }"
         >
-          <svg class="pg-piece" :viewBox="b.viewBox" :style="b.place" focusable="false">
+          <ArtSprite :name="`stand-balloon-${i}`" :view-box="b.viewBox" class="pg-piece" :style="b.place">
             <g :filter="`url(#${fid})`">
               <path class="string" :d="stringD(b)" />
               <g :transform="`translate(${b.cx} ${b.cy})`">
@@ -258,32 +285,32 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                 <path class="balloon-knot" d="M-4 33L0 29L4 33Z" />
               </g>
             </g>
-          </svg>
+          </ArtSprite>
         </div>
 
         <!-- patas: alternan al andar -->
         <div class="pg-node pg__leg pg__leg--a" :style="{ transformOrigin: stand.legs[0].origin }">
-          <svg class="pg-piece" :viewBox="stand.legs[0].viewBox" :style="stand.legs[0].place" focusable="false">
+          <ArtSprite name="stand-leg-a" :view-box="stand.legs[0].viewBox" class="pg-piece" :style="stand.legs[0].place">
             <g :filter="`url(#${fid})`">
               <path class="beak-line leg-line" d="M128 292C128 312 126 326 122 338" />
               <path class="foot" d="M104 346C112 336 128 336 138 342C142 347 134 350 122 350C112 350 104 349 104 346Z" />
               <path class="foot-line" d="M112 345L120 343M122 347L128 343" />
             </g>
-          </svg>
+          </ArtSprite>
         </div>
         <div class="pg-node pg__leg pg__leg--b" :style="{ transformOrigin: stand.legs[1].origin }">
-          <svg class="pg-piece" :viewBox="stand.legs[1].viewBox" :style="stand.legs[1].place" focusable="false">
+          <ArtSprite name="stand-leg-b" :view-box="stand.legs[1].viewBox" class="pg-piece" :style="stand.legs[1].place">
             <g :filter="`url(#${fid})`">
               <path class="beak-line leg-line" d="M172 292C172 312 172 326 170 338" />
               <path class="foot" d="M150 346C158 336 176 336 186 342C190 347 182 350 170 350C158 350 150 349 150 346Z" />
               <path class="foot-line" d="M158 345L166 343M168 347L174 343" />
             </g>
-          </svg>
+          </ArtSprite>
         </div>
 
         <!-- el cuerpo se balancea con la cabeza y el moño encima -->
         <div class="pg-node pg__torso" :style="{ transformOrigin: stand.torsoOrigin }">
-          <svg class="pg-piece" :viewBox="stand.body.viewBox" :style="stand.body.place" focusable="false">
+          <ArtSprite name="stand-body" :view-box="stand.body.viewBox" class="pg-piece" :style="stand.body.place">
             <g :filter="`url(#${fid})`">
               <!-- cuerpo: cola levantada, pecho al frente -->
               <path class="white" d="M64 234C48 230 36 218 30 198C38 196 48 200 56 205C64 208 70 211 78 215C90 190 130 184 168 192C212 200 234 232 216 266C198 298 124 304 90 282C72 270 64 252 64 232Z" />
@@ -295,10 +322,10 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
               <!-- plumitas del pecho -->
               <path class="feather" d="M190 232C196 234 200 238 200 244M182 250C188 252 192 256 192 262M200 214C204 216 208 220 208 226" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <!-- ala: sostiene los hilos -->
-          <svg class="pg-piece" :viewBox="stand.wing.viewBox" :style="stand.wing.place" focusable="false">
+          <ArtSprite name="stand-wing" :view-box="stand.wing.viewBox" class="pg-piece" :style="stand.wing.place">
             <g class="pg__wing" :filter="`url(#${fid})`">
               <path class="white" d="M98 238C116 214 168 216 196 240C188 272 142 284 106 264C92 256 92 246 98 238Z" />
               <path class="wing-2" transform="translate(2 2.5)" d="M98 238C116 214 168 216 196 240C188 272 142 284 106 264C92 256 92 246 98 238Z" />
@@ -306,10 +333,10 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
               <path class="edge" d="M98 238C116 214 168 216 196 240C188 272 142 284 106 264C92 256 92 246 98 238Z" />
               <path class="feather" d="M122 232C138 232 158 240 170 254M112 244C128 246 148 256 160 268M134 224C150 224 172 232 184 244" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <!-- cuello en S, corto y grueso -->
-          <svg class="pg-piece" :viewBox="stand.neck.viewBox" :style="stand.neck.place" focusable="false">
+          <ArtSprite name="stand-neck" :view-box="stand.neck.viewBox" class="pg-piece" :style="stand.neck.place">
             <g transform="translate(0 44.4) scale(1 0.8)" :filter="`url(#${fid})`">
               <path class="white" d="M168 214C176 190 160 170 164 140C168 112 176 100 190 88L222 92C214 110 192 124 192 146C194 170 210 196 222 222Z" />
               <path class="white-2" transform="translate(2.5 1.5)" d="M168 214C176 190 160 170 164 140C168 112 176 100 190 88L222 92C214 110 192 124 192 146C194 170 210 196 222 222Z" />
@@ -317,11 +344,11 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
               <path class="edge" d="M168 214C176 190 160 170 164 140C168 112 176 100 190 88M222 92C214 110 192 124 192 146C194 170 210 196 222 222" />
               <path class="gloss gloss--neck" d="M174 200C170 180 168 160 172 138C174 124 180 112 188 102" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <!-- moño al cuello -->
           <div class="pg-node pg__bow" :style="{ transformOrigin: stand.bowOrigin }">
-            <svg class="pg-piece" :viewBox="stand.bow.viewBox" :style="stand.bow.place" focusable="false">
+            <ArtSprite name="stand-bow" :view-box="stand.bow.viewBox" class="pg-piece" :style="stand.bow.place">
               <g class="pg__bow-wrap" transform="translate(202 198)">
                 <g :filter="`url(#${fid})`">
                   <path class="bow-tail" d="M-2 4C-8 14 -12 20 -18 27L-8 24L-6 32C-2 22 1 14 2 5Z" />
@@ -332,12 +359,12 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                   <ellipse class="bow-knot" cx="0" cy="0.5" rx="6" ry="5.4" />
                 </g>
               </g>
-            </svg>
+            </ArtSprite>
           </div>
 
           <!-- cabeza, pico, ojo y gorro: cabecea al andar -->
           <div class="pg-node pg__head" :style="{ transformOrigin: stand.headOrigin }">
-            <svg class="pg-piece" :viewBox="stand.head.viewBox" :style="stand.head.place" focusable="false">
+            <ArtSprite name="stand-head" :view-box="stand.head.viewBox" class="pg-piece" :style="stand.head.place">
               <g transform="translate(0 26) translate(206 92) scale(1.2) translate(-206 -92)">
                 <g :filter="`url(#${fid})`">
                   <path class="white" d="M186 82C186 62 206 54 224 62C234 67 234 86 226 92C214 100 188 100 186 82Z" />
@@ -377,15 +404,15 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                   </g>
                 </g>
               </g>
-            </svg>
+            </ArtSprite>
           </div>
         </div>
       </div>
 
       <div v-else class="pg-node pg__art" :style="flip ? { transform: 'scaleX(-1)' } : undefined">
-        <svg class="pg-piece" :viewBox="sit.ground.viewBox" :style="sit.ground.place" focusable="false">
+        <ArtSprite name="sit-ground" :view-box="sit.ground.viewBox" class="pg-piece" :style="sit.ground.place">
           <ellipse class="pg__ground" cx="150" cy="270" rx="104" ry="5" />
-        </svg>
+        </ArtSprite>
 
         <!-- globos con hilo, detrás del ala -->
         <div
@@ -395,7 +422,7 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
           :class="`pg__balloon--${i}`"
           :style="{ ...flapStyle(b), transformOrigin: sit.balloonOrigin }"
         >
-          <svg class="pg-piece" :viewBox="b.viewBox" :style="b.place" focusable="false">
+          <ArtSprite :name="`sit-balloon-${i}`" :view-box="b.viewBox" class="pg-piece" :style="b.place">
             <g :filter="`url(#${fid})`">
               <path class="string" :d="sitStringD(b)" />
               <g :transform="`translate(${b.cx} ${b.cy})`">
@@ -407,18 +434,11 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                 <path class="balloon-knot" d="M-4 33L0 29L4 33Z" />
               </g>
             </g>
-          </svg>
+          </ArtSprite>
         </div>
 
         <!-- patas estiradas al frente -->
-        <svg
-          v-for="(leg, n) in sit.legs"
-          :key="`leg${n}`"
-          class="pg-piece"
-          :viewBox="leg.viewBox"
-          :style="leg.place"
-          focusable="false"
-        >
+        <ArtSprite v-for="(leg, n) in sit.legs" :key="`leg${n}`" :name="`sit-leg-${n}`" :view-box="leg.viewBox" class="pg-piece" :style="leg.place">
           <g class="pg__leg" :transform="n === 1 ? 'translate(12 15)' : undefined">
             <g :filter="`url(#${fid})`">
               <path class="beak-line leg-line" d="M76 236C66 238 56 240 48 240" />
@@ -426,9 +446,9 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
               <path class="foot-line" d="M30 246L40 240M33 252L42 244" />
             </g>
           </g>
-        </svg>
+        </ArtSprite>
 
-        <svg class="pg-piece" :viewBox="sit.body.viewBox" :style="sit.body.place" focusable="false">
+        <ArtSprite name="sit-body" :view-box="sit.body.viewBox" class="pg-piece" :style="sit.body.place">
           <g :filter="`url(#${fid})`">
             <!-- plumas de la cola, levantadas -->
             <path class="white-2" d="M236 200C246 178 258 160 276 148C277 166 268 186 252 204Z" />
@@ -443,10 +463,10 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
             <path class="gloss" d="M80 176C84 160 94 150 106 144" />
             <path class="feather" d="M70 200C74 206 76 214 74 222M82 188C86 194 88 200 87 206" />
           </g>
-        </svg>
+        </ArtSprite>
 
         <!-- ala plegada, con tres plumas marcadas hacia la cola -->
-        <svg class="pg-piece" :viewBox="sit.wing.viewBox" :style="sit.wing.place" focusable="false">
+        <ArtSprite name="sit-wing" :view-box="sit.wing.viewBox" class="pg-piece" :style="sit.wing.place">
           <g :filter="`url(#${fid})`">
             <path class="white" d="M100 178C128 156 188 160 222 196C200 234 140 238 108 218C94 208 92 190 100 178Z" />
             <path class="wing-2" transform="translate(2 2.5)" d="M100 178C128 156 188 160 222 196C200 234 140 238 108 218C94 208 92 190 100 178Z" />
@@ -458,10 +478,10 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
             <path class="edge" d="M100 178C128 156 188 160 222 196C200 234 140 238 108 218C94 208 92 190 100 178Z" />
             <path class="feather" d="M122 188C140 184 160 188 176 198M118 204C136 204 156 212 170 222" />
           </g>
-        </svg>
+        </ArtSprite>
 
         <!-- cuello corto y grueso -->
-        <svg class="pg-piece" :viewBox="sit.neck.viewBox" :style="sit.neck.place" focusable="false">
+        <ArtSprite name="sit-neck" :view-box="sit.neck.viewBox" class="pg-piece" :style="sit.neck.place">
           <g :filter="`url(#${fid})`">
             <path class="white" d="M84 150C68 126 62 100 70 80L112 78C116 100 118 118 124 134Z" />
             <path class="white-2" transform="translate(2.5 1.5)" d="M84 150C68 126 62 100 70 80L112 78C116 100 118 118 124 134Z" />
@@ -469,31 +489,31 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
             <path class="edge" d="M84 150C68 126 62 100 70 80M112 78C116 100 118 118 124 134" />
             <path class="gloss gloss--neck" d="M78 130C72 112 72 96 78 84" />
           </g>
-        </svg>
+        </ArtSprite>
 
         <!-- moño grande al cuello, con dos colas largas sobre el pecho (las colas en su nodo) -->
         <div class="pg-node pg__bow" :style="{ transformOrigin: sit.bowOrigin }">
           <div class="pg-node pg__bow-tail pg__bow-tail--a" :style="{ transformOrigin: sit.tailOrigin }">
-            <svg class="pg-piece" :viewBox="sit.bow.viewBox" :style="sit.bow.place" focusable="false">
+            <ArtSprite name="sit-bow-tail-a" :view-box="sit.bow.viewBox" class="pg-piece" :style="sit.bow.place">
               <g transform="translate(98 128)">
                 <g :filter="`url(#${fid}-bow)`">
                   <path class="bow-tail" d="M-2 3C6 24 18 46 38 68L27 67L24 80C8 56 -2 32 -7 8Z" />
                   <path class="gloss gloss--bow" d="M2 14C8 28 16 42 26 54" />
                 </g>
               </g>
-            </svg>
+            </ArtSprite>
           </div>
           <div class="pg-node pg__bow-tail pg__bow-tail--b" :style="{ transformOrigin: sit.tailOrigin }">
-            <svg class="pg-piece" :viewBox="sit.bow.viewBox" :style="sit.bow.place" focusable="false">
+            <ArtSprite name="sit-bow-tail-b" :view-box="sit.bow.viewBox" class="pg-piece" :style="sit.bow.place">
               <g transform="translate(98 128)">
                 <g :filter="`url(#${fid}-bow)`">
                   <path class="bow-tail" d="M-3 4C-16 22 -26 42 -28 64L-35 55L-41 66C-42 42 -30 20 -10 6Z" />
                   <path class="gloss gloss--bow" d="M-6 14C-14 26 -20 38 -24 50" />
                 </g>
               </g>
-            </svg>
+            </ArtSprite>
           </div>
-          <svg class="pg-piece" :viewBox="sit.bow.viewBox" :style="sit.bow.place" focusable="false">
+          <ArtSprite name="sit-bow" :view-box="sit.bow.viewBox" class="pg-piece" :style="sit.bow.place">
             <g transform="translate(98 128)">
               <g :filter="`url(#${fid}-bow)`">
                 <path class="bow-loop" d="M0 0C-10 -17 -38 -22 -42 -4C-45 12 -14 14 0 3Z" />
@@ -502,12 +522,12 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                 <ellipse class="bow-knot" cx="0" cy="1" rx="7" ry="6.4" />
               </g>
             </g>
-          </svg>
+          </ArtSprite>
         </div>
 
         <!-- cabeza, pico, ojo y gorro: cabecea y parpadea (el párpado en su nodo) -->
         <div class="pg-node pg__head" :style="{ transformOrigin: sit.headOrigin }">
-          <svg class="pg-piece" :viewBox="sit.face.viewBox" :style="sit.face.place" focusable="false">
+          <ArtSprite name="sit-face" :view-box="sit.face.viewBox" class="pg-piece" :style="sit.face.place">
             <g :filter="`url(#${fid})`">
               <path class="white" d="M62 64C62 40 86 30 106 38C124 46 124 74 110 86C94 98 62 90 62 64Z" />
               <path class="white-2" transform="translate(2 1.5)" d="M62 64C62 40 86 30 106 38C124 46 124 74 110 86C94 98 62 90 62 64Z" />
@@ -521,23 +541,23 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
               <circle class="eye" cx="86" cy="58" r="3.2" />
               <circle class="eye-glint" cx="85" cy="56.8" r="1.1" />
             </g>
-          </svg>
+          </ArtSprite>
           <div class="pg-node pg__lid">
-            <svg class="pg-piece" :viewBox="sit.face.viewBox" :style="sit.face.place" focusable="false">
+            <ArtSprite name="sit-lid-eye" :view-box="sit.face.viewBox" class="pg-piece" :style="sit.face.place">
               <g :filter="`url(#${fid}-face)`">
                 <ellipse cx="86" cy="58" rx="4.8" ry="4.2" />
               </g>
-            </svg>
+            </ArtSprite>
           </div>
           <div class="pg-node pg__lid">
-            <svg class="pg-piece" :viewBox="sit.face.viewBox" :style="sit.face.place" focusable="false">
+            <ArtSprite name="sit-lid-lash" :view-box="sit.face.viewBox" class="pg-piece" :style="sit.face.place">
               <g :filter="`url(#${fid}-face)`">
                 <path class="lash" d="M81.4 58.4C84 60.6 88 60.6 90.6 58.4" />
               </g>
-            </svg>
+            </ArtSprite>
           </div>
           <!-- gorro de fiesta a rayas, ladeado -->
-          <svg class="pg-piece" :viewBox="sit.hat.viewBox" :style="sit.hat.place" focusable="false">
+          <ArtSprite name="sit-hat" :view-box="sit.hat.viewBox" class="pg-piece" :style="sit.hat.place">
             <g :filter="`url(#${fid})`">
               <path class="hat-base" d="M78 40L110 2L119 46C106 53 90 51 78 40Z" />
               <g :clip-path="`url(#${clipId})`">
@@ -558,7 +578,7 @@ const flapStyle = (b: { dur: number; delay: number; tilt: number }) => ({
                 <circle class="pom-glint" cx="107" cy="-1" r="1.6" />
               </g>
             </g>
-          </svg>
+          </ArtSprite>
         </div>
       </div>
     </div>

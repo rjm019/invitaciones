@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PartyGoose from '../PartyGoose.vue'
 
 describe('PartyGoose', () => {
+  // Sin ResizeObserver no se hornea: todo queda en línea, que es lo que se recorre aquí.
+  beforeEach(() => vi.stubGlobal('ResizeObserver', undefined))
+  afterEach(() => vi.unstubAllGlobals())
+
   it('trae cuerpo, cabeza con gorro, moño y dos patas, y es decorativo', () => {
     const w = mount(PartyGoose)
     expect(w.attributes('aria-hidden')).toBe('true')

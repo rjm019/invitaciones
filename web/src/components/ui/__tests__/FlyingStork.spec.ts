@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FlyingStork from '../FlyingStork.vue'
 
 describe('FlyingStork', () => {
+  // Sin ResizeObserver no se hornea: todo queda en línea, que es lo que se recorre aquí.
+  beforeEach(() => vi.stubGlobal('ResizeObserver', undefined))
+  afterEach(() => vi.unstubAllGlobals())
+
   it('trae dos alas, el bultito colgado y es decorativo', () => {
     const w = mount(FlyingStork)
     expect(w.attributes('aria-hidden')).toBe('true')

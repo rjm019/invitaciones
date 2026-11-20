@@ -156,6 +156,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   height: 100%;
   transform-style: preserve-3d;
   transform: rotateX(-17deg) rotateY(-24deg);
+  /* Capa propia: el giro y el rebote no repintan la sección. */
+  will-change: transform;
 }
 .cb__cube.is-turning {
   animation: cb-hop calc(0.46s * var(--motion-scale)) ease-out;
@@ -167,6 +169,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   transform-style: preserve-3d;
   transform: translateZ(calc(var(--s) / -2)) rotateX(calc(var(--turn) * -90deg));
   transition: transform calc(0.42s * var(--motion-scale)) cubic-bezier(0.3, 1.45, 0.5, 1);
+  will-change: transform;
 }
 .cb__face {
   position: absolute;

@@ -296,6 +296,8 @@
   height: 100%;
   object-fit: contain;
   transform-origin: 50% 85%;
+  /* Capa propia: sin ella, un SVG en <img> con vaivén pide un cuadro del hilo principal cada 16 ms. */
+  transform: translateZ(0);
 }
 .fab.is-in .fab-toy {
   animation: fab-toy-in calc(0.7s * var(--motion-scale)) cubic-bezier(0.3, 1.4, 0.5, 1)
@@ -353,6 +355,8 @@
   width: 100%;
   height: auto;
   transform-origin: 50% 100%;
+  /* Capa propia: sin ella, un SVG en <img> con vaivén pide un cuadro del hilo principal cada 16 ms. */
+  transform: translateZ(0);
 }
 .fab.is-in .fab-shelf__toy {
   animation: fab-toy-in calc(0.7s * var(--motion-scale)) cubic-bezier(0.3, 1.4, 0.5, 1)

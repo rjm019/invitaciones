@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import ArtSprite from '@/components/ui/ArtSprite.vue'
+import { provideArtSprites } from '@/composables/useArtSprites'
 import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp } from '@/services/artLayerService'
 
 /**
@@ -20,12 +22,19 @@ import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp 
  * ventana (`artLayerService`); el filtro y el recorte del ala viven en un `<svg>` aparte de
  * tamaño 0 y el filtro solo envuelve trazos quietos. El volteo va en un nodo HTML por fuera de
  * todo lo que se mueve y los orígenes de giro van en % de la caja, en línea.
+ * Estampas: cada pieza es un `ArtSprite` (se pinta una vez con su filtro y se hornea a imagen; si no
+ * se puede, queda el `<svg>` en línea de siempre).
  */
 const props = withDefaults(defineProps<{ flying?: boolean; flip?: boolean; size?: string }>(), {
   flying: false,
   flip: false,
   size: undefined,
 })
+
+const root = ref<HTMLElement | null>(null)
+// Lo que cambia la pintura de las estampas: el bultito, el papel y las sombras.
+const PAINT_VARS = ['--_bow', '--_bow-dark', '--_bow-soft', '--_paper', '--_cool', '--_ink', '--_white'] as const
+const sprites = provideArtSprites(() => 'flying-stork', root, 440, PAINT_VARS)
 
 const fid = `fs-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const wingClip = `${fid}-wing`
@@ -64,12 +73,14 @@ const FILTER_KEYS = Object.keys(AREAS) as (keyof typeof AREAS)[]
 // Cada ala gira desde el hombro (246, 116) y el bultito desde el pico (398, 118).
 const wingOrigin = originPercent([246, 116], W, H)
 const bundleOrigin = originPercent([398, 118], W, H)
+// Con todas las piezas horneadas ya no hace falta la fuente (los filtros): el `<svg>` de definiciones se quita.
+const stamped = computed(() => sprites.allReady(['far-wing', 'legs', 'body', 'near-wing', 'bundle']))
 </script>
 
 <template>
-  <div class="fs" :class="{ 'is-flying': flying, 'fs--flip': flip }" :style="rootStyle" aria-hidden="true">
+  <div ref="root" class="fs" :class="{ 'is-flying': flying, 'fs--flip': flip }" :style="rootStyle" aria-hidden="true">
     <div class="fs__box">
-      <svg class="fs__defs" width="0" height="0" focusable="false" aria-hidden="true">
+      <svg v-if="!stamped" class="fs__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
           <filter
             v-for="k in FILTER_KEYS"
@@ -98,7 +109,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
         <div class="fs-node fs__bob">
           <!-- ala lejana: más tenue, a destiempo -->
           <div class="fs-node fs__wing fs__wing--far" :style="{ transformOrigin: wingOrigin }">
-            <svg class="fs-piece" :viewBox="farWing.viewBox" :style="farWing.place" focusable="false">
+            <ArtSprite name="far-wing" :view-box="farWing.viewBox" class="fs-piece" :style="farWing.place">
               <g transform="translate(14 -6) scale(0.94)" :filter="`url(#${fid}-far)`">
                 <path class="white white--far" :d="WING" />
                 <g :clip-path="`url(#${wingClip})`">
@@ -106,20 +117,20 @@ const bundleOrigin = originPercent([398, 118], W, H)
                 </g>
                 <path class="edge" :d="WING" />
               </g>
-            </svg>
+            </ArtSprite>
           </div>
 
           <!-- patas largas hacia atrás -->
-          <svg class="fs-piece" :viewBox="legs.viewBox" :style="legs.place" focusable="false">
+          <ArtSprite name="legs" :view-box="legs.viewBox" class="fs-piece" :style="legs.place">
             <g :filter="`url(#${fid}-legs)`">
               <path class="leg" d="M156 150C116 160 72 166 22 170" />
               <path class="leg" d="M166 152C126 168 84 178 34 186" />
               <path class="toe" d="M22 170L8 166M22 170L10 176M22 170L12 171M34 186L20 182M34 186L22 192M34 186L24 187" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <!-- cuerpo, cola y cuello -->
-          <svg class="fs-piece" :viewBox="body.viewBox" :style="body.place" focusable="false">
+          <ArtSprite name="body" :view-box="body.viewBox" class="fs-piece" :style="body.place">
             <g :filter="`url(#${fid}-body)`">
               <path class="white" d="M98 134L58 130L62 142L100 146C130 160 220 158 270 142C300 130 296 112 266 106C204 96 124 108 98 134Z" />
               <path class="white-2" transform="translate(2 3)" d="M98 134C124 108 204 96 266 106C296 112 300 130 270 142C220 158 130 160 100 146Z" />
@@ -142,11 +153,11 @@ const bundleOrigin = originPercent([398, 118], W, H)
               <path class="beak-2" d="M360 112C384 114 410 116 431 116C410 120 384 120 360 118Z" />
               <path class="beak-line" d="M362 111.4C386 113.6 412 115.6 430 116" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <!-- ala cercana -->
           <div class="fs-node fs__wing fs__wing--near" :style="{ transformOrigin: wingOrigin }">
-            <svg class="fs-piece" :viewBox="nearWing.viewBox" :style="nearWing.place" focusable="false">
+            <ArtSprite name="near-wing" :view-box="nearWing.viewBox" class="fs-piece" :style="nearWing.place">
               <g :filter="`url(#${fid}-near)`">
                 <path class="white" :d="WING" />
                 <path class="white-2" transform="translate(3 4)" :d="WING" />
@@ -157,12 +168,12 @@ const bundleOrigin = originPercent([398, 118], W, H)
                 <path class="rib" :d="WING_RIB" />
                 <path class="edge" :d="WING" />
               </g>
-            </svg>
+            </ArtSprite>
           </div>
 
           <!-- bultito colgado del pico: pañal de tela anudado que se mece como péndulo -->
           <div class="fs-node fs__bundle" :style="{ transformOrigin: bundleOrigin }">
-            <svg class="fs-piece" :viewBox="bundle.viewBox" :style="bundle.place" focusable="false">
+            <ArtSprite name="bundle" :view-box="bundle.viewBox" class="fs-piece" :style="bundle.place">
               <g :filter="`url(#${fid}-bundle)`">
                 <path class="cord" d="M398 119C397 125 397 130 398 136" />
                 <g transform="translate(398 138)">
@@ -185,7 +196,7 @@ const bundleOrigin = originPercent([398, 118], W, H)
                   <path class="fold" d="M-4 0C-2 4 -2 8 -3 11M3 0C4 4 4 8 3 11" />
                 </g>
               </g>
-            </svg>
+            </ArtSprite>
           </div>
         </div>
       </div>

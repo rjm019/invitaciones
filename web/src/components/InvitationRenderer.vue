@@ -12,7 +12,7 @@ import PageLoader from '@/components/ui/PageLoader.vue'
 import SectionShell from '@/components/ui/SectionShell.vue'
 import { sectionRegistry } from '@/components/sectionRegistry'
 import { READY_TIMEOUT_MS, useAssetsReady } from '@/composables/useAssetsReady'
-import { whenSpritesSettled } from '@/composables/useArtSprites'
+import { spriteBaker, whenSpritesSettled } from '@/composables/useArtSprites'
 import { provideCelebration } from '@/composables/useCelebration'
 import { provideEvent } from '@/composables/useEvent'
 import { provideMusic } from '@/composables/useMusic'
@@ -21,6 +21,7 @@ import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useSectionComponents } from '@/composables/useSectionComponents'
 import { useSteadyScroll } from '@/composables/useSteadyScroll'
 import { createAssetResolver } from '@/services/assetService'
+import { pixelSize, pixelsPerUnit, spriteKey } from '@/services/artSpriteService'
 import { backgroundVars } from '@/services/backgroundService'
 import { criticalImages, fontFamilies } from '@/services/preloadService'
 import {
@@ -207,6 +208,39 @@ watch(ready, (isReady) => {
 })
 const shown = computed(() => (complete.value ? sections.value : sections.value.slice(0, 1)))
 
+// Papel de acuarela (textura=acuarela): la loseta de grano (tres feTurbulence) se pinta una vez, en
+// la misma cola de estampas y ya con la portada a la vista, y entra por `--texture-baked`; mientras
+// no esté (o si falla) los paneles usan el SVG de siempre (effects/options.css).
+const TEXTURE_TILE = 320
+const textureKey = ref('')
+watch(
+  () => complete.value && designAttrs.value['data-texture'] === 'watercolor',
+  async (on, _old, onCleanup) => {
+    textureKey.value = ''
+    if (!on) return
+    let stale = false
+    let release = () => {}
+    onCleanup(() => {
+      stale = true
+      release()
+    })
+    const svg = (await import('@/effects/assets/textura-acuarela.svg?raw')).default
+    if (stale) return
+    const perUnit = pixelsPerUnit(TEXTURE_TILE, TEXTURE_TILE, globalThis.devicePixelRatio ?? 1)
+    const key = spriteKey('texture', 'watercolor', '', perUnit)
+    const { width, height } = pixelSize(TEXTURE_TILE, TEXTURE_TILE, perUnit)
+    const baker = spriteBaker()
+    baker.claim(key, () => ({ svg, width, height }))
+    release = baker.use(key)
+    textureKey.value = key
+  },
+  { immediate: true },
+)
+const textureStyle = computed(() => {
+  const state = textureKey.value ? spriteBaker().stateOf(textureKey.value) : undefined
+  return state?.status === 'ready' && state.url ? { '--texture-baked': `url("${state.url}")` } : undefined
+})
+
 watch(
   () => props.event.theme,
   async (id) => {
@@ -242,7 +276,7 @@ onBeforeUnmount(() => revert?.())
     <Transition name="invitation-loader">
       <PageLoader v-if="!ready" class="invitation__loader" />
     </Transition>
-    <div class="invitation" :class="{ 'is-ready': ready }" :style="pageStyle" v-bind="designAttrs">
+    <div class="invitation" :class="{ 'is-ready': ready }" :style="[pageStyle, textureStyle]" v-bind="designAttrs">
       <div class="invitation__paper" aria-hidden="true" />
       <FloatingDecor
         v-if="complete && decorOn && theme?.floating?.length"

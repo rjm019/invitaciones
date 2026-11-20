@@ -277,10 +277,11 @@
  * Papel de acuarela (textura="acuarela"): papel prensado en frío, neutro: grano fino y una
  * variación de luz muy leve sobre el color del panel (sin manchas de color, para que el
  * estampado se lea limpio). Sirve con cualquier paleta (./assets/textura-acuarela.svg repite sin costura).
+ * `--texture-baked` (la misma loseta ya pintada, la pone InvitationRenderer) la reemplaza cuando está lista.
  */
 .invitation[data-texture='watercolor'] :is(.section--panel, .section__fill) {
   background:
-    url('./assets/textura-acuarela.svg') 0 0 / 320px,
+    var(--texture-baked, url('./assets/textura-acuarela.svg')) 0 0 / 320px,
     radial-gradient(120% 85% at 50% 42%, rgb(255 255 255 / 0.12), transparent 72%),
     var(--pattern-layers, none),
     var(--section-bg-color, transparent);
