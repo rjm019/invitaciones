@@ -433,3 +433,11 @@ Reglas para cualquier dibujo animado nuevo (acuarelas en línea como `RibbonGarl
 - **Ningún filtro SVG envuelve algo que se mueve**, y cada filtro lleva una región a la medida de su pieza (con `userSpaceOnUse` la región se mide en el espacio local de la pieza).
 - **La pausa lejos de la pantalla es real**: `.section.is-idle` usa `!important`, así que un componente no la puede anular con el atajo `animation:`. Los efectos de tela (`FabricAmbience`) se montan la primera vez que la sección se acerca.
 - Medir y comparar antes y después con `web/scripts/rendimiento/` (README ahí).
+
+### Reglas añadidas (20-nov)
+
+- Nada se anima sobre un elemento SVG (`rotate`/`scale` en un `<svg>` sale del compositor): se anima un envoltorio HTML.
+- Lo que cambia cada segundo (cuenta regresiva, avance de la canción) no escribe lejos de la pantalla (`useSectionState`).
+- Piezas quietas de acuarela con `ArtSprite` (se hornean una vez); filtros con región a la medida de su pieza.
+- Un `<img>` con SVG que se anima lleva `transform: translateZ(0)`; si no, Chromium pide un cuadro del hilo principal cada 16 ms.
+- Medir con `web/scripts/rendimiento/perfil.mjs` y, en el teléfono, con `?medir=1`.

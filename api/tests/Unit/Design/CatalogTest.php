@@ -120,7 +120,7 @@ class CatalogTest extends TestCase
         $this->assertSame('sprigs', Catalog::CORNERS['ramitas']['value']);
         $this->assertSame('watercolor', Catalog::TEXTURES['acuarela']['value']);
         $this->assertSame(
-            ['rayas' => 'stripes', 'vichy' => 'gingham', 'vichy_arriba' => 'gingham-top', 'lunares' => 'dots', 'ninguno' => 'none'],
+            ['rayas' => 'stripes', 'vichy' => 'gingham', 'vichy_arriba' => 'gingham-top', 'rayas_arriba' => 'stripes-top', 'lunares' => 'dots', 'ninguno' => 'none'],
             array_map(fn ($p) => $p['value'], Catalog::PATTERNS),
         );
 
