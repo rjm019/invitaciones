@@ -576,11 +576,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       90deg,
       color-mix(in srgb, var(--hb-ribbon-soft) 70%, transparent) 0 6cqi,
       transparent 6cqi 12cqi
-    ),
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--hb-ribbon-soft) 70%, transparent) 0 6cqi,
-      transparent 6cqi 12cqi
     );
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 12%, transparent 52%);
   mask-image: linear-gradient(180deg, #000 0, #000 12%, transparent 52%);

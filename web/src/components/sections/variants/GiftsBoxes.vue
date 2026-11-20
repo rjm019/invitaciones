@@ -324,12 +324,10 @@ const onBack = (id: string, e: MouseEvent) => {
   --gb-pattern: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.6) 0 0.42rem, transparent 0.42rem 0.84rem);
 }
 .gb__card.is-gingham {
-  --gb-pattern:
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.5) 0 0.5rem, transparent 0.5rem 1rem),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 0.5rem, transparent 0.5rem 1rem);
+  --gb-pattern: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 0.5rem, transparent 0.5rem 1rem);
 }
 .gb__card.is-dots {
-  --gb-pattern: radial-gradient(circle, rgb(255 255 255 / 0.85) 0.17rem, transparent 0.19rem) 0 0 / 0.95rem 0.95rem;
+  --gb-pattern: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 0.3rem, transparent 0.3rem 0.6rem);
 }
 .gb__art {
   position: absolute;

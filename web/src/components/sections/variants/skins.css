@@ -675,7 +675,6 @@
  */
 .section:is(.section--rsvp--vichy, .section--dedications--deseos, .section--trivia--juego) {
   --vichy:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-primary) 24%, transparent) 0 0.5rem, transparent 0.5rem 1rem),
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 24%, transparent) 0 0.5rem, transparent 0.5rem 1rem),
     color-mix(in srgb, var(--color-paper, #fff) 70%, #fff);
   --vichy-line: color-mix(in srgb, var(--color-primary) 55%, transparent);
