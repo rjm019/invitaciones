@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import ArtSprite from '@/components/ui/ArtSprite.vue'
+import { provideArtSprites } from '@/composables/useArtSprites'
 import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp } from '@/services/artLayerService'
 
 /**
@@ -18,11 +20,18 @@ import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp 
  * tamaño de la caja del dibujo y sus trazos van en un `<svg class="bp-piece">` chico con su
  * ventana (`artLayerService`); el filtro vive en un `<svg>` aparte de tamaño 0 y solo envuelve
  * trazos quietos. Los orígenes de giro van en % de la caja, en línea.
+ * Estampas: cada pieza es un `ArtSprite` (se pinta una vez con su filtro y se hornea a imagen; si no
+ * se puede, queda el `<svg>` en línea de siempre).
  */
 withDefaults(defineProps<{ rolling?: boolean; size?: string }>(), {
   rolling: false,
   size: undefined,
 })
+
+const root = ref<HTMLElement | null>(null)
+// Lo que cambia la pintura de las estampas: cuerpo, hojas, oro, papel y sombras.
+const PAINT_VARS = ['--_bow', '--_bow-dark', '--_bow-soft', '--_green', '--_oro', '--_oro-lite', '--_oro-dark', '--_paper', '--_cool'] as const
+const sprites = provideArtSprites(() => 'baby-pram', root, 290, PAINT_VARS)
 
 const fid = `bp-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -127,12 +136,16 @@ const WHEEL_AREAS: Box[] = [
 const hoodOrigin = origin([286, 118])
 const bowOrigin = origin([286, 114])
 const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origin: origin([w.cx, w.cy]) }))
+// Con todas las piezas horneadas ya no hace falta la fuente (los filtros): el `<svg>` de definiciones se quita.
+const stamped = computed(() =>
+  sprites.allReady(['ground', 'chassis', 'handle', 'body', 'hood', 'bow', ...wheels.map((w) => `wheel-${w.key}`)]),
+)
 </script>
 
 <template>
-  <div class="bp" :class="{ 'is-rolling': rolling }" :style="size ? { width: size } : undefined" aria-hidden="true">
+  <div ref="root" class="bp" :class="{ 'is-rolling': rolling }" :style="size ? { width: size } : undefined" aria-hidden="true">
     <div class="bp__box">
-      <svg class="bp__defs" width="0" height="0" focusable="false" aria-hidden="true">
+      <svg v-if="!stamped" class="bp__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
           <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="6" result="n" />
@@ -143,12 +156,12 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
           </filter>
         </defs>
       </svg>
-      <svg class="bp-piece" :viewBox="ground.viewBox" :style="ground.place" focusable="false">
+      <ArtSprite name="ground" :view-box="ground.viewBox" class="bp-piece" :style="ground.place">
         <ellipse class="bp__ground" cx="190" cy="263" rx="132" ry="5" />
-      </svg>
+      </ArtSprite>
 
       <!-- chasis dorado: barra, resortes en C -->
-      <svg class="bp-piece" :viewBox="chassis.viewBox" :style="chassis.place" focusable="false">
+      <ArtSprite name="chassis" :view-box="chassis.viewBox" class="bp-piece" :style="chassis.place">
         <g :filter="`url(#${fid})`">
           <path class="gold" d="M112 221C160 238 220 240 264 231" />
           <path class="gold-hi" d="M114 219.5C162 236 220 238 262 229.5" />
@@ -157,12 +170,12 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
           <path class="gold-hi thin" d="M168 194C153 198 153 220 170 227" />
           <path class="gold-hi thin" d="M216 196C232 200 232 222 216 231" />
         </g>
-      </svg>
+      </ArtSprite>
 
       <!-- cuerpo con asa, capota y moñito: sube y baja sobre los resortes -->
       <div class="bp-node bp__body">
         <!-- asa con voluta -->
-        <svg class="bp-piece" :viewBox="handle.viewBox" :style="handle.place" focusable="false">
+        <ArtSprite name="handle" :view-box="handle.viewBox" class="bp-piece" :style="handle.place">
           <g :filter="`url(#${fid})`">
             <path class="gold" d="M90 117C70 108 56 86 56 58" />
             <path class="gold-hi" d="M88.5 115C71 106 58 86 58 60" />
@@ -173,10 +186,10 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
             <path class="gold thin" d="M92 124C76 135 61 125 67 114C72 106 83 110 80 118" />
             <path class="gold thin" d="M60 70C47 73 43 85 51 88C57 90 61 84 57 82" />
           </g>
-        </svg>
+        </ArtSprite>
 
         <!-- cuerpo en forma de barca -->
-        <svg class="bp-piece" :viewBox="body.viewBox" :style="body.place" focusable="false">
+        <ArtSprite name="body" :view-box="body.viewBox" class="bp-piece" :style="body.place">
           <g :filter="`url(#${fid})`">
             <path class="wash" :d="BODY" />
             <path class="wash-2" transform="translate(2.5 2)" :d="BODY" />
@@ -192,11 +205,11 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
             <path class="gold rim" d="M82 110C94 126 120 130 190 130C250 130 276 124 294 106" />
             <path class="gold-hi rim" d="M84 108.6C96 124.6 121 128.6 190 128.6C250 128.6 275 122.6 291 106.6" />
           </g>
-        </svg>
+        </ArtSprite>
 
         <!-- capota: se mece desde el pivote del borde -->
         <div class="bp-node bp__hood" :style="{ transformOrigin: hoodOrigin }">
-          <svg class="bp-piece" :viewBox="hood.viewBox" :style="hood.place" focusable="false">
+          <ArtSprite name="hood" :view-box="hood.viewBox" class="bp-piece" :style="hood.place">
             <g :filter="`url(#${fid})`">
               <path class="cloth" :d="HOOD" />
               <path class="cloth-2" transform="translate(3 -1.5)" :d="HOOD" />
@@ -216,12 +229,12 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
               <path class="lace" :d="lace" />
               <circle v-for="(e, i) in eyelets" :key="`e${i}`" class="eyelet" :cx="f(e[0])" :cy="f(e[1])" r="1.15" />
             </g>
-          </svg>
+          </ArtSprite>
         </div>
 
         <!-- moñito donde la capota toca el cuerpo -->
         <div class="bp-node bp__bow" :style="{ transformOrigin: bowOrigin }">
-          <svg class="bp-piece" :viewBox="bow.viewBox" :style="bow.place" focusable="false">
+          <ArtSprite name="bow" :view-box="bow.viewBox" class="bp-piece" :style="bow.place">
             <g transform="translate(286 114)">
               <g :filter="`url(#${fid})`">
                 <path class="bow-tail" d="M-2 4C-8 14 -10 20 -17 27L-8 24L-5 31C-1 22 1 14 2 5Z" />
@@ -232,7 +245,7 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
                 <ellipse class="bow-knot" cx="0" cy="0.5" rx="5.2" ry="4.6" />
               </g>
             </g>
-          </svg>
+          </ArtSprite>
         </div>
       </div>
 
@@ -244,7 +257,7 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
         :class="`bp__wheel--${w.key}`"
         :style="{ transformOrigin: w.origin }"
       >
-        <svg class="bp-piece" :viewBox="w.viewBox" :style="w.place" focusable="false">
+        <ArtSprite :name="`wheel-${w.key}`" :view-box="w.viewBox" class="bp-piece" :style="w.place">
           <g :filter="`url(#${fid})`">
             <circle class="gold rimring" :cx="w.cx" :cy="w.cy" :r="w.r" />
             <circle class="gold-hi rimring" :cx="w.cx" :cy="w.cy" :r="w.r" />
@@ -254,7 +267,7 @@ const wheelParts = wheels.map((w, i) => ({ ...w, ...place(WHEEL_AREAS[i]), origi
             <circle class="bloom-heart hub" :cx="w.cx" :cy="w.cy" r="2.4" />
             <circle class="valve" :cx="w.cx + w.r - 2.5" :cy="w.cy" r="2.2" />
           </g>
-        </svg>
+        </ArtSprite>
       </div>
     </div>
   </div>

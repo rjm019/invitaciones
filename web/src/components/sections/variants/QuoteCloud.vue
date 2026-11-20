@@ -55,17 +55,18 @@ const puffs = [
       aria-hidden="true"
       :style="{ left: p.x, top: p.y, '--w': `${p.w}rem`, '--dur': `${p.dur}s`, '--delay': `${p.delay}s`, opacity: p.o }"
     />
-    <svg
+    <!-- el envoltorio HTML es el que titila (compositor); el dibujo va quieto adentro -->
+    <span
       v-for="(s, i) in stars"
       :key="`s${i}`"
       class="qc__star"
-      viewBox="-10 -10 20 20"
       aria-hidden="true"
-      focusable="false"
       :style="{ left: s.x, top: s.y, '--sz': `${s.s}rem`, '--delay': `${s.d}s` }"
     >
-      <path d="M0 -9C1 -3 3 -1 9 0C3 1 1 3 0 9C-1 3 -3 1 -9 0C-3 -1 -1 -3 0 -9Z" />
-    </svg>
+      <svg viewBox="-10 -10 20 20" focusable="false">
+        <path d="M0 -9C1 -3 3 -1 9 0C3 1 1 3 0 9C-1 3 -3 1 -9 0C-3 -1 -1 -3 0 -9Z" />
+      </svg>
+    </span>
 
     <div class="qc__cloud">
       <span class="qc__wash" aria-hidden="true" />
@@ -204,8 +205,13 @@ const puffs = [
   position: absolute;
   width: var(--sz);
   height: var(--sz);
-  fill: var(--color-oro, #b8925a);
   animation: qc-twinkle calc(3.2s * var(--motion-scale)) ease-in-out var(--delay) infinite;
+}
+.qc__star > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-oro, #b8925a);
 }
 @keyframes qc-breathe {
   from {

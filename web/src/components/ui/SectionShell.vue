@@ -4,7 +4,9 @@ import CanvasLayer from '@/components/ui/CanvasLayer.vue'
 import FabricAmbience from '@/components/ui/FabricAmbience.vue'
 import SectionAmbience from '@/components/ui/SectionAmbience.vue'
 import { useEvent } from '@/composables/useEvent'
+import { useIdleMount } from '@/composables/useIdleMount'
 import { useInView } from '@/composables/useInView'
+import { provideSectionState } from '@/composables/useSectionState'
 import { useSectionCanvas } from '@/composables/useSectionCanvas'
 import { vReveal } from '@/directives/reveal'
 import { backgroundVars } from '@/services/backgroundService'
@@ -94,10 +96,13 @@ const reveals = computed(() => props.section.effects.some((e) => REVEALS.include
 // secciones con luces, escarcha o la ciudad, el celular no se satura (ver effects.css).
 const root = ref<HTMLElement | null>(null)
 const near = useInView(root, { once: false, rootMargin: '60% 0px', threshold: 0 })
+provideSectionState({ near })
 // El ambiente de tela es pesado: no se monta hasta que la sección se acerca por primera vez
 // y luego se queda montado (la pausa de .is-idle ya lo congela cuando está lejos).
 const nearOnce = ref(false)
 watch(near, (v) => { if (v) nearOnce.value = true }, { immediate: true })
+// Además de al acercarse, se monta por turnos en ratos libres: al llegar, ya está armado.
+const idleTurn = useIdleMount(() => fabric.value)
 const entered = useInView(root, { once: true, threshold: 0.25 })
 
 // Lienzo: lo que se acomodó a mano. Los elementos que ya existen los mueve el composable; los
@@ -190,7 +195,7 @@ const classes = computed(() => [
       </div>
     </div>
     <SectionAmbience v-if="ambience" :section="section" />
-    <FabricAmbience v-if="fabric && nearOnce" :section="section" :entered="entered" />
+    <FabricAmbience v-if="fabric && (nearOnce || idleTurn)" :section="section" :entered="entered" />
     <div
       v-reveal="reveals"
       class="section__content"

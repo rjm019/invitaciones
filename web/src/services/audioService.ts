@@ -32,6 +32,12 @@ export interface AudioState {
   error: string | null
 }
 
+/** true si los dos estados solo difieren en `current` (el avance de la canción). */
+export function onlyTimeChanged(a: AudioState, b: AudioState): boolean {
+  const keys = Object.keys({ ...a, ...b }) as (keyof AudioState)[]
+  return keys.every((k) => k === 'current' || a[k] === b[k])
+}
+
 export interface AudioPlayer {
   state(): AudioState
   subscribe(listener: (state: AudioState) => void): () => void

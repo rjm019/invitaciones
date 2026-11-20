@@ -14,7 +14,7 @@ import type { ResolvedSection } from '@/types/event'
  * Ubicación en caminito (`caminito`): cada lugar es una tarjeta crema con doble filete del
  * color del listón (tipo, nombre, hora, foto, dirección y los botones "Ver ubicación" y, si
  * la sección lo pide, "Agregar al calendario") y, arriba, un caminito punteado en curva (una
- * S suave) que va de la izquierda a un pin de mapa. Al llegar a la pantalla, los puntos
+ * S suave) que va de la izquierda a un pin de mapa (los puntos son `<span>` sobre el dibujo). Al llegar a la pantalla, los puntos
  * aparecen uno tras otro (opacity y scale escalonados) y la carriola recorre el camino
  * (animación de transform por tramos) hasta quedar junto al pin, donde deja de rodar y el pin
  * da un saltito. Cada lugar arranca cuando él llega a la pantalla. Con "menos movimiento" el
@@ -152,16 +152,19 @@ onBeforeUnmount(() => {
         :class="`is-${stage[i] ?? 'idle'}`"
         aria-hidden="true"
       >
+        <!-- Los puntos son <span> sobre el dibujo (mismas coordenadas, en % de su caja): lo que anima transform y opacity no vive dentro de un SVG. Van antes del SVG para que el pin y su sombra queden encima, como siempre. -->
+        <span
+          v-for="(d, k) in dots"
+          :key="k"
+          class="lpa__dot"
+          :style="{
+            '--k': k,
+            left: `${((d[0] - (k % 2 ? 1.5 : 2)) / 300) * 100}%`,
+            top: `${((d[1] - (k % 2 ? 1.5 : 2)) / 90) * 100}%`,
+            width: `${(((k % 2 ? 1.5 : 2) * 2) / 300) * 100}%`,
+          }"
+        />
         <svg class="lpa__map" viewBox="0 0 300 90" focusable="false">
-          <circle
-            v-for="(d, k) in dots"
-            :key="k"
-            class="lpa__dot"
-            :cx="d[0]"
-            :cy="d[1]"
-            :r="k % 2 ? 1.5 : 2"
-            :style="{ '--k': k }"
-          />
           <ellipse class="lpa__spot" cx="262" cy="34" rx="7" ry="1.8" />
           <g class="lpa__pin">
             <path
@@ -274,10 +277,12 @@ onBeforeUnmount(() => {
   overflow: visible;
 }
 .lpa__dot {
-  fill: var(--color-oro, var(--lpa-line));
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-oro, var(--lpa-line));
   opacity: 0;
   scale: 0.2;
-  transform-box: fill-box;
   transform-origin: center;
 }
 .is-go .lpa__dot,

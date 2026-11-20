@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RibbonBow from '../RibbonBow.vue'
 
 describe('RibbonBow', () => {
+  // Sin ResizeObserver no se hornea: todo queda en línea, que es lo que se recorre aquí.
+  beforeEach(() => vi.stubGlobal('ResizeObserver', undefined))
+  afterEach(() => vi.unstubAllGlobals())
+
   it('trae dos lazos, nudo y dos colas, y es decorativo', () => {
     const w = mount(RibbonBow)
     expect(w.attributes('aria-hidden')).toBe('true')
@@ -48,7 +52,7 @@ describe('RibbonBow', () => {
     }
     expect(root.querySelectorAll('[filter]').length).toBe(root.querySelectorAll('.rb-piece [filter]').length)
     expect(root.querySelectorAll('[filter] .rb-node, .rb-piece .rb-node').length).toBe(0)
-    expect(w.findAll('.rb-piece').every((p) => p.attributes('viewBox')?.split(' ').length === 4)).toBe(true)
+    expect(w.findAll('.rb-piece').every((p) => p.find('svg').attributes('viewBox')?.split(' ').length === 4)).toBe(true)
     expect(w.find('.rb__knot').attributes('style')).toContain('transform-origin: 50%')
   })
 })

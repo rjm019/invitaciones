@@ -120,4 +120,36 @@ describe('useMusic', () => {
     fake.dispatchEvent(new Event('canplay'))
     expect(fake.currentTime).toBe(30)
   })
+
+  it('el avance de la canción solo se publica con el reproductor a la vista', async () => {
+    const fake = new FakeAudio()
+    let ctx: MusicContext | null = null
+    const Page = defineComponent({
+      setup: () => ((ctx = provideMusic(() => '/m.mp3', () => fake)), () => null),
+    })
+    mount(Page)
+    await ctx!.play()
+    await nextTick()
+    // reproductor fuera de la pantalla: el tiempo corre pero no se publica
+    fake.currentTime = 12
+    fake.dispatchEvent(new Event('timeupdate'))
+    await nextTick()
+    expect(ctx!.state.value.current).toBe(0)
+    // un cambio de otra cosa (pausa) sí se publica, con el tiempo al día
+    fake.pause()
+    await nextTick()
+    expect(ctx!.state.value).toMatchObject({ playing: false, current: 12 })
+    // al entrar el reproductor a la pantalla se publica lo último
+    fake.currentTime = 20
+    fake.dispatchEvent(new Event('timeupdate'))
+    await nextTick()
+    expect(ctx!.state.value.current).toBe(12)
+    ctx!.playerInView.value = true
+    await nextTick()
+    expect(ctx!.state.value.current).toBe(20)
+    // con el reproductor a la vista, el tiempo sí se publica
+    fake.currentTime = 25
+    fake.dispatchEvent(new Event('timeupdate'))
+    expect(ctx!.state.value.current).toBe(25)
+  })
 })

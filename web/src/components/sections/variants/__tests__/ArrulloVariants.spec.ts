@@ -274,6 +274,12 @@ describe('diseños de arrullo (variantes A)', () => {
     await nextTick()
     expect(w.findAll('.lpa__road')[0]!.classes()).toContain('is-done')
     expect(w.findAll('.lpa__dot').length).toBeGreaterThan(20)
+    // los puntos son <span> sobre el dibujo (no hay <circle> animados), en % de su caja de 300 × 90
+    const dot = w.findAll('.lpa__dot')[0]!
+    expect(dot.element.tagName).toBe('SPAN')
+    expect(w.findAll('svg circle.lpa__dot')).toHaveLength(0)
+    expect(dot.attributes('style')).toMatch(/left: [\d.]+%/)
+    expect(dot.attributes('style')).toMatch(/width: [\d.]+%/)
   })
 
   it('ubicación: cada lugar arranca al entrar en pantalla, también el primero', async () => {

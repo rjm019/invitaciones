@@ -277,10 +277,11 @@
  * Papel de acuarela (textura="acuarela"): papel prensado en frío, neutro: grano fino y una
  * variación de luz muy leve sobre el color del panel (sin manchas de color, para que el
  * estampado se lea limpio). Sirve con cualquier paleta (./assets/textura-acuarela.svg repite sin costura).
+ * `--texture-baked` (la misma loseta ya pintada, la pone InvitationRenderer) la reemplaza cuando está lista.
  */
 .invitation[data-texture='watercolor'] :is(.section--panel, .section__fill) {
   background:
-    url('./assets/textura-acuarela.svg') 0 0 / 320px,
+    var(--texture-baked, url('./assets/textura-acuarela.svg')) 0 0 / 320px,
     radial-gradient(120% 85% at 50% 42%, rgb(255 255 255 / 0.12), transparent 72%),
     var(--pattern-layers, none),
     var(--section-bg-color, transparent);
@@ -331,7 +332,20 @@
     linear-gradient(90deg, var(--_pi) 50%, transparent 50%) 0 0 / var(--_ps) var(--_pf) repeat-x,
     repeating-linear-gradient(0deg, var(--_pi) 0 calc(var(--_ps) / 2), transparent calc(var(--_ps) / 2) var(--_ps)) 0 0 / 100% var(--_pf) no-repeat;
 }
+/* rayas_arriba (stripes-top): las rayas de `rayas`, solo arriba y desvaneciéndose como el vichy. */
+.invitation[data-pattern='stripes-top'],
+.invitation[data-pattern='stripes-top'] .section:not([data-pattern]),
+.section[data-pattern='stripes-top'] {
+  --_pf: var(--pattern-fade, 9rem);
+  --_ps: var(--pattern-stripe-size, var(--pattern-size, 3.2rem));
+  --_pi: var(--pattern-ink, rgb(255 255 255 / 0.45));
+  --_pto: var(--section-bg-color, var(--color-paper, #fff));
+  --pattern-layers:
+    linear-gradient(180deg, transparent 0, transparent 14%, var(--_pto) 100%) 0 0 / 100% var(--_pf) no-repeat,
+    linear-gradient(90deg, transparent 0, var(--_pi) 9%, var(--_pi) 41%, transparent 50%) 0 0 / var(--_ps) var(--_pf) repeat-x;
+}
 /* En el fondo de la página, el degradado termina en el color de la página. */
+.invitation[data-pattern='stripes-top'],
 .invitation[data-pattern='gingham-top'] {
   --_pto: var(--page-bg-color, var(--color-bg));
 }

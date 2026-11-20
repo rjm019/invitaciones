@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyTransform,
   boxOfPoints,
+  originInWindow,
   originPercent,
   piecePlacement,
   pieceWindow,
@@ -48,5 +49,12 @@ describe('artLayerService', () => {
     // hoja: caja de relleno local x 0..37, y −11..12.4 → origen local (0, 0.7)
     const ops: TransformOp[] = [{ translate: [300, 200] }, { rotate: 90 }, { scale: 2 }]
     close(applyTransform([0, -11 + 23.4 / 2], ops), [298.6, 200])
+  })
+
+  it('origen en % de la ventana de la pieza (su propio img)', () => {
+    const win = { x: 98, y: 33, w: 14, h: 14 }
+    expect(originInWindow([105, 40], win)).toBe('50% 50%')
+    expect(originInWindow([98, 33], win)).toBe('0% 0%')
+    expect(originInWindow([112, 47], win)).toBe('100% 100%')
   })
 })

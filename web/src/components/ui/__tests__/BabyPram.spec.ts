@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BabyPram from '../BabyPram.vue'
 
 describe('BabyPram', () => {
+  // Sin ResizeObserver no se hornea: todo queda en línea, que es lo que se recorre aquí.
+  beforeEach(() => vi.stubGlobal('ResizeObserver', undefined))
+  afterEach(() => vi.unstubAllGlobals())
+
   it('trae cuerpo, capota con varillas, moñito y dos ruedas de rayos, y es decorativa', () => {
     const w = mount(BabyPram)
     expect(w.attributes('aria-hidden')).toBe('true')

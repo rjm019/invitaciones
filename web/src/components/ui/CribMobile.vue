@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import ArtSprite from '@/components/ui/ArtSprite.vue'
+import { provideArtSprites } from '@/composables/useArtSprites'
 import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp } from '@/services/artLayerService'
 
 /**
@@ -19,11 +21,18 @@ import { originPercent, pieceWindow, piecePlacement, type Box, type TransformOp 
  * tamaño de la caja del dibujo y sus trazos van en un `<svg class="cm-piece">` chico con su
  * ventana (`artLayerService`); el filtro vive en un `<svg>` aparte de tamaño 0 y solo envuelve
  * trazos quietos. Los orígenes de giro van en % de la caja, en línea.
+ * Estampas: cada pieza es un `ArtSprite` (se pinta una vez con su filtro y se hornea a imagen; si no
+ * se puede, queda el `<svg>` en línea de siempre).
  */
 withDefaults(defineProps<{ playing?: boolean; size?: string }>(), {
   playing: false,
   size: undefined,
 })
+
+const root = ref<HTMLElement | null>(null)
+// Lo que cambia la pintura de las estampas: globo, oro, nube y sombras.
+const PAINT_VARS = ['--_bow', '--_bow-dark', '--_oro', '--_oro-lite', '--_gold-wash', '--_paper', '--_cool'] as const
+const sprites = provideArtSprites(() => 'crib-mobile', root, 300, PAINT_VARS)
 
 const fid = `cm-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -76,12 +85,16 @@ const STAR =
 const CLOUD =
   'M-40 22C-56 22 -58 2 -44 -2C-46 -16 -28 -22 -20 -12C-14 -28 12 -28 16 -10C28 -16 44 -6 38 8C54 8 52 22 38 22Z'
 const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28 14 -18 0 0 0Z'
+// Con todas las piezas horneadas ya no hace falta la fuente (los filtros): el `<svg>` de definiciones se quita.
+const stamped = computed(() =>
+  sprites.allReady(['hook', 'ring-back', ...hanging.map((p) => `hang-${p.key}`), 'ring-front']),
+)
 </script>
 
 <template>
-  <div class="cm" :class="{ 'is-playing': playing }" :style="size ? { width: size } : undefined" :aria-hidden="$slots.default ? undefined : 'true'">
+  <div ref="root" class="cm" :class="{ 'is-playing': playing }" :style="size ? { width: size } : undefined" :aria-hidden="$slots.default ? undefined : 'true'">
     <div class="cm__art" aria-hidden="true">
-      <svg class="cm__defs" width="0" height="0" focusable="false" aria-hidden="true">
+      <svg v-if="!stamped" class="cm__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
           <filter :id="fid" x="-6%" y="-6%" width="112%" height="112%">
             <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
@@ -94,27 +107,27 @@ const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28
       </svg>
 
       <!-- gancho y hilo fijos al techo -->
-      <svg class="cm-piece" :viewBox="hook.viewBox" :style="hook.place" focusable="false">
+      <ArtSprite name="hook" :view-box="hook.viewBox" class="cm-piece" :style="hook.place">
         <g :filter="`url(#${fid})`">
           <circle class="gold-dot" cx="150" cy="7" r="5" />
           <circle class="hook-hole" cx="150" cy="7" r="1.8" />
         </g>
-      </svg>
+      </ArtSprite>
 
       <!-- todo lo que cuelga gira como péndulo de torsión -->
       <div class="cm-node cm__twist-wrap" :style="{ transformOrigin: driftOrigin }">
         <div class="cm-node cm__twist" :style="{ transformOrigin: twistOrigin }">
-          <svg class="cm-piece" :viewBox="ringBack.viewBox" :style="ringBack.place" focusable="false">
+          <ArtSprite name="ring-back" :view-box="ringBack.viewBox" class="cm-piece" :style="ringBack.place">
             <g :filter="`url(#${fid})`">
               <path class="thread" d="M150 12L47 76M150 12L253 76M150 12L150 85" />
               <!-- aro: parte de atrás, piezas, parte de adelante -->
               <path class="ring ring--back" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 1 ${RING.cx + RING.rx} ${RING.cy}`" />
             </g>
-          </svg>
+          </ArtSprite>
 
           <div v-for="p in hanging" :key="p.key" class="cm-node cm__untwist" :style="{ transformOrigin: p.origin }">
             <div class="cm-node cm__swing" :style="{ ...p.style, transformOrigin: p.origin }">
-              <svg class="cm-piece" :viewBox="p.viewBox" :style="p.place" focusable="false">
+              <ArtSprite :name="`hang-${p.key}`" :view-box="p.viewBox" class="cm-piece" :style="p.place">
                 <g :transform="`translate(${p.x} ${p.y})`">
                   <path class="thread" :d="`M0 0L0 ${p.len}`" />
                   <!-- luna dormida -->
@@ -159,16 +172,16 @@ const BALLOON = 'M0 0C18 0 28 14 27 28C26 46 12 60 0 64C-12 60 -26 46 -27 28C-28
                     <path class="balloon-knot" d="M-4 68L0 63L4 68Z" />
                   </g>
                 </g>
-              </svg>
+              </ArtSprite>
             </div>
           </div>
 
-          <svg class="cm-piece" :viewBox="ringFront.viewBox" :style="ringFront.place" focusable="false">
+          <ArtSprite name="ring-front" :view-box="ringFront.viewBox" class="cm-piece" :style="ringFront.place">
             <g :filter="`url(#${fid})`">
               <path class="ring ring--front" :d="`M${RING.cx - RING.rx} ${RING.cy}A${RING.rx} ${RING.ry} 0 0 0 ${RING.cx + RING.rx} ${RING.cy}`" />
               <path class="ring-hi" :d="`M${RING.cx - RING.rx + 14} ${RING.cy + 6}A${RING.rx - 14} ${RING.ry - 2} 0 0 0 ${RING.cx + RING.rx - 40} ${RING.cy + 9}`" />
             </g>
-          </svg>
+          </ArtSprite>
         </div>
       </div>
     </div>

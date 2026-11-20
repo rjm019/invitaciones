@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ButterflyFlight from '@/components/ui/ButterflyFlight.vue'
 import CelebrationBurst from '@/components/ui/CelebrationBurst.vue'
 import DeadlineNotice from '@/components/ui/DeadlineNotice.vue'
@@ -11,7 +11,8 @@ import MiniPlayer from '@/components/ui/MiniPlayer.vue'
 import PageLoader from '@/components/ui/PageLoader.vue'
 import SectionShell from '@/components/ui/SectionShell.vue'
 import { sectionRegistry } from '@/components/sectionRegistry'
-import { useAssetsReady } from '@/composables/useAssetsReady'
+import { READY_TIMEOUT_MS, useAssetsReady } from '@/composables/useAssetsReady'
+import { spriteBaker, whenSpritesSettled } from '@/composables/useArtSprites'
 import { provideCelebration } from '@/composables/useCelebration'
 import { provideEvent } from '@/composables/useEvent'
 import { provideMusic } from '@/composables/useMusic'
@@ -20,6 +21,7 @@ import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useSectionComponents } from '@/composables/useSectionComponents'
 import { useSteadyScroll } from '@/composables/useSteadyScroll'
 import { createAssetResolver } from '@/services/assetService'
+import { pixelSize, pixelsPerUnit, spriteKey } from '@/services/artSpriteService'
 import { backgroundVars } from '@/services/backgroundService'
 import { criticalImages, fontFamilies } from '@/services/preloadService'
 import {
@@ -48,6 +50,10 @@ import type { EventConfig, ResolvedSection, SectionBackground } from '@/types/ev
  * la pantalla de espera, y luego aparece completa. El resto de las secciones (y Spotify)
  * se monta justo después, mientras el invitado ve el sobre.
  */
+// Medidor para el celular: solo se descarga con `?medir=1` en la dirección.
+const measuring = new URLSearchParams(location.search).has('medir')
+const PerfMeter = measuring ? defineAsyncComponent(() => import('@/components/ui/PerfMeter.vue')) : null
+
 const props = defineProps<{
   event: EventConfig
   /** Solo en el editor del gestor: sobre abierto o cerrado, y sin sonido. */
@@ -175,13 +181,65 @@ const assetsReady = useAssetsReady(() =>
       }
     : null,
 )
-const ready = computed(() => assetsReady.value && designsReady.value)
+// Las estampas de la guirnalda de la portada también se esperan, con el mismo tope de tiempo. Se
+// empieza a esperar cuando lo demás está listo: para entonces la portada ya pidió las suyas.
+const spritesReady = ref(false)
+let spritesTimer: ReturnType<typeof setTimeout> | undefined
+const stopSprites = watch(
+  () => assetsReady.value && designsReady.value,
+  async (both) => {
+    if (!both || spritesTimer) return
+    spritesTimer = setTimeout(() => (spritesReady.value = true), READY_TIMEOUT_MS)
+    await nextTick()
+    await whenSpritesSettled()
+    spritesReady.value = true
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  stopSprites()
+  clearTimeout(spritesTimer)
+})
+const ready = computed(() => assetsReady.value && designsReady.value && spritesReady.value)
 // Ya visible la portada, en el siguiente cuadro se monta todo lo demás.
 const complete = shallowRef(false)
 watch(ready, (isReady) => {
   if (isReady) requestAnimationFrame(() => (complete.value = true))
 })
 const shown = computed(() => (complete.value ? sections.value : sections.value.slice(0, 1)))
+
+// Papel de acuarela (textura=acuarela): la loseta de grano (tres feTurbulence) se pinta una vez, en
+// la misma cola de estampas y ya con la portada a la vista, y entra por `--texture-baked`; mientras
+// no esté (o si falla) los paneles usan el SVG de siempre (effects/options.css).
+const TEXTURE_TILE = 320
+const textureKey = ref('')
+watch(
+  () => complete.value && designAttrs.value['data-texture'] === 'watercolor',
+  async (on, _old, onCleanup) => {
+    textureKey.value = ''
+    if (!on) return
+    let stale = false
+    let release = () => {}
+    onCleanup(() => {
+      stale = true
+      release()
+    })
+    const svg = (await import('@/effects/assets/textura-acuarela.svg?raw')).default
+    if (stale) return
+    const perUnit = pixelsPerUnit(TEXTURE_TILE, TEXTURE_TILE, globalThis.devicePixelRatio ?? 1)
+    const key = spriteKey('texture', 'watercolor', '', perUnit)
+    const { width, height } = pixelSize(TEXTURE_TILE, TEXTURE_TILE, perUnit)
+    const baker = spriteBaker()
+    baker.claim(key, () => ({ svg, width, height }))
+    release = baker.use(key)
+    textureKey.value = key
+  },
+  { immediate: true },
+)
+const textureStyle = computed(() => {
+  const state = textureKey.value ? spriteBaker().stateOf(textureKey.value) : undefined
+  return state?.status === 'ready' && state.url ? { '--texture-baked': `url("${state.url}")` } : undefined
+})
 
 watch(
   () => props.event.theme,
@@ -218,7 +276,7 @@ onBeforeUnmount(() => revert?.())
     <Transition name="invitation-loader">
       <PageLoader v-if="!ready" class="invitation__loader" />
     </Transition>
-    <div class="invitation" :class="{ 'is-ready': ready }" :style="pageStyle" v-bind="designAttrs">
+    <div class="invitation" :class="{ 'is-ready': ready }" :style="[pageStyle, textureStyle]" v-bind="designAttrs">
       <div class="invitation__paper" aria-hidden="true" />
       <FloatingDecor
         v-if="complete && decorOn && theme?.floating?.length"
@@ -246,6 +304,7 @@ onBeforeUnmount(() => revert?.())
       </main>
       <DeadlineNotice v-if="ready && !preview" />
       <InvitationFooter v-if="complete" />
+      <component :is="PerfMeter" v-if="PerfMeter && ready" />
       <template v-if="complete">
         <MiniPlayer />
         <CelebrationBurst />
