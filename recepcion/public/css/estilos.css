@@ -352,3 +352,5 @@ ul.invitados li.buscado .nota,ul.invitados li.buscado .marca,ul.invitados li.bus
 .escaner-marco{position:absolute; inset:15%; border:3px solid rgba(255,255,255,.85); border-radius:16px;
   box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 .escaner-ayuda{margin-top:10px; font-size:14px}
+.escaner-tocar{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2}
+.escaner-foto{display:inline-block; margin-top:10px; cursor:pointer}
