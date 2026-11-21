@@ -55,6 +55,7 @@
     this.mesas = new raiz.MesasController(this.lista, this.mesasView);
     this.notas = new raiz.NotasController(this.lista, this.notasView, this.encabezado, this.almacen);
     this.importacion = new raiz.ImportacionController(this.lista, this.importarView, this.almacen);
+    this.escaner = new raiz.EscanerController(this.lista);
 
     this.sync = new raiz.SyncService({ base: baseApi(), http: function (u, o) { return raiz.fetch(u, o); } });
     this.claveAdmin = leerClaveAdmin();
@@ -181,6 +182,26 @@
     };
 
     this.importacion.alCargar = function () { self.pintar(); };
+
+    // QR de la invitación → la lista muestra solo a esa invitación, hayan llegado o no.
+    document.getElementById('btn-qr').addEventListener('click', function () { self.escaner.abrir(); });
+    this.escaner.alEncontrar = function (huella, invitados) {
+      self.lista.filtros.estado = 'todos';
+      self.lista.filtros.categoria = 'todos';
+      self.encabezado.buscarTexto(raiz.QrService.busqueda(huella));
+      self.cambiarVista('lista');
+      window.scrollTo(0, 0);
+      var personas = invitados.filter(function (g) { return !g.libre; });
+      var llegaron = personas.filter(function (g) { return g.llego; }).length;
+      var mesas = personas.map(function (g) { return g.mesa; })
+        .filter(function (m, i, a) { return a.indexOf(m) === i; });
+      Swal.fire({
+        toast: true, position: 'top', icon: 'success', timer: 3500, showConfirmButton: false,
+        title: personas.length + (personas.length === 1 ? ' invitado' : ' invitados') +
+               ' · ' + (mesas.length === 1 ? 'mesa ' : 'mesas ') + mesas.join(', ') +
+               (llegaron ? ' · ya llegaron ' + llegaron : '')
+      });
+    };
 
     document.getElementById('btn-exportar').addEventListener('click', function () { self.exportar(); });
     document.getElementById('btn-resumen').addEventListener('click', function () { self.exportarResumen(); });

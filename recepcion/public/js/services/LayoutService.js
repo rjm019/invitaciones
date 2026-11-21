@@ -530,7 +530,7 @@
     var iLlego = idx('LLEGO'), iHora = idx('HORA'), iCom = idx('COMENTARIO');
     var iNotaHora = idx('NOTA_HORA'), iNotaPor = idx('NOTA_POR'), iPor = idx('MARCADO_POR');
     var iSust = idx('SUSTITUYE_A'), iLibre = idx('LIBRE'), iEditado = idx('EDITADO_POR');
-    var iExtra = idx('EXTRA');
+    var iExtra = idx('EXTRA'), iInv = idx('INVITACION');
 
     var invitados = [], categorias = [], vistas = {};
 
@@ -558,7 +558,8 @@
         sustituye_a: iSust === -1 ? '' : limpia(f[iSust]),
         libre: libre,
         extra: iExtra !== -1 && clave(f[iExtra]) === 'SI',
-        editado_por: iEditado === -1 ? '' : limpia(f[iEditado])
+        editado_por: iEditado === -1 ? '' : limpia(f[iEditado]),
+        invitacion: iInv === -1 ? '' : limpia(f[iInv]).toLowerCase()
       });
     }
 

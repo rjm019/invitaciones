@@ -33,6 +33,7 @@
     this.libre = Boolean(datos.libre);            // el lugar existe pero nadie lo ocupa: está disponible
     this.extra = Boolean(datos.extra);            // silla agregada durante el evento, no venía en el layout
     this.editado_por = datos.editado_por || '';   // quién hizo el último cambio de ocupante
+    this.invitacion = datos.invitacion || '';     // huella del token de su invitación (lector de QR)
     this._busqueda = null;
   }
 
@@ -148,7 +149,8 @@
       this._busqueda = quitaAcentos(
         (this.libre ? 'LUGAR LIBRE DISPONIBLE' : this.nombre) +
         (this.extra ? ' +1 EXTRA' : '') +
-        ' MESA ' + this.mesa + ' ' + this.comentario + ' ' + this.sustituye_a
+        ' MESA ' + this.mesa + ' ' + this.comentario + ' ' + this.sustituye_a +
+        (this.invitacion ? ' INV:' + this.invitacion : '')
       ).toUpperCase();
     }
     return this._busqueda;
@@ -160,7 +162,7 @@
       llego: this.llego, hora: this.hora, comentario: this.comentario,
       nota_hora: this.nota_hora, nota_por: this.nota_por, marcado_por: this.marcado_por,
       sustituye_a: this.sustituye_a, libre: this.libre, extra: this.extra,
-      editado_por: this.editado_por
+      editado_por: this.editado_por, invitacion: this.invitacion
     };
   };
 

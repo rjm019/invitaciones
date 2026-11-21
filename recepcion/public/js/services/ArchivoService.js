@@ -54,7 +54,7 @@
 
     ENCABEZADO: ['id', 'mesa', 'nombre', 'categoria', 'llego', 'hora',
                  'comentario', 'nota_hora', 'nota_por', 'marcado_por',
-                 'sustituye_a', 'libre', 'extra', 'editado_por'],
+                 'sustituye_a', 'libre', 'extra', 'editado_por', 'invitacion'],
 
     csvInvitados: function (lista) {
       var filas = [ArchivoService.ENCABEZADO.slice()];
@@ -62,7 +62,7 @@
         filas.push([
           g.id, g.mesa, g.nombre, g.categoria, g.llego ? 'SI' : '', g.hora,
           g.comentario, g.nota_hora, g.nota_por, g.marcado_por,
-          g.sustituye_a, g.libre ? 'SI' : '', g.extra ? 'SI' : '', g.editado_por
+          g.sustituye_a, g.libre ? 'SI' : '', g.extra ? 'SI' : '', g.editado_por, g.invitacion || ''
         ]);
       });
       return Csv.genera(filas);

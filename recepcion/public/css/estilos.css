@@ -344,3 +344,11 @@ ul.invitados li.buscado .nota,ul.invitados li.buscado .marca,ul.invitados li.bus
 }
 .barra-grande .barra-capa{position:absolute; top:0; left:0; bottom:0; overflow:hidden; transition:width .2s}
 .barra-grande .barra-capa .barra-textos{inset:auto; top:0; bottom:0; left:0; color:#fff}
+
+/* Lector de QR */
+.fila-titulo .boton-qr{margin-left:auto; padding:6px 12px; font-size:14px; white-space:nowrap}
+.escaner{position:relative; width:100%; aspect-ratio:1; border-radius:12px; overflow:hidden; background:#000}
+.escaner video{width:100%; height:100%; object-fit:cover; display:block}
+.escaner-marco{position:absolute; inset:15%; border:3px solid rgba(255,255,255,.85); border-radius:16px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.escaner-ayuda{margin-top:10px; font-size:14px}

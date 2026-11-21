@@ -42,6 +42,7 @@
   <header id="encabezado">
     <div class="fila fila-titulo">
       <h1 id="titulo">Invitados <span id="contador" class="sutil"></span></h1>
+      <button id="btn-qr" class="boton boton-qr" aria-label="Escanear QR de la invitación">▦ Escanear QR</button>
       <button id="btn-campana" class="campana" aria-label="Notas">
         <span aria-hidden="true">🔔</span>
         <span id="globo" class="globo" hidden></span>
@@ -107,12 +108,14 @@
 
 <script src="vendor/sweetalert2.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/jsQR.js"></script>
 
 <script src="js/services/CsvService.js"></script>
 <script src="js/services/LayoutService.js"></script>
 <script src="js/services/ArchivoService.js"></script>
 <script src="js/services/SyncService.js"></script>
 <script src="js/services/AlmacenService.js"></script>
+<script src="js/services/QrService.js"></script>
 
 <script src="js/models/Invitado.js"></script>
 <script src="js/models/Mesa.js"></script>
@@ -128,6 +131,7 @@
 <script src="js/controllers/InvitadosController.js"></script>
 <script src="js/controllers/MesasController.js"></script>
 <script src="js/controllers/NotasController.js"></script>
+<script src="js/controllers/EscanerController.js"></script>
 <script src="js/controllers/AppController.js"></script>
 
 <script src="js/main.js"></script>

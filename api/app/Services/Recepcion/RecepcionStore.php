@@ -12,7 +12,7 @@ class RecepcionStore
 {
     private const TEXT_FIELDS = [
         'nombre', 'categoria', 'hora', 'comentario', 'nota_hora', 'nota_por',
-        'marcado_por', 'sustituye_a', 'editado_por',
+        'marcado_por', 'sustituye_a', 'editado_por', 'invitacion',
     ];
 
     private const BOOL_FIELDS = ['llego', 'libre', 'extra'];

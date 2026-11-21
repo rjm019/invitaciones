@@ -98,4 +98,19 @@ class RecepcionTest extends TestCase
         $this->postJson('/api/public/recepcion/sesion', [], ['X-Recepcion-Key' => 'secreta'])->assertOk();
         $this->postJson('/api/public/recepcion/sesion', [], ['X-Recepcion-Key' => 'mala'])->assertStatus(401);
     }
+
+    public function test_invitation_fingerprint_survives_load_and_changes(): void
+    {
+        $lista = $this->lista();
+        $lista['invitados'][0]['invitacion'] = '3fa2b1c4d5e6f708';
+        $this->putJson('/api/public/recepcion/lista', $lista, ['X-Recepcion-Key' => 'secreta'])->assertOk();
+        $this->getJson('/api/public/recepcion')->assertJsonPath('invitados.0.invitacion', '3fa2b1c4d5e6f708');
+
+        $this->postJson('/api/public/recepcion/cambios', [
+            'invitados' => [['id' => 1, 'mesa' => 1, 'nombre' => 'Ana', 'llego' => true, 'invitacion' => '3fa2b1c4d5e6f708']],
+        ])->assertOk();
+        $this->getJson('/api/public/recepcion')
+            ->assertJsonPath('invitados.0.invitacion', '3fa2b1c4d5e6f708')
+            ->assertJsonPath('invitados.0.llego', true);
+    }
 }

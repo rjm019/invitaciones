@@ -13,7 +13,7 @@
   'use strict';
 
   var CAMPOS = ['id', 'mesa', 'nombre', 'categoria', 'llego', 'hora', 'comentario', 'nota_hora',
-                'nota_por', 'marcado_por', 'sustituye_a', 'libre', 'extra', 'editado_por'];
+                'nota_por', 'marcado_por', 'sustituye_a', 'libre', 'extra', 'editado_por', 'invitacion'];
 
   // Huella de un renglón con los campos en orden fijo: el servidor y la pantalla no los
   // listan en el mismo orden y comparar el JSON tal cual los vería siempre distintos.

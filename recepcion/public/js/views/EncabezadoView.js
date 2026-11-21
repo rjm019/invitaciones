@@ -111,6 +111,13 @@
     }
   };
 
+  // Escribe en el buscador como si lo hubiera tecleado la hostess (lo usa el lector de QR).
+  EncabezadoView.prototype.buscarTexto = function (texto) {
+    this.entrada.value = texto;
+    this.buscador.classList.toggle('con-texto', Boolean(texto));
+    if (this.alBuscar) this.alBuscar(texto);
+  };
+
   EncabezadoView.prototype.pintar = function (lista) {
     var total = lista.presentes().length;   // los lugares libres no son personas
     var llegados = lista.totalLlegados();
