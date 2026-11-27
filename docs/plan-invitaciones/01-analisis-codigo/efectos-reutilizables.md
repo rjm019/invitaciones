@@ -182,6 +182,8 @@ Todo global: cualquier tema los pide por nombre en `efectos` (o en su manifest, 
 
 **Portada `sobre-central`** (`variante` de la portada; `HeroCenterEnvelope.vue`): sobre marfil cerrado con una costura de lado a lado, perla (o el lacre de la ranura `lacre`) al centro y una tira de encaje en la costura. Al tocar: la perla salta, la mitad de arriba se levanta sobre la costura (bisagra en el centro, `rotateX` con perspectiva hasta quedar de canto), la tarjeta sube desde adentro con una luz detrás y la mitad de abajo baja y se desvanece. Ranuras: `tarjeta`, `lacre` y la nueva `papel` (`imagen_papel`, textura del papel de las dos mitades). Mismas reglas de las otras portadas: sin scroll mientras está cerrada, música al tocar, "menos movimiento" la deja abierta, `motionTime`/`--motion-scale`, y nada de lo que anima sale de transform y opacity.
 
+**Portada `sobre-liston`** (`variante` de la portada; `HeroRibbonEnvelope.vue`): sobre vertical con grano (ranura `papel`), listón de satén con `RibbonBow` al centro de la solapa, `WaxSeal` con las iniciales (o `XV`; `iniciales` las cambia) y la ramita `gypsophila.svg` (ranura `flores`). Al tocar: música, el ▶ se va, el moño se afloja (`tied`) y el listón resbala al pie, lacre y ramita se desvanecen, la solapa gira `rotateX` (perspectiva propia), la tarjeta con la foto (`imagen` o ranura `tarjeta`) sube, el sobre baja y se desvanece y la tarjeta se asienta con FLIP. Abierta: «Mis XV» en versalitas, el nombre se escribe letra a letra (opacity + scale escalonados) y la fecha larga. Sin scroll mientras está cerrada (`useScrollLock` estricto), `motionTime`/`--motion-scale`, "menos movimiento" la deja abierta.
+
 | CSV (`efectos`) | Id | Qué hace | Luce en |
 |---|---|---|---|
 | `encaje_giratorio` | `lace-spin` | carpetas de encaje que giran muy lento en dos esquinas, detrás del contenido | bendición, paneles oscuros |
@@ -441,3 +443,25 @@ Reglas para cualquier dibujo animado nuevo (acuarelas en línea como `RibbonGarl
 - Piezas quietas de acuarela con `ArtSprite` (se hornean una vez); filtros con región a la medida de su pieza.
 - Un `<img>` con SVG que se anima lleva `transform: translateZ(0)`; si no, Chromium pide un cuadro del hilo principal cada 16 ms.
 - Medir con `web/scripts/rendimiento/perfil.mjs` y, en el teléfono, con `?medir=1`.
+
+
+## Tema `seda` (XV en satén rosa): diseños con tarjeta de barba
+
+Variantes globales (`components/sectionVariants.ts` → `components/sections/variants/`); cada una dibuja su `paper-deckle` (opción de tarjeta en `effects/options.css`: máscara de cuatro orillas, esquinas redondeadas con `clip-path` para que las tiras no dejen cuadritos) y sirve en cualquier tema. Registro en `Catalog.php` (opción de `variante` y, donde hace falta, los campos `boton`, `subtitulo`, `texto` y los bloques de texto `signature`, `year`, `digits`, `units`).
+
+| Sección | `variante` | Componente | Qué hace |
+|---|---|---|---|
+| bendición | `vellum` | `BlessingVellum.vue` | Tarjeta con grupos, texto y firma bajo una hoja de papel vegetal con `WaxSeal`; al entrar a la vista la hoja sube y se desvanece (`useInView`; transform/opacity). Reduced-motion: descubierta |
+| fecha | `tarjeta-cuenta` | `SaveTheDateCard.vue` | Rótulo, palabra en foil (degradado de `--color-oro` recortado a las letras; corre encima `pan_de_oro`), DÍA·número·MES, año y hora, cuenta (`useCountdown`) y «Guardar la fecha» (`googleCalendarUrl`) |
+| galería | `mazo` | `GalleryDeck.vue` + `services/deckService.ts` | Pila de polaroids. Pointer events con `touch-action: pan-y` (el scroll vertical es del navegador), un `requestAnimationFrame` para el arrastre, flechas de lado, toque = visor (`PhotoViewer`). Lógica pura y probada en `deckService` |
+| ubicación | `bolsillo` | `LocationPocket.vue` | La tarjeta sale de un bolsillo de sobre (corte en V con `clip-path` estático) al entrar a la vista; luego el bolsillo baja |
+| foto | `expandir` | `PhotoExpand.vue` | Pista alta con la foto pegada (`position: sticky`); el scroll solo se escucha mientras la pista está a la vista (`IntersectionObserver`) y cada cuadro escribe `transform` (giro y escala), la opacidad del marco y la de la leyenda. Reduced-motion: foto a sangre quieta |
+| vestimenta | `cintas` | `DressCodeRibbons.vue` | Tarjeta `paper-deckle`: título y tipo en caligrafía, columnas Damas/Caballeros (`lista_mujer`/`lista_hombre`), rótulo (líneas de `restricciones`), barra con un listón de punta en V (`clip-path` estático) por color de `colores`; bajan escalonados con `scaleY` desde arriba y `opacity` al entrar a la vista. Con `reduced-motion` ya cuelgan |
+
+| regalos | `joyero` | `GiftsJewelBox.vue` | Joyero de terciopelo sobre seda dibujado en HTML/CSS (o con las fotos de las ranuras `joyero_cerrado` y `joyero_abierto`): dos capas que se cruzan con `opacity` y la tapa con `transform` al entrar a la vista. Título, texto y botón «Datos bancarios» (voltea la tarjeta de la transferencia); debajo, cada tienda y la transferencia son una tarjeta `paper-deckle` que gira al tocarla (misma lógica de `GiftsFlip`, con `GiftPrivacy`). Reduced-motion: abierto y caras que solo se funden |
+| cierre | `liston` | `ClosingRibbon.vue` | Foto a sangre (`imagen` del cierre o la de la foto principal) con velo oscuro abajo, título serif blanco y `texto` en versalitas; un listón vertical de satén baja por la izquierda al entrar a la vista y después se ata un `RibbonBow` `solid`. Reduced-motion: ya bajó y está atado |
+| itinerario | `hilo` | `ItineraryThread.vue` | Hilo vertical de oro rosa con un punto por momento, hora en serif y actividad en versalitas; «en vivo» como los demás itinerarios. Sin animación |
+
+Pieles `deckle` (en `variants/skins.css`, sin componente): sin niños, cuenta regresiva, lluvia de sobres, hospedaje (cada hotel una hoja de barba apilada, `.hotels__card` está en la regla de `options.css`) y dedicatoria con `variante=deckle`. El clima y la playlist no tienen diseños alternos: toman la misma piel de cualquier página con `tarjeta=deckle` (`.invitation[data-card='deckle']`). Todas ponen la ramita `gypsophila.svg` en la esquina, el título en serif y un filete de oro rosa.
+
+El lacre de `WaxSeal` toma, si el tema lo pide, `--seal-tone: gold`, `--seal-serif` (letras de imprenta con `--seal-font`, prop `plain`) y `--seal-initials`; `seda` los pone en oro rosa (`--seal-gold`). La vestimenta `muestrario` de este tema ya existía (retazos de tela, `DressCodeSwatches.vue`): los listones colgando de una barra del video están pendientes de otro nombre.

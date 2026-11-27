@@ -1021,3 +1021,354 @@
     transition: none;
   }
 }
+
+/*
+ * Confirmación "deckle": la sección es una tarjeta de papel de barba (la pide por su cuenta,
+ * en options.css), sin óvalo ni flores; el rótulo NOMBRE sobre una línea fina por invitado,
+ * respuestas con radios del color fuerte, botón de píldora ciruela y una ramita de
+ * gypsophila en la esquina de arriba.
+ */
+.section.section--rsvp--deckle .rsvp {
+  max-width: 26rem;
+  padding-top: 1.2rem;
+}
+.section.section--rsvp--deckle .rsvp::after {
+  content: '';
+  position: absolute;
+  top: -2.6rem;
+  right: -1.8rem;
+  z-index: 1;
+  width: 8.5rem;
+  aspect-ratio: 160 / 126;
+  background: url('../../../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.section.section--rsvp--deckle .rsvp__card {
+  border-radius: 0;
+  background: transparent;
+}
+.section.section--rsvp--deckle .rsvp__card--image {
+  aspect-ratio: auto;
+}
+.section.section--rsvp--deckle .rsvp__card-bg,
+.section.section--rsvp--deckle .rsvp__flowers {
+  display: none;
+}
+.section.section--rsvp--deckle .rsvp__body {
+  padding: 1rem 0.6rem 0.4rem;
+}
+.section.section--rsvp--deckle .rsvp__subtitle {
+  letter-spacing: 0.22em;
+}
+.section.section--rsvp--deckle .guest-form {
+  padding: var(--space-2) 0 0;
+  background: transparent;
+  box-shadow: none;
+}
+.section.section--rsvp--deckle .guest-form__slot::before {
+  content: 'NOMBRE';
+  display: block;
+  font-family: var(--font-caps);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-align: left;
+  color: var(--color-oro, var(--color-primary));
+}
+.section.section--rsvp--deckle .guest-form__input,
+.section.section--rsvp--deckle .guest-form__locked {
+  border: 0;
+  border-bottom: 1px solid var(--color-primary);
+  border-radius: 0;
+  background: transparent;
+}
+.section.section--rsvp--deckle .guest-form__input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.section.section--rsvp--deckle .guest-form__choice input {
+  accent-color: var(--color-primary);
+}
+.section.section--rsvp--deckle .guest-form__submit {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-button, var(--color-surface));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.section.section--rsvp--deckle .guest-form__thanks,
+.section.section--rsvp--deckle .guest-form__closed,
+.section.section--rsvp--deckle .rsvp__closed {
+  color: var(--color-primary-strong, var(--color-primary));
+}
+
+/*
+ * Lenguaje "deckle" para las secciones que el diseño de papel de barba no trae (itinerario
+ * `hilo`, sin niños, cuenta regresiva, hospedaje, dedicatoria y lluvia de sobres con la piel `deckle`; el clima y
+ * la playlist no tienen diseños, así que la toman de la tarjeta de barba de la página): una
+ * ramita de gypsophila en la esquina de arriba, el título en serif (sin caligrafía ni
+ * mayúsculas), un filete fino de oro rosa debajo y los rótulos en versalitas con tracking.
+ * Los colores salen de la paleta del tema; la tarjeta de barba la pone la opción `tarjeta`.
+ */
+.section.section--itinerary--hilo .ith,
+.section.section--no-kids--deckle .no-kids,
+.section.section--countdown--deckle .countdown,
+.section.section--hotels--deckle .hotels,
+.section.section--dedications--deckle .dedication,
+.section.section--envelope-rain--deckle .rain,
+.invitation[data-card='deckle'] .section.section--weather .weather,
+.invitation[data-card='deckle'] .section.section--spotify .playlist {
+  position: relative;
+}
+.section.section--itinerary--hilo .ith::after,
+.section.section--no-kids--deckle .no-kids::after,
+.section.section--countdown--deckle .countdown::after,
+.section.section--hotels--deckle .hotels::after,
+.section.section--dedications--deckle .dedication::after,
+.section.section--envelope-rain--deckle .rain::after,
+.invitation[data-card='deckle'] .section.section--weather .weather::after,
+.invitation[data-card='deckle'] .section.section--spotify .playlist::after {
+  content: '';
+  position: absolute;
+  top: -2.3rem;
+  right: -1.2rem;
+  z-index: 1;
+  width: 5.4rem;
+  aspect-ratio: 160 / 126;
+  background: url('../../../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.section.section--no-kids--deckle .no-kids__title,
+.section.section--countdown--deckle .countdown__title,
+.section.section--hotels--deckle .hotels__title,
+.section.section--dedications--deckle .dedication__title,
+.section.section--envelope-rain--deckle .rain__title,
+.invitation[data-card='deckle'] .section.section--weather .weather__title,
+.invitation[data-card='deckle'] .section.section--spotify .playlist__title {
+  font-family: var(--t-title-font, var(--font-serif));
+  font-size: calc(clamp(1.8rem, 8.6cqi, 2.4rem) * var(--t-title-size, 1));
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.12;
+  color: var(--t-title-color, var(--color-text));
+}
+/* El filete de oro rosa bajo el título. */
+.section.section--no-kids--deckle .no-kids__title::after,
+.section.section--countdown--deckle .countdown__title::after,
+.section.section--hotels--deckle .hotels__title::after,
+.section.section--dedications--deckle .dedication__title::after,
+.section.section--envelope-rain--deckle .rain__title::after,
+.invitation[data-card='deckle'] .section.section--weather .weather__title::after,
+.invitation[data-card='deckle'] .section.section--spotify .playlist__title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin: 0.7rem auto 0;
+  background: var(--color-oro, var(--color-accent));
+}
+.section.section--no-kids--deckle .no-kids__badge,
+.section.section--hotels--deckle .hotels__subtitle,
+.invitation[data-card='deckle'] .section.section--spotify .playlist__subtitle,
+.invitation[data-card='deckle'] .section.section--weather .weather__place {
+  font-size: calc(0.7rem * var(--t-subtitle-size, 1));
+  letter-spacing: 0.22em;
+}
+.section.section--no-kids--deckle .no-kids__badge {
+  border-color: var(--color-oro, var(--color-primary));
+  color: var(--t-subtitle-color, var(--color-oro, var(--color-primary)));
+}
+
+/* Lluvia de sobres: el sobre dibujado en oro rosa, el texto en serif y la cuenta (si hay) en versalitas. */
+.section.section--envelope-rain--deckle .rain__icon {
+  color: var(--color-oro, var(--color-primary));
+}
+.section.section--envelope-rain--deckle .rain__text {
+  font-style: normal;
+}
+.section.section--envelope-rain--deckle .rain__bank {
+  border-radius: 0;
+  background: var(--color-panel-pearl, var(--color-surface));
+  box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.14);
+}
+.section.section--envelope-rain--deckle .rain__bank-name {
+  color: var(--color-oro, var(--color-primary));
+}
+
+/* Cuenta regresiva: números en serif con las unidades en versalitas, sin mariposa ni rayas. */
+.section.section--countdown--deckle .countdown__divider,
+.section.section--countdown--deckle .countdown__butterfly {
+  display: none;
+}
+.section.section--countdown--deckle .countdown__label {
+  font-family: var(--t-units-font, var(--font-caps));
+  font-size: calc(0.62rem * var(--t-units-size, 1));
+  letter-spacing: 0.22em;
+  color: var(--t-units-color, var(--color-oro, var(--color-primary)));
+}
+.section.section--countdown--deckle .countdown__number,
+.section.section--countdown--deckle .countdown__colon {
+  color: var(--t-digits-color, var(--color-text));
+}
+
+/* Clima: la tarjeta de los datos es otra hoja, un poco más clara, con su barba. */
+.invitation[data-card='deckle'] .section.section--weather .weather__title {
+  font-family: var(--t-title-font, var(--font-serif));
+}
+.invitation[data-card='deckle'] .section.section--weather .weather__card {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-panel-pearl, var(--color-surface));
+  box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.1);
+}
+.invitation[data-card='deckle'] .section.section--weather .weather__kind {
+  font-family: var(--font-caps);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-oro, var(--color-primary));
+}
+.invitation[data-card='deckle'] .section.section--weather .weather__hours {
+  border-top-color: var(--color-oro, var(--color-primary-soft));
+}
+
+/* Playlist: el reproductor de Spotify queda en su caja; el enlace en versalitas. */
+.invitation[data-card='deckle'] .section.section--spotify .playlist__open {
+  font-family: var(--t-button-font, var(--font-caps));
+  font-size: calc(0.7rem * var(--t-button-size, 1));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Hospedaje: cada hotel es una hoja de papel de barba, apiladas con un giro mínimo. */
+.section.section--hotels--deckle .hotels__list {
+  gap: 1.1rem;
+}
+.section.section--hotels--deckle .hotels__card {
+  --deckle-edge: 0.5rem;
+  padding: 1.5rem 1.2rem 1.7rem;
+  background: var(--color-panel-pearl, var(--color-surface));
+  box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.22);
+  transform: rotate(-0.5deg);
+}
+.section.section--hotels--deckle .hotels__card:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+.section.section--hotels--deckle .hotels__card::after {
+  inset: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-oro, var(--color-primary)) 45%, transparent);
+}
+.section.section--hotels--deckle .hotels__frame {
+  padding: 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
+  background: var(--color-surface);
+}
+.section.section--hotels--deckle .hotels__name {
+  font-family: var(--t-name-font, var(--font-serif));
+  font-weight: 500;
+  font-size: calc(clamp(1.25rem, 6cqi, 1.5rem) * var(--t-name-size, 1));
+  letter-spacing: 0;
+  text-transform: none;
+}
+.section.section--hotels--deckle .hotels__button {
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.section.section--hotels--deckle .hotels__icon {
+  display: none;
+}
+
+/* Dedicatoria: campos con solo la línea de abajo y botón de píldora ciruela, como la confirmación. */
+.section.section--dedications--deckle .dedication__divider {
+  display: none;
+}
+.section.section--dedications--deckle .dedication__text {
+  margin-top: 0.9rem;
+}
+.section.section--dedications--deckle .dedication__field {
+  border: 0;
+  border-bottom: 1px solid var(--color-primary);
+  border-radius: 0;
+  background: transparent;
+}
+.section.section--dedications--deckle .dedication__field--message {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--color-panel-pearl, var(--color-surface)) 70%, transparent);
+}
+.section.section--dedications--deckle .dedication__submit {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-button, var(--color-surface));
+  font-family: var(--t-button-font, var(--font-caps));
+  font-weight: 500;
+  font-size: calc(0.72rem * var(--t-button-size, 1));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.section.section--dedications--deckle .dedication__note-card {
+  border: 0;
+  background: var(--color-panel-pearl, var(--color-surface));
+  box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.1);
+}
+.section.section--dedications--deckle .dedication__author {
+  font-family: var(--t-author-font, var(--font-script));
+}
+
+/*
+ * Confirmación "deckle", ajuste fino contra el video: el título en serif grande a dos líneas
+ * (deja lugar a la ramita), el rótulo y la fecha límite corren juntos en una sola frase en
+ * sans chica («Cuéntanos antes del 15 de enero.»), las respuestas en sans y el botón de
+ * píldora con letra chica en versalitas.
+ */
+.section.section--rsvp--deckle .rsvp__title {
+  max-width: 10ch;
+  margin-inline: auto;
+  font-family: var(--t-title-font, var(--font-serif));
+  font-size: calc(clamp(2rem, 10.4cqi, 2.7rem) * var(--t-title-size, 1));
+  margin-bottom: 0.7rem;
+  line-height: 1.08;
+  text-wrap: balance;
+  color: var(--t-title-color, var(--color-text));
+}
+.section.section--rsvp--deckle .rsvp__subtitle,
+.section.section--rsvp--deckle .rsvp__deadline,
+.section.section--rsvp--deckle.section--panel .rsvp__subtitle[data-text] {
+  display: inline;
+  margin: 0;
+  font-family: var(--font-caps);
+  font-weight: 400;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.section.section--rsvp--deckle .rsvp__deadline {
+  text-transform: lowercase;
+}
+.section.section--rsvp--deckle .rsvp__deadline::after {
+  content: '.';
+}
+.section.section--rsvp--deckle .rsvp__title + .rsvp__deadline {
+  text-transform: none;
+}
+.section.section--rsvp--deckle .guest-form__choice {
+  min-height: 2.4rem;
+  font-family: var(--font-caps);
+  font-size: 0.9rem;
+}
+.section.section--rsvp--deckle .guest-form__submit {
+  min-height: 3rem;
+  font-family: var(--font-caps);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  box-shadow: var(--shadow-button, none);
+}
+.section.section--countdown--deckle .countdown__text {
+  margin-top: 1rem;
+}

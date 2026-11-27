@@ -486,6 +486,7 @@ Diseños de sección nuevos (`variante`; sirven en cualquier tema):
 | Sección | Valor | Diseño |
 |---|---|---|
 | `portada` | `telon` / `encaje` | Telón de terciopelo que se abre sobre un paisaje / sobre marfil con solapa de encaje |
+| `portada` | `sobre-liston` | Sobre vertical (proporción 0.66) con listón de satén y moño, lacre con el monograma (o `XV`) y ramita de nube: al tocar, el moño se afloja y el listón resbala al pie, la solapa abre, la tarjeta con la foto (`imagen`) sube, el sobre baja y el nombre de la festejada se escribe letra a letra con «Mis XV» y la fecha larga. Adornos: `imagen_papel`, `imagen_lacre`, `imagen_flores` (la ramita) e `imagen_tarjeta` (foto si no hay `imagen`). `iniciales` pone las del lacre |
 | `portada` | `sobre-central` | Sobre marfil con costura al centro y perla (o lacre): al tocar, la mitad de arriba se levanta sobre la costura y la tarjeta sube desde adentro. Adornos: `imagen_tarjeta`, `imagen_lacre` e `imagen_papel` (textura del papel) |
 | `fecha` | `calendario` | Mes en una tarjeta dentro de un sobre |
 | `foto` | `camafeo` | Óvalo sobre carpeta de encaje |
@@ -615,3 +616,23 @@ Adornos nuevos (`imagen_<adorno>`): `cempasuchil`, `nopal`, `saguaro`, `azulejo`
 | `pagina,,esquinas` | `ramitas`: ramita de hojas y bayas con una margarita en dos esquinas de los paneles |
 | `pagina,,textura` | `acuarela`: papel de acuarela con grano fino y manchas suaves de pigmento |
 | Dibujos de bebé (`themes/_shared/assets/`, acuarela, sirven en cualquier tema) | `biberon.svg`, `sonaja.svg`, `chupon.svg`, `osito.svg` (de peluche, sentado, con moñito: el protagonista), `zapatitos.svg` (par tejido con listón), `cuna.svg` (con dosel), `patito.svg` (de hule) y `huellitas.svg`; junto con `cubo.svg` y `luna.svg` los usan `juguetes` y `franja_bebe`, y el osito se asoma en la tarjeta de la trivia `juego`. Cada uno con ids propios (`ar-<nombre>-…`) y de 2 a 5 KB |
+
+
+## Diseños del tema `seda` (sirven en cualquier tema)
+
+Cada uno dibuja su propia tarjeta de papel de barba (`paper-deckle`), así que el tema los pone con `panel: false`. Todo sale de la invitación; los rótulos se cambian con los campos de siempre.
+
+| Sección | `variante` | Diseño y campos |
+|---|---|---|
+| `bendicion` | `vellum` | Tarjeta con `subtitulo` (rótulo en versalitas), los grupos (`rol` y `nombres`, varios: `bendicion,1,rol`, `bendicion,2,rol`…), `texto` y la firma (la festejada, estilo `firma`). Encima, una hoja de papel vegetal translúcida con un lacre al centro que, al entrar a la vista, sube y se desvanece y descubre el texto. Con «menos movimiento» ya está descubierta |
+| `fecha` | `tarjeta-cuenta` | Rótulo (`titulo`: «Te espero el»), palabra gigante en foil (`subtitulo`: «XV»; vacío = XV si el evento es de quince años), fila DÍA · número · MES, año y hora (de `evento,,inicia`), cuenta regresiva compacta (días, h, min) y botón `boton` («Guardar la fecha») al calendario |
+| `galeria` | `mazo` | Pila de polaroids con giros leves: arrastrar la de arriba de lado la manda al fondo, tocarla abre el visor, flechas izquierda/derecha cambian de foto y el rótulo `subtitulo` («Desliza para ver más fotos») también es un botón. Hasta 4 fotos apiladas a la vista |
+| `ubicacion` | `bolsillo` | Bolsillo de sobre (frente en V) del que sale la tarjeta: foto (`salon_foto` o la del lugar), rótulo `titulo` («La celebración será en»), nombre en serif grande, dirección y botón de contorno `boton` («Cómo llegar») al mapa. Toma el primer lugar de la sección o el salón del evento |
+| `foto` | `expandir` | Polaroid girada que, ligada al scroll, se endereza y crece hasta foto a sangre con su leyenda (`texto`). Con «menos movimiento», la foto a sangre quieta. Foto: `imagen` o la del evento |
+| `vestimenta` | `cintas` | Título (`titulo`) y tipo (`subtitulo`, en caligrafía); columnas DAMAS (`lista_mujer`) y CABALLEROS (`lista_hombre`); rótulo de los colores = las líneas de `restricciones` («Colores reservados para ella», «Evitar el rosa y sus tonalidades»; sin ellas, «Colores sugeridos»); una barra con un listón de punta en V por cada color de `colores` (bajan escalonados al entrar a la vista); nota (`texto`) y botón `boton` («Ver detalles») si hay `enlace`. Con «menos movimiento» ya cuelgan |
+| `mesa_regalos` | `joyero` | Joyero de terciopelo sobre seda que se abre al entrar a la vista (dibujado; o fotos en `imagen_joyero_cerrado` e `imagen_joyero_abierto`), con `titulo`, `texto` y el botón `boton` («Datos bancarios»). Debajo, cada tienda y la transferencia son una tarjeta de papel de barba que gira al tocarla; los datos bancarios solo llegan en enlaces personales |
+| `cierre` | `liston` | Foto a sangre (`imagen`, o la de la foto principal) con velo oscuro, `titulo` en serif grande y `texto` en versalitas; un listón de satén baja por la izquierda y se ata un moño |
+| `itinerario` | `hilo` | Hilo vertical con un punto de oro rosa por momento: la hora en serif y la actividad en versalitas |
+| `sin_ninos`, `cuenta_regresiva`, `hospedaje`, `dedicatoria`, `lluvia_sobres` | `deckle` | Piel de papel de barba: ramita de gypsophila en la esquina, título en serif y filete; en hospedaje, cada hotel es una hoja apilada con foto, nota, dirección y botón al mapa; en la lluvia de sobres, el sobre en oro rosa y el texto en serif (la cuenta, si la hay, en una hoja más clara). El clima y la playlist toman la misma piel con `pagina,,tarjeta` = `deckle` |
+
+Piezas del tema: `pagina,,tarjeta` = `deckle` (cada sección es una tarjeta de barba; `<sección>,,tarjeta` = `ninguna` la deja recta) y la plantilla `deploy/plantillas/seda/` que trae todos estos diseños.

@@ -142,6 +142,7 @@ const classes = computed(() => [
     :data-section-key="section.key"
     :data-silhouette="section.silhouette"
     :data-fillet="section.fillet"
+    :data-card="section.card"
     :data-pattern="section.pattern"
     :class="classes"
     :style="style"

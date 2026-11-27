@@ -114,6 +114,33 @@ class EventEffectsTest extends TestCase
         $this->assertNull($hero['decor']['paper'] ?? null);
     }
 
+    public function test_the_ribbon_envelope_is_a_cover_design(): void
+    {
+        $this->copyEventFixtures();
+        $this->appendLine('nueva', 'invitacion.csv', 'portada,,variante,sobre-liston');
+
+        $hero = collect($this->getJson('/api/public/events/nueva')->assertOk()->json('event.sections'))
+            ->firstWhere('type', 'hero-envelope');
+
+        $this->assertSame('sobre-liston', $hero['variant']);
+    }
+
+    public function test_the_ribbon_closing_carries_its_photo_and_the_jewel_box_is_a_gifts_design(): void
+    {
+        $this->copyEventFixtures();
+        $this->appendLine('nueva', 'invitacion.csv', 'cierre,,variante,liston');
+        $this->appendLine('nueva', 'invitacion.csv', 'cierre,,imagen,cierre.webp');
+        $this->appendLine('nueva', 'invitacion.csv', 'mesa_regalos,,variante,joyero');
+
+        $sections = collect($this->getJson('/api/public/events/nueva')->assertOk()->json('event.sections'));
+        $closing = $sections->firstWhere('type', 'closing');
+        $gifts = $sections->firstWhere('type', 'gifts');
+
+        $this->assertSame('liston', $closing['variant']);
+        $this->assertSame('cierre.webp', $closing['image']);
+        $this->assertSame('joyero', $gifts['variant'] ?? null);
+    }
+
     public function test_lace_ribbon_texture_and_veil_options(): void
     {
         $this->copyEventFixtures();

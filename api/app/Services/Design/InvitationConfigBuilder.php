@@ -428,6 +428,7 @@ final class InvitationConfigBuilder
             'subtitle' => trim($f['subtitulo'] ?? '') ?: null,
             'text' => trim($f['texto'] ?? '') ?: null,
             'button' => trim($f['boton'] ?? '') ?: null,
+            'send_button' => $kind === 'confirmacion' ? (trim($f['boton_enviar'] ?? '') ?: null) : null,
             'variant' => trim($f['variante'] ?? '') ?: null,
             'background' => $background === [] ? null : $background,
             'effects' => $effects,
@@ -435,6 +436,7 @@ final class InvitationConfigBuilder
             'desktop' => self::DESKTOP[$desktop] ?? null,
             'edge' => $edge,
             'silhouette' => $this->choice($f['silueta'] ?? '', Catalog::SILHOUETTES, $id, 'silueta'),
+            'card' => $this->choice($f['tarjeta'] ?? '', Catalog::CARDS, $id, 'tarjeta'),
             'fillet' => $this->choice($f['filete'] ?? '', Catalog::FILLETS, $id, 'filete'),
             'pattern' => $this->choice($f['estampado'] ?? '', Catalog::PATTERNS, $id, 'estampado'),
         ], fn ($v) => $v !== null);
@@ -464,7 +466,7 @@ final class InvitationConfigBuilder
         if ($canvas !== []) {
             $entry['canvas'] = $canvas;
         }
-        if (in_array($kind, ['foto', 'portada'], true) && isset($f['imagen'])) {
+        if (in_array($kind, ['foto', 'portada', 'cierre'], true) && isset($f['imagen'])) {
             $entry['image'] = $this->media($f['imagen'], $media);
         }
         // Galería: cada una con sus fotos (puede haber varias repartidas por la invitación).
@@ -1353,6 +1355,7 @@ final class InvitationConfigBuilder
             'corners' => $this->choice($page['esquinas'] ?? '', Catalog::CORNERS, 'pagina', 'esquinas'),
             'texture' => $this->choice($page['textura'] ?? '', Catalog::TEXTURES, 'pagina', 'textura'),
             'silhouette' => $this->choice($page['silueta'] ?? '', Catalog::SILHOUETTES, 'pagina', 'silueta'),
+            'card' => $this->choice($page['tarjeta'] ?? '', Catalog::CARDS, 'pagina', 'tarjeta'),
             'fillet' => $this->choice($page['filete'] ?? '', Catalog::FILLETS, 'pagina', 'filete'),
             'pattern' => $this->choice($page['estampado'] ?? '', Catalog::PATTERNS, 'pagina', 'estampado'),
         ];

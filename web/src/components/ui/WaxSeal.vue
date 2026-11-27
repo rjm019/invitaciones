@@ -52,6 +52,8 @@ const props = withDefaults(
     icon?: 'play' | 'pause'
     /** Ya no hace nada: el lacre no lleva brillo animado. Se acepta por compatibilidad. */
     shine?: boolean
+    /** Las letras en texto (`--seal-font`, p. ej. un serif) en lugar de los glifos caligráficos. */
+    plain?: boolean
   }>(),
   {
     initials: undefined,
@@ -62,6 +64,7 @@ const props = withDefaults(
     decorative: true,
     icon: undefined,
     shine: false,
+    plain: false,
   },
 )
 
@@ -111,7 +114,7 @@ const iconPath = computed(() => {
   return ''
 })
 // Los glifos de las letras (null si alguna no tiene: entonces va el texto).
-const glyphs = computed(() => sealMonogramPaths(chars.value))
+const glyphs = computed(() => (props.plain ? null : sealMonogramPaths(chars.value)))
 const glyphTransform = computed(() => {
   const k = oval.value ? 0.32 : 0.35
   const { wellX, wellY } = geometry.value

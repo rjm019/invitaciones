@@ -79,6 +79,8 @@ class CatalogTest extends TestCase
         $keys = array_column(Catalog::section('vestimenta')['fields'], 'key');
         $this->assertContains('enlace', $keys);
         $this->assertContains('boton', $keys);
+        // El botón de envío de la confirmación es configurable (sin valor, queda «Enviar»).
+        $this->assertContains('boton_enviar', array_column(Catalog::section('confirmacion')['fields'], 'key'));
     }
 
     public function test_stationery_theme_variants_effects_and_slots_are_offered_by_the_editor(): void
@@ -135,6 +137,57 @@ class CatalogTest extends TestCase
         $this->assertContains('lazo', array_column($page['botones']['options'], 'value'));
         $this->assertContains('ramitas', array_column($page['esquinas']['options'], 'value'));
         $this->assertContains('acuarela', array_column($page['textura']['options'], 'value'));
+    }
+
+    public function test_the_deckle_card_is_in_the_catalog_and_offered_by_the_editor(): void
+    {
+        $this->assertSame('deckle', Catalog::CARDS['deckle']['value']);
+        $this->assertSame('none', Catalog::CARDS['ninguna']['value']);
+
+        // El gestor la ofrece en la página y en cada sección, y la confirmación tiene su piel.
+        $page = collect(Catalog::toArray()['page'])->keyBy('key');
+        $section = collect(Catalog::toArray()['common'])->keyBy('key');
+        $this->assertContains('deckle', array_column($page['tarjeta']['options'], 'value'));
+        $this->assertContains('deckle', array_column($section['tarjeta']['options'], 'value'));
+        $this->assertContains('ninguna', array_column($section['tarjeta']['options'], 'value'));
+        $rsvp = collect(Catalog::toArray()['sections'])->firstWhere('id', 'confirmacion');
+        $variant = collect($rsvp['fields'])->firstWhere('key', 'variante');
+        $this->assertContains('deckle', array_column($variant['options'], 'value'));
+    }
+
+    public function test_the_seda_designs_are_offered_with_the_fields_they_read(): void
+    {
+        $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
+        $options = fn (string $id) => array_column(collect($sections[$id]['fields'])->firstWhere('key', 'variante')['options'], 'value');
+        $this->assertContains('vellum', $options('bendicion'));
+        $this->assertContains('tarjeta-cuenta', $options('fecha'));
+        $this->assertContains('mazo', $options('galeria'));
+        $this->assertContains('bolsillo', $options('ubicacion'));
+        $this->assertContains('expandir', $options('foto'));
+        $this->assertContains('cintas', $options('vestimenta'));
+
+        // Los rótulos que cambian: palabra grande y botón de la fecha, leyenda de la foto.
+        $this->assertSame(['subtitulo', 'boton'], array_values(array_intersect(array_column($sections['fecha']['fields'], 'key'), ['subtitulo', 'boton'])));
+        $this->assertContains('texto', array_column($sections['foto']['fields'], 'key'));
+        $this->assertSame('signature', Catalog::textBlocks('bendicion')['firma']['block']);
+        $this->assertSame('digits', Catalog::textBlocks('fecha')['numeros']['block']);
+    }
+
+    public function test_the_seda_closing_gifts_and_deckle_skins_are_offered_by_the_editor(): void
+    {
+        $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
+        $options = fn (string $id) => array_column(collect($sections[$id]['fields'])->firstWhere('key', 'variante')['options'], 'value');
+        $this->assertContains('joyero', $options('mesa_regalos'));
+        $this->assertContains('liston', $options('cierre'));
+        $this->assertContains('hilo', $options('itinerario'));
+        foreach (['sin_ninos', 'cuenta_regresiva', 'hospedaje', 'dedicatoria'] as $id) {
+            $this->assertContains('deckle', $options($id), $id);
+        }
+
+        // El cierre trae su foto; el joyero, dos ranuras de imagen opcionales.
+        $this->assertContains('imagen', array_column($sections['cierre']['fields'], 'key'));
+        $this->assertSame('jewel_closed', Catalog::slots('mesa_regalos')['joyero_cerrado']['slot']);
+        $this->assertSame('jewel_open', Catalog::slots('mesa_regalos')['joyero_abierto']['slot']);
     }
 
     public function test_the_editor_gets_the_whole_catalog(): void

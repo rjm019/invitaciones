@@ -1,0 +1,124 @@
+﻿seccion,elemento,campo,valor
+evento,,tipo,xv
+evento,,tema,seda
+evento,,festejada,Nombre
+evento,,festejada_corto,Nombre
+evento,,subtitulo,mis XV
+evento,,titulo,Mis XV
+evento,,inicia,2027-01-30 16:30
+evento,,zona_horaria,America/Mexico_City
+evento,,salon,Nombre del salón
+evento,,salon_ciudad,"Ciudad, Estado"
+evento,,salon_direccion,Calle y número
+evento,,salon_maps,https://maps.google.com/?q=Pachuca
+evento,,rsvp_modo,token
+evento,,rsvp_limite,2027-01-15
+evento,,rsvp_pedir_mensaje,SI
+evento,,tarjeta_frase,Mis XV
+evento,,tarjeta_texto,Te espero
+pagina,,tarjeta,deckle
+portada,,visible,SI
+portada,,variante,sobre-liston
+portada,,titulo,Nombre
+portada,,texto,Mis XV
+musica,,visible,SI
+musica,,titulo,Nuestra canción
+musica,,texto,Dale play y acompáñame
+bendicion,,visible,SI
+bendicion,,texto,"Te invito a celebrar conmigo mis XV años, rodeada del cariño de mi familia."
+bendicion,,subtitulo,Con la bendición de Dios y el amor de mis padres
+bendicion,,variante,vellum
+bendicion,1,rol,Mis papás
+bendicion,1,nombres,"Nombre Apellido
+Nombre Apellido"
+bendicion,2,rol,Mis padrinos
+bendicion,2,nombres,"Nombre Apellido
+Nombre Apellido"
+fecha,,visible,SI
+fecha,,titulo,Te espero el
+fecha,,subtitulo,XV
+fecha,,boton,Guardar la fecha
+fecha,,variante,tarjeta-cuenta
+galeria,,visible,SI
+galeria,,subtitulo,Desliza para ver más fotos
+galeria,,variante,mazo
+ubicacion,,visible,SI
+ubicacion,,titulo,La celebración será en
+ubicacion,,boton,Cómo llegar
+ubicacion,,calendario,SI
+ubicacion,,variante,bolsillo
+ubicacion,1,tipo,recepcion
+ubicacion,1,etiqueta,Recepción
+ubicacion,1,lugar,Nombre del salón
+ubicacion,1,hora,16:30
+ubicacion,1,direccion,"Calle y número, Ciudad, Estado"
+ubicacion,1,maps,https://maps.google.com/?q=Pachuca
+itinerario,,visible,SI
+itinerario,,titulo,Programa
+itinerario,,variante,hilo
+itinerario,1,hora,16:30
+itinerario,1,actividad,Recepción
+itinerario,2,hora,17:00
+itinerario,2,actividad,Banquete
+itinerario,3,hora,18:15
+itinerario,3,actividad,Protocolo
+itinerario,4,hora,19:00
+itinerario,4,actividad,¡Que inicie la fiesta!
+vestimenta,,visible,SI
+vestimenta,,titulo,Código de vestimenta
+vestimenta,,subtitulo,Formal
+vestimenta,,texto,Evita el rosa y sus tonalidades: es el color de la festejada.
+vestimenta,,restricciones,Colores reservados para ella
+vestimenta,,colores,#E8B4BC #C98B9A #E6CBA8
+vestimenta,,variante,cintas
+sin_ninos,,visible,SI
+sin_ninos,,variante,deckle
+sin_ninos,,texto,"Amamos a los pequeños, pero esta celebración es solo para adultos."
+foto,,visible,SI
+foto,,texto,"Quince años, un solo día"
+foto,,variante,expandir
+cuenta_regresiva,,visible,SI
+cuenta_regresiva,,titulo,Faltan
+cuenta_regresiva,,texto,para mis XV
+cuenta_regresiva,,variante,deckle
+clima,,visible,SI
+hospedaje,,visible,SI
+hospedaje,,titulo,Recomendación de hospedaje
+hospedaje,,variante,deckle
+hospedaje,1,nombre,Nombre del hotel
+hospedaje,1,nota,A unos minutos del salón
+hospedaje,1,direccion,Dirección de ejemplo 123
+hospedaje,1,maps,https://maps.google.com/?q=Pachuca
+hospedaje,1,telefono,000 000 0000
+hospedaje,2,nombre,Otro hotel
+hospedaje,2,nota,A unos 10 min en auto
+hospedaje,2,direccion,Dirección de ejemplo 456
+hospedaje,2,maps,https://maps.google.com/?q=Pachuca
+mesa_regalos,,visible,SI
+mesa_regalos,,variante,joyero
+mesa_regalos,,boton,Datos bancarios
+mesa_regalos,,titulo,Tu presencia es mi mejor regalo
+mesa_regalos,,texto,"Si deseas tener un detalle conmigo, te dejo una opción."
+mesa_regalos,,sobres_titulo,Datos bancarios
+mesa_regalos,,sobres_texto,"Si prefieres, puedes hacerme una transferencia. Datos de ejemplo."
+mesa_regalos,,banco,Banco
+mesa_regalos,,cuenta,000000000000000000
+mesa_regalos,,titular,Nombre Apellido
+lluvia_sobres,,visible,SI
+lluvia_sobres,,variante,deckle
+lluvia_sobres,,titulo,Lluvia de sobres
+lluvia_sobres,,texto,"Si deseas hacerme un obsequio, habrá un buzón para sobres el día de la fiesta."
+playlist,,visible,SI
+confirmacion,,visible,SI
+confirmacion,,titulo,¿Nos acompañas?
+confirmacion,,subtitulo,Cuéntanos
+confirmacion,,boton_enviar,Confirmar asistencia
+dedicatoria,,visible,SI
+dedicatoria,,titulo,Déjame unas palabras
+dedicatoria,,texto,Un deseo o un recuerdo para esta noche.
+dedicatoria,,muro,SI
+dedicatoria,,variante,deckle
+cierre,,visible,SI
+cierre,,titulo,Gracias por ser parte de este momento
+cierre,,texto,Nos vemos pronto
+cierre,,variante,liston

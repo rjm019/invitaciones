@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#d9a5ba"/><stop offset=".4" stop-color="#c98fa6"/><stop offset=".75" stop-color="#b9788f"/><stop offset="1" stop-color="#a8667f"/>
+</linearGradient>
+<filter id="b6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="b16" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="b32" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="32"/></filter>
+<filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>
+<rect width="600" height="1000" fill="url(#base)"/>
+<!-- sombras profundas: los valles entre pliegues -->
+<g fill="none" stroke-linecap="round" filter="url(#b32)">
+<path d="M-120 60C120 150 180 330 330 440C470 540 520 760 700 900" stroke="#6b2f49" stroke-width="110" opacity=".5"/>
+<path d="M120 -80C260 140 140 330 230 560C310 760 220 900 330 1120" stroke="#6b2f49" stroke-width="90" opacity=".42"/>
+<path d="M720 120C560 220 560 420 420 560C300 680 380 900 250 1100" stroke="#7a3755" stroke-width="100" opacity=".4"/>
+<path d="M-100 700C100 640 200 760 360 760C480 760 560 860 720 820" stroke="#6b2f49" stroke-width="80" opacity=".38"/>
+</g>
+<!-- luces anchas: la cresta de cada pliegue -->
+<g fill="none" stroke-linecap="round" filter="url(#b16)">
+<path d="M-100 190C110 250 200 400 330 500C450 590 520 700 700 800" stroke="#ffeaf2" stroke-width="56" opacity=".55"/>
+<path d="M20 -60C160 120 90 360 190 540C270 690 200 850 290 1100" stroke="#ffeaf2" stroke-width="44" opacity=".5"/>
+<path d="M660 20C560 170 520 300 420 420C330 530 400 720 330 1060" stroke="#ffe3ee" stroke-width="50" opacity=".45"/>
+<path d="M-60 560C120 540 240 640 380 640C500 640 580 720 700 690" stroke="#ffeaf2" stroke-width="40" opacity=".4"/>
+</g>
+<!-- brillos finos del satén sobre las crestas -->
+<g fill="none" stroke-linecap="round" filter="url(#b2)">
+<path d="M-100 196C110 256 200 406 330 506C450 596 520 706 700 806" stroke="#fff6fa" stroke-width="5" opacity=".6"/>
+<path d="M22 -50C162 130 92 370 192 548C272 698 202 858 292 1100" stroke="#fff6fa" stroke-width="4" opacity=".5"/>
+<path d="M658 30C560 180 520 310 420 430C330 540 400 730 330 1060" stroke="#fff6fa" stroke-width="4" opacity=".5"/>
+<path d="M-60 566C120 546 240 646 380 646C500 646 580 726 700 696" stroke="#fff6fa" stroke-width="3" opacity=".45"/>
+</g>
+<!-- sombra cercana bajo cada brillo, para dar volumen -->
+<g fill="none" stroke-linecap="round" filter="url(#b6)">
+<path d="M-100 240C110 300 200 450 330 550C450 640 520 750 700 850" stroke="#80405b" stroke-width="22" opacity=".4"/>
+<path d="M-20 -40C120 140 50 380 150 560C230 710 160 870 250 1100" stroke="#80405b" stroke-width="18" opacity=".32"/>
+<path d="M610 40C510 190 470 320 370 440C280 550 350 740 280 1080" stroke="#80405b" stroke-width="20" opacity=".34"/>
+</g>
+</svg>

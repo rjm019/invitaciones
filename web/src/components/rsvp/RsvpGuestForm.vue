@@ -21,7 +21,7 @@ import type { Invitation } from '@/types/invitation'
  * ven fijos (no se pueden cambiar) y los lugares vacíos se pueden llenar hasta la fecha
  * límite; después, quedan deshabilitados.
  */
-const props = defineProps<{ invitation: Invitation }>()
+const props = defineProps<{ invitation: Invitation; sendLabel?: string }>()
 const context = useInvitation()
 const celebration = useCelebration()
 
@@ -146,7 +146,7 @@ async function send() {
       <p v-if="errors.attending" class="guest-form__error">{{ errors.attending }}</p>
 
       <button type="submit" class="guest-form__submit inv-btn" :disabled="sending">
-        {{ sending ? 'Enviando…' : 'Enviar' }}
+        {{ sending ? 'Enviando…' : (sendLabel || 'Enviar') }}
       </button>
       <p class="guest-form__hint">
         Los nombres que envíes quedan registrados y ya no se pueden cambiar.

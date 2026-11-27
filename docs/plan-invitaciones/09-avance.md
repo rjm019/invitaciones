@@ -674,3 +674,14 @@ Plan: que el celular descanse sin cambiar nada a la vista. Rama `feature/rendimi
 - **Diseño:** el vichy de arriba de cada sección pasa a rayas (`rayas_arriba` / `stripes-top`, opción nueva de `estampado`; el tema `arrullo` la usa).
 - **Números (Chromium, CPU ÷4):** bajar la página 86 → 26 s; atascado 36 → 7 s; lista 15.1 → 8.4 s; elementos 14 720 → 4 197; animaciones fuera del compositor 4 → 0. NAT idéntica pixel a pixel.
 - **Pendiente:** la sombra de los moños de vestimenta (`DressCodeBows.vue`, `filter: drop-shadow`) mantiene 30-50 % del hilo principal en las secciones 10-12; quitarla u hornearla cambia algo a la vista (decisión del usuario). Etapa 4 (montar por tandas) no se hizo. Desplazamiento más lento: descartado (no se reemplaza el scroll nativo).
+
+## 27-nov · Tema `seda` y XV de Annie
+
+Diseño tomado de un video de referencia (sobre con listón, papel con orilla de barba sobre satén rosa, oro rosa), combinado con la estructura de Regina (mismo salón Centala y mismos hoteles de Pachuca). Plan en la sesión; detalle de piezas en `01-analisis-codigo/efectos-reutilizables.md`.
+
+- **Piezas globales:** opción `tarjeta` (`deckle`: tarjeta con orilla de barba en los 4 lados), adorno `gypsophila.svg`, `RibbonBow` con `solid`, `WaxSeal` con `plain`, botón de envío de la confirmación configurable (`boton_enviar` → `send_button`; sin valor, «Enviar»).
+- **Variantes nuevas:** portada `sobre-liston` (`HeroRibbonEnvelope`), bendición `vellum`, fecha `tarjeta-cuenta`, galería `mazo` (`deckService`), ubicación `bolsillo`, vestimenta `cintas`, foto `expandir`, mesa de regalos `joyero`, cierre `liston`, itinerario `hilo` y pieles `deckle` (confirmación, sin niños, cuenta regresiva, hospedaje, dedicatoria, lluvia de sobres; clima y playlist por `data-card`).
+- **Tema `seda`** y plantilla `deploy/plantillas/seda`.
+- **Annie** (`eventos/xv-annie/`, ignorado; `armar.py`): XV el 30-ene-2027 a las 4:30 pm en Centala; papás, padrinos, itinerario, dress code formal sin rosa, mesa en Liverpool, lluvia de sobres y sus fotos. Salón y hoteles comprobados idénticos a `xv-regina` en Fly.
+- **Pendientes de Annie:** canción y playlist (ocultas), fecha límite real del RSVP (provisional 15-ene-2027).
+- Suites: web 985/985; API 411 + 2 fallas ya conocidas de `DesignFormatTest` (pregunta 81).

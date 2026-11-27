@@ -1,5 +1,6 @@
 import type {
   ButtonStyle,
+  CardStyle,
   CornerStyle,
   DecorSprite,
   DesktopWidth,
@@ -97,6 +98,8 @@ export interface ThemeManifest {
   /** Silueta y filete de las tarjetas, y títulos en relieve (los pone el tema, la invitación los cambia). */
   silhouette?: SilhouetteStyle
   fillet?: FilletStyle
+  /** Forma de las tarjetas (papel de barba); la invitación la puede cambiar. */
+  card?: CardStyle
   /** Estampado de tela de toda la página (rayas, vichy, lunares). */
   pattern?: PatternStyle
   /**

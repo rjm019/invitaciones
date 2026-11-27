@@ -86,7 +86,7 @@ const showHint = ref(false)
     </div>
 
     <!-- Enlace personal: un campo por invitado, a la vista. -->
-    <RsvpGuestForm v-if="invitation" :invitation="invitation" class="rsvp__form" />
+    <RsvpGuestForm v-if="invitation" :invitation="invitation" :send-label="section.send_button" class="rsvp__form" />
   </div>
 </template>
 

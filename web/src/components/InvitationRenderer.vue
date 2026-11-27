@@ -149,6 +149,7 @@ const designAttrs = computed(() => {
   const texture = p?.texture ?? theme.value?.texture
   const silhouette = p?.silhouette ?? theme.value?.silhouette
   const fillet = p?.fillet ?? theme.value?.fillet
+  const card = p?.card ?? theme.value?.card
   const pattern = p?.pattern ?? theme.value?.pattern
   return {
     'data-buttons': buttons || undefined,
@@ -157,6 +158,7 @@ const designAttrs = computed(() => {
     'data-texture': texture && texture !== 'none' ? texture : undefined,
     'data-silhouette': silhouette && silhouette !== 'none' ? silhouette : undefined,
     'data-fillet': fillet && fillet !== 'none' ? fillet : undefined,
+    'data-card': card && card !== 'none' ? card : undefined,
     'data-pattern': pattern && pattern !== 'none' ? pattern : undefined,
     'data-relief': (p?.relief ?? theme.value?.relief) ? '' : undefined,
   }

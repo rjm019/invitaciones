@@ -55,4 +55,14 @@ describe('RibbonBow', () => {
     expect(w.findAll('.rb-piece').every((p) => p.find('svg').attributes('viewBox')?.split(' ').length === 4)).toBe(true)
     expect(w.find('.rb__knot').attributes('style')).toContain('transform-origin: 50%')
   })
+
+  it('solid pone el listón opaco con brillo en degradado; sin solid no hay nada de eso', () => {
+    const solid = mount(RibbonBow, { props: { solid: true } })
+    expect(solid.find('.rb').classes()).toContain('rb--solid')
+    expect(solid.findAll('.sheen')).toHaveLength(5)
+    expect(solid.findAll('linearGradient').length).toBeGreaterThan(0)
+    const plain = mount(RibbonBow)
+    expect(plain.find('.rb').classes()).not.toContain('rb--solid')
+    expect(plain.findAll('.sheen')).toHaveLength(0)
+  })
 })

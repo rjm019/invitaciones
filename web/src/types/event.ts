@@ -115,6 +115,9 @@ export type TextureStyle =
 /** Silueta de las tarjetas: con muescas (esquinas cóncavas recortadas) o recta. */
 export type SilhouetteStyle = 'notch' | 'none'
 
+/** Forma de la tarjeta de cada sección: papel de barba (deckle, orilla irregular en los 4 lados) o recta. */
+export type CardStyle = 'deckle' | 'none'
+
 /** Filete fino por dentro de la silueta. */
 export type FilletStyle = 'burgundy' | 'gold' | 'none'
 
@@ -223,6 +226,7 @@ export interface SectionConfig {
   subtitle?: string
   text?: string
   button?: string
+  send_button?: string
   variant?: string
   background?: SectionBackground
   effects: string[]
@@ -287,6 +291,8 @@ export interface SectionConfig {
   /** Silueta y filete de esta tarjeta (si no vienen, los de la página o los del tema). */
   silhouette?: SilhouetteStyle
   fillet?: FilletStyle
+  /** Forma de la tarjeta de esta sección (si no viene, la de la página o la del tema). */
+  card?: CardStyle
   /** Estampado de tela de esta sección (si no viene, el de la página o el del tema). */
   pattern?: PatternStyle
   /** Vestimenta: lo que se pide evitar (hasta 6) y fotos de referencia (hasta 4). */
@@ -489,6 +495,7 @@ export interface EventConfig {
     texture?: TextureStyle
     silhouette?: SilhouetteStyle
     fillet?: FilletStyle
+    card?: CardStyle
     pattern?: PatternStyle
     /** Títulos en relieve (letterpress estático). */
     relief?: boolean

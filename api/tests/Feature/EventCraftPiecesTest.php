@@ -36,7 +36,7 @@ class EventCraftPiecesTest extends TestCase
         $this->assertArrayNotHasKey('monogram', $event['celebrant']);
         $this->assertSame(['decor' => false], $event['page']);
         foreach ($event['sections'] as $section) {
-            foreach (['silhouette', 'fillet', 'wall', 'restrictions', 'references', 'moments', 'items'] as $key) {
+            foreach (['silhouette', 'card', 'fillet', 'wall', 'restrictions', 'references', 'moments', 'items'] as $key) {
                 $this->assertArrayNotHasKey($key, $section);
             }
         }
@@ -67,6 +67,23 @@ class EventCraftPiecesTest extends TestCase
 
         $this->addLines(['pagina,,textura,algodon']);
         $this->assertSame('cotton', $this->event()['page']['texture']);
+    }
+
+    public function test_the_deckle_card_reaches_the_config_and_is_absent_by_default(): void
+    {
+        $this->copyEventFixtures();
+        $this->assertArrayNotHasKey('card', $this->event()['page']);
+
+        $this->addLines([
+            'pagina,,tarjeta,deckle',
+            'bendicion,,tarjeta,ninguna',
+        ]);
+        $event = $this->event();
+
+        $this->assertSame('deckle', $event['page']['card']);
+        $blessing = collect($event['sections'])->firstWhere('key', 'bendicion');
+        $this->assertSame('none', $blessing['card']);
+        $this->assertArrayNotHasKey('card', collect($event['sections'])->firstWhere('key', 'musica') ?? []);
     }
 
     public function test_a_hotel_gets_distance_price_and_booking_only_when_filled(): void

@@ -20,7 +20,9 @@ import {
  * lazos se mecen despacio. Solo transform y opacity; con "menos movimiento" no hay transición
  * ni vaivén y queda en su estado final. Color: `--bow-color` (listón), `--bow-color-dark` y
  * `--bow-color-soft`, con respaldo en `--color-primary`, `-strong` y `-soft`; `tone` los pisa
- * con un solo color y deriva los otros dos. Sirve en cualquier tema.
+ * con un solo color y deriva los otros dos. Con `solid` el listón es de satén opaco (sin lavados
+ * translúcidos) y un degradado de luces y sombras cruza cada pieza; sin él se ve como siempre.
+ * Sirve en cualquier tema.
  * Capas: nada se mueve dentro de un `<svg>`. Cada pieza que se anima es un `div.rb-node` del
  * tamaño de la caja del dibujo y sus trazos van en un `<svg class="rb-piece">` chico con su
  * ventana (`artLayerService`); el filtro vive en un `<svg>` aparte de tamaño 0 y solo envuelve
@@ -29,8 +31,8 @@ import {
  * se puede, queda el `<svg>` en línea de siempre).
  */
 const props = withDefaults(
-  defineProps<{ tied?: boolean; sway?: boolean; size?: string; tone?: string }>(),
-  { tied: true, sway: false, size: undefined, tone: undefined },
+  defineProps<{ tied?: boolean; sway?: boolean; size?: string; tone?: string; solid?: boolean }>(),
+  { tied: true, sway: false, size: undefined, tone: undefined, solid: false },
 )
 
 const root = ref<HTMLElement | null>(null)
@@ -81,6 +83,10 @@ const tails = [
   { key: 'l', ...place({ x: 106, y: 139, w: 111, h: 168 }) },
   { key: 'r', ...place({ x: 184.9, y: 139.3, w: 113.2, h: 161.4 }) },
 ]
+// Brillo de satén (solo `solid`): luces y sombras en diagonal, con literales para que la estampa
+// horneada no dependa de variables CSS. El degradado va en el `<g>` (no en el trazo): así el
+// horneado lo encuentra por su `url(#id)` sin repetir el atributo `fill`.
+const sheenId = `${fid}-s`
 const knot = place({ x: 168, y: 110.4, w: 68, h: 62.5 })
 // Lazos y nudo crecen y se mecen desde el centro (200, 140); las colas, desde arriba (200, 150).
 const centerOrigin = originPercent([200, 140], W, H)
@@ -90,7 +96,7 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
 </script>
 
 <template>
-  <div ref="root" class="rb" :class="{ 'is-tied': tied, 'is-sway': sway }" :style="rootStyle" aria-hidden="true">
+  <div ref="root" class="rb" :class="{ 'is-tied': tied, 'is-sway': sway, 'rb--solid': solid }" :style="rootStyle" aria-hidden="true">
     <div class="rb__box">
       <svg v-if="!stamped" class="rb__defs" width="0" height="0" focusable="false" aria-hidden="true">
         <defs>
@@ -98,7 +104,7 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
             <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d" />
             <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g" />
-            <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08" result="ga" />
+            <feColorMatrix in="g" type="matrix" :values="solid ? '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1' : '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.08'" result="ga" />
             <feComposite in="d" in2="ga" operator="in" />
           </filter>
         </defs>
@@ -112,9 +118,19 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
       <div class="rb-node rb__tail rb__tail--l" :style="{ transformOrigin: tailOrigin }">
         <div class="rb-node rb__tail-sway" :style="{ transformOrigin: tailOrigin }">
           <ArtSprite name="tail-l" :view-box="tails[0].viewBox" class="rb-piece" :style="tails[0].place">
+            <defs v-if="solid">
+              <linearGradient :id="sheenId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".5" />
+                <stop offset=".3" stop-color="#2a0f1c" stop-opacity=".4" />
+                <stop offset=".52" stop-color="#fff" stop-opacity=".55" />
+                <stop offset=".78" stop-color="#2a0f1c" stop-opacity=".45" />
+                <stop offset="1" stop-color="#fff" stop-opacity=".2" />
+              </linearGradient>
+            </defs>
             <g :filter="`url(#${fid})`">
               <path class="wash" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
               <path class="wash-2" transform="translate(3 2)" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
+              <g v-if="solid" :fill="`url(#${sheenId})`"><path class="sheen" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" /></g>
               <path class="shade" d="M148 296C172 252 196 204 208 150L200 150C190 196 168 244 140 280Z" />
               <path class="edge" d="M188 148C172 196 146 240 112 284L136 270L148 296C172 252 196 204 208 150Z" />
               <path class="crease" d="M198 152C176 200 150 244 128 280" />
@@ -127,9 +143,19 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
       <div class="rb-node rb__tail rb__tail--r" :style="{ transformOrigin: tailOrigin }">
         <div class="rb-node rb__tail-sway" :style="{ transformOrigin: tailOrigin }">
           <ArtSprite name="tail-r" :view-box="tails[1].viewBox" class="rb-piece" :style="tails[1].place">
+            <defs v-if="solid">
+              <linearGradient :id="sheenId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".5" />
+                <stop offset=".3" stop-color="#2a0f1c" stop-opacity=".4" />
+                <stop offset=".52" stop-color="#fff" stop-opacity=".55" />
+                <stop offset=".78" stop-color="#2a0f1c" stop-opacity=".45" />
+                <stop offset="1" stop-color="#fff" stop-opacity=".2" />
+              </linearGradient>
+            </defs>
             <g :filter="`url(#${fid})`">
               <path class="wash" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
               <path class="wash-2" transform="translate(-3 2)" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
+              <g v-if="solid" :fill="`url(#${sheenId})`"><path class="sheen" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" /></g>
               <path class="shade" d="M252 290C230 246 206 200 194 152L202 152C214 198 240 244 262 270Z" />
               <path class="edge" d="M212 148C228 194 258 232 292 276L268 264L252 290C230 246 206 200 194 152Z" />
               <path class="crease" d="M202 152C224 198 250 232 276 268" />
@@ -151,9 +177,19 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
         <div class="rb-node rb__loop-sway" :style="{ transformOrigin: centerOrigin }">
           <ArtSprite :name="`loop-${l.key}`" :view-box="l.viewBox" class="rb-piece" :style="l.place">
             <g :transform="l.t || undefined">
-              <g :filter="`url(#${fid})`">
+              <defs v-if="solid">
+              <linearGradient :id="sheenId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".5" />
+                <stop offset=".3" stop-color="#2a0f1c" stop-opacity=".4" />
+                <stop offset=".52" stop-color="#fff" stop-opacity=".55" />
+                <stop offset=".78" stop-color="#2a0f1c" stop-opacity=".45" />
+                <stop offset="1" stop-color="#fff" stop-opacity=".2" />
+              </linearGradient>
+            </defs>
+            <g :filter="`url(#${fid})`">
                 <path class="wash" :d="LOOP_OUT" />
                 <path class="wash-2" transform="translate(2.5 2.5)" :d="LOOP_OUT" />
+                <g v-if="solid" :fill="`url(#${sheenId})`"><path class="sheen" :d="LOOP_OUT" /></g>
                 <path class="back" :d="LOOP_IN" />
                 <path class="shade" :d="LOOP_SHADE" />
                 <path class="edge" :d="LOOP_OUT" />
@@ -172,9 +208,19 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
       <!-- nudo -->
       <div class="rb-node rb__knot" :style="{ transformOrigin: centerOrigin }">
         <ArtSprite name="knot" :view-box="knot.viewBox" class="rb-piece" :style="knot.place">
-          <g :filter="`url(#${fid})`">
+          <defs v-if="solid">
+              <linearGradient :id="sheenId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".5" />
+                <stop offset=".3" stop-color="#2a0f1c" stop-opacity=".4" />
+                <stop offset=".52" stop-color="#fff" stop-opacity=".55" />
+                <stop offset=".78" stop-color="#2a0f1c" stop-opacity=".45" />
+                <stop offset="1" stop-color="#fff" stop-opacity=".2" />
+              </linearGradient>
+            </defs>
+            <g :filter="`url(#${fid})`">
             <path class="wash" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
             <path class="wash-2" transform="translate(2 2.5)" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
+            <g v-if="solid" :fill="`url(#${sheenId})`"><path class="sheen" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" /></g>
             <path class="shade" d="M226 124C233 136 231 152 223 161C212 169 190 169 180 162C198 164 218 156 226 124Z" />
             <path class="edge" d="M176 122C184 111 216 111 226 122C233 134 231 152 223 161C212 169 188 169 178 161C170 151 170 133 176 122Z" />
             <path class="crease" d="M184 122C180 134 180 150 186 162M196 116C192 134 193 152 198 166M210 116C208 132 210 150 214 165" />
@@ -278,6 +324,30 @@ const stamped = computed(() => sprites.allReady(['ground', 'tail-l', 'tail-r', '
 .rb__ground {
   fill: var(--_cool);
   opacity: 0.14;
+}
+
+/* Satén opaco (`solid`): sin lavados translúcidos; el degradado `.sheen` da el brillo. */
+.rb--solid .wash {
+  opacity: 1;
+}
+.rb--solid .wash-2 {
+  opacity: 0;
+}
+.rb--solid .back {
+  opacity: 1;
+  fill: color-mix(in srgb, var(--_bow-dark) 60%, var(--_bow));
+}
+.rb--solid .rb__ground {
+  opacity: 0;
+}
+.rb--solid .shade {
+  opacity: 0.22;
+}
+.rb--solid .edge {
+  stroke-opacity: 0.55;
+}
+.rb--solid .gloss {
+  stroke-opacity: 0.75;
 }
 
 /* Cada pieza crece o cae desde su punto de apoyo (en línea, en % de la caja): lazos y nudo

@@ -1,0 +1,100 @@
+/*
+ * Seda: satén rosa viejo (la página), papel rosa muy claro (las tarjetas de barba), tinta
+ * ciruela y oro rosa para los títulos de foil. La paleta se puede cambiar por invitación
+ * (bloque "colores"); fuera de aquí no hay colores fijos: los diseños leen estos tokens.
+ */
+:root[data-theme='seda'] {
+  --color-bg: #c98fa6;
+  --color-text: #6e2e48;
+  --color-primary: #6e2e48;
+  --color-primary-strong: #5a2339;
+  --color-primary-soft: #c98fa6;
+  --color-accent: #b9777f;
+  --color-accent-soft: #e9c6d6;
+  /* Botones del panel del dueño (letra blanca encima) */
+  --color-accent-strong: #6e2e48;
+  --color-surface: #f4dde8;
+  --color-frame: #d9a8bd;
+  --color-on-button: #fbeef3;
+  --color-paper: #f4dde8;
+  --color-panel: #f4dde8;
+  --color-panel-alt: #e9c6d6;
+  --color-panel-warm: #f6e2e6;
+  --color-panel-pearl: #fbeef3;
+  --color-night: #4a1d31;
+  --color-on-night: #fbeef3;
+  /* Los materiales de la papelería */
+  --color-rosa-viejo: #c98fa6;
+  --color-rosa-palo: #e9c6d6;
+  --color-ciruela: #6e2e48;
+  --color-oro: #b9777f;
+  /* El lacre de la portada (WaxSeal) en oro rosa; su brillo, rosado */
+  --seal-gold: #c9a08e;
+  --seal-light: #f7dccf;
+  --seal-tone: gold;
+  /* Iniciales del lacre si la invitación no trae las suyas (`iniciales` de la portada), en letra
+     de imprenta con serif (la caligráfica no se lee a ese tamaño) */
+  --seal-initials: 'XV';
+  --seal-serif: 1;
+  --seal-font: var(--font-serif);
+
+  --shadow-card: 0 10px 22px -12px rgb(74 29 49 / 0.45);
+  --shadow-button: 0 6px 12px -6px rgb(74 29 49 / 0.55);
+  --panel-radius: 0;
+  --panel-shadow: none;
+  --panel-border: none;
+}
+
+/* Los rótulos en versalitas llevan mucho tracking. */
+:root[data-theme='seda'] .section--panel [data-text='subtitle'] {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/*
+ * El botón flotante de la música: una píldora «MÚSICA» (su ::after) pegada al círculo del botón. Al
+ * aparecer se ve la píldora entera; pasados unos segundos la etiqueta se encoge hacia el
+ * círculo (solo transform y opacity) y queda el círculo con el icono. Con «menos movimiento»
+ * no hay etiqueta, solo el círculo.
+ */
+:root[data-theme='seda'] .mini-player {
+  background: var(--color-ciruela);
+  color: var(--color-on-button);
+  box-shadow: var(--shadow-button);
+}
+:root[data-theme='seda'] .mini-player::after {
+  content: 'MÚSICA';
+  inset: 0 1.6rem 0 auto;
+  display: grid;
+  place-items: center;
+  width: auto;
+  padding: 0 1.1rem 0 1.2rem;
+  border: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--color-ciruela);
+  color: var(--color-on-button);
+  font-family: var(--font-caps);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  opacity: 1;
+  transform-origin: right center;
+  animation: seda-pill-fold calc(0.8s * var(--motion-scale)) ease-in calc(3.6s * var(--motion-scale)) forwards;
+  pointer-events: none;
+}
+@keyframes seda-pill-fold {
+  from {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='seda'] .mini-player::after {
+    display: none;
+  }
+}
