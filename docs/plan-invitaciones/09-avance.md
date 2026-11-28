@@ -804,5 +804,12 @@ Pedido del usuario: el documento que se manda (la imagen y el PDF del panel) se 
 
 En `main`, GitHub y Fly, release v56 (commit 9a34953). Las 13 configuraciones públicas, NAT incluida, quedaron idénticas byte por byte antes y después.
 
-En producción, Annie ya tenía la canción del usuario, enlaces nuevos en su panel y un **borrador abierto** en el gestor, así que no se le subió la `invitacion.csv`. El diseño de papelería le llega por el tema. Para las peonías de fondo y el lacre faltan dos campos en el gestor («Compartir»): `tarjeta_fondo` = `peonias.webp` y `tarjeta_sello` = `sello.webp`. Los dos archivos ya están en su media.
+Después, para Annie en producción:
+- Se bajó su `invitacion.csv` publicada, que ya traía la canción, `capa` sin oscurecer y el subtítulo «Confirma tu asistencia».
+- Se le agregaron solo las tres filas de la tarjeta: `tarjeta_diseno`, `tarjeta_fondo=peonias.webp` y `tarjeta_sello=sello.webp`.
+- Se subió con `subir-evento.sh --forzar`, con respaldo. Su configuración pública quedó idéntica.
+
+Se probó que WebKit dibuje y exporte la textura del papel tal como queda en producción: Vite la mete al código como `data:`, y Safari la acepta. El `armar.py` local quedó igual a producción.
+
+Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.lock` después de publicar. Eso no es un borrador; el borrador es `borrador/invitacion.csv`.
 
