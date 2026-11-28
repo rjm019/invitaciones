@@ -3,11 +3,14 @@ import { computed, useId } from 'vue'
 import { useMonogram } from '@/composables/useMonogram'
 
 /**
- * Monograma grande con floreos: la primera inicial en script caligráfica, grande, y la
- * segunda en serif romana cruzándola, con sombra suave como letra en relieve sobre papel.
+ * Monograma de la tarjeta. Por defecto (`variant="fine"`) es fino y limpio: las iniciales en
+ * versalitas de trazo delgado, espaciadas, sobre una línea finísima con un rombo diminuto al
+ * centro; sin sombra ni floreos. Con `variant="flourish"` sale el anterior: la primera inicial
+ * en script caligráfica, grande, y la segunda en serif romana cruzándola, con sombra suave.
  * Sin `initials`, salen de la invitación. Estático (nada animado).
- * Tokens: `--monogram-script-font` (si no, `--font-script`), `--monogram-font` (si no,
- * `--font-serif`), `--monogram-color` (si no, `--color-primary`).
+ * Tokens: `--monogram-caps-font` (si no, `--font-caps`), `--monogram-script-font` (si no,
+ * `--font-script`), `--monogram-font` (si no, `--font-serif`), `--monogram-color` (si no,
+ * `--color-primary`).
  */
 defineOptions({ name: 'MonogramFlourish' })
 
@@ -19,8 +22,10 @@ const props = withDefaults(
     size?: string
     /** Decorativo: se oculta a los lectores de pantalla (lo normal). */
     decorative?: boolean
+    /** `fine`: versalitas finas con línea y rombo (por defecto); `flourish`: el de floreos. */
+    variant?: 'fine' | 'flourish'
   }>(),
-  { initials: undefined, size: '11rem', decorative: true },
+  { initials: undefined, size: '11rem', decorative: true, variant: 'fine' },
 )
 
 const chars = useMonogram(() => props.initials)
@@ -45,7 +50,25 @@ const gapId = `monoflourish-gap-${uid}`
 
 <template>
   <svg
-    v-if="first"
+    v-if="first && variant === 'fine'"
+    class="monoflourish monoflourish--fine"
+    :style="{ width: size }"
+    viewBox="0 0 100 40"
+    :role="decorative ? undefined : 'img'"
+    :aria-hidden="decorative ? 'true' : undefined"
+    :aria-label="decorative ? undefined : label"
+    focusable="false"
+  >
+    <text x="54" y="26" font-size="28" text-anchor="middle" class="monoflourish__caps">
+      {{ chars.join('') }}
+    </text>
+    <g class="monoflourish__rule">
+      <path d="M18,35.5 H45 M55,35.5 H82" />
+      <path d="M50,33.4 L52.1,35.5 L50,37.6 L47.9,35.5 Z" class="monoflourish__gem" />
+    </g>
+  </svg>
+  <svg
+    v-else-if="first"
     class="monoflourish"
     :style="{ width: size }"
     viewBox="0 0 100 100"
@@ -95,6 +118,25 @@ const gapId = `monoflourish-gap-${uid}`
 </template>
 
 <style scoped>
+.monoflourish.monoflourish--fine {
+  color: var(--monogram-color, var(--color-primary));
+}
+.monoflourish__caps {
+  fill: currentColor;
+  font-family: var(--monogram-caps-font, var(--font-caps));
+  font-weight: 400;
+  letter-spacing: 8px;
+}
+.monoflourish__rule {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.4;
+  stroke-linecap: round;
+}
+.monoflourish__gem {
+  fill: currentColor;
+  stroke: none;
+}
 .monoflourish {
   display: block;
   height: auto;

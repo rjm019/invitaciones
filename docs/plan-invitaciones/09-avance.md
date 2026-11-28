@@ -699,3 +699,71 @@ Diseño tomado de un video de referencia (sobre con listón, papel con orilla de
 - `perfil.mjs` abre la portada con `section:first-of-type` (el listón es el primer hijo). Annie: 0 animaciones fuera del compositor, 696 elementos, 3 % ocupado en reposo.
 - Suites: web 1026/1026; API 421 + las 2 fallas conocidas de `DesignFormatTest`.
 
+
+## 27-nov (noche, 2) · Annie: sobre como la referencia, sin listones y todo derecho
+
+El usuario no quiere listones (ni el conductor ni el del sobre), nada inclinado, las peonías una sola vez y completas (no de contorno), un estilo elegante y clásico con detalles reales y sin las flores blancas.
+- Opciones globales nuevas (opt-in, config idéntica sin ellas): `pagina,,derecho` (`--tilt-scale`), `pagina,,ramita` (`--sprig-image`), `fondo_ajuste,completa`, `alto,pantalla`, `imagen_lacre` en la bendición.
+- Portada `sobre-forro` rehecha como su foto de referencia: sobre apaisado de papel de algodón (`papel-algodon.webp`, textura propia con generador), dobleces con brillo y sombra, lacre en foto y sin cinta ni moño.
+- Annie: sin hilo ni marcos, divisores lisos, fondo crema liso, sobre `#EBCED3` con el lacre recortado de la foto del cliente (también en la bendición), cierre `clasica` con su fondo de peonías a pantalla completa (recomprimido 208 → 110 KB).
+- Después pidió más vida (el itinerario se veía simple y chico): itinerario `sello` con dibujos finos, línea que se entinta, el mismo lacre en foto y horas/actividades al 125/130 %; capa con una foto grande de Annie entre hospedaje y regalos; papel de algodón crema de fondo (`papel-crema.webp`, 10 KB, en la media de Annie). Arreglos: los segundos de la cuenta regresiva y el final de los pliegos ya no se cortan.
+
+
+## 28-nov · Annie: secciones independientes pero relacionadas (como Nueva York) y vida sutil
+
+El usuario pidió:
+- quitar la cuenta de la tarjeta de fecha;
+- dibujos de itinerario con sentido para unos XV;
+- más animación y vida, con pétalos en toda la invitación de manera controlada y sutil;
+- usar las flores del fondo de peonías en otros lugares;
+- íconos de vestimenta en el dress code;
+- secciones más independientes pero relacionadas, como en Nueva York;
+- un logo más delicado y simple.
+
+Opciones globales nuevas. Son opt-in: sin ellas, la config de los otros 13 eventos sale idéntica (comprobado con `cmp`).
+- `pagina,,petalos`.
+- `<sección>,,adorno_arriba`.
+- `fecha,,cuenta,NO`.
+- `vestimenta,,iconos`.
+- `imagen_lacre` en confirmación e `imagen_estampilla` en dedicatoria.
+
+Código:
+- Cinco dibujos de XV en `engravedIconService`.
+- Monograma fino en `MonogramFlourish`.
+- La postal con tinta por variables, con la paleta de `seda` en su tema.
+- Con `derecho`, los colgantes quedan quietos y el cordón ya no se mece.
+
+Detalle en `efectos-reutilizables.md`, «Vida sutil y secciones relacionadas».
+
+Annie (`eventos/xv-annie/armar.py`, ignorado):
+- **Estructura:**
+  - sin pliegos;
+  - franjas que se alternan entre crema y rosa con orilla de hoja rasgada;
+  - un ramo de peonías del fondo del cliente (`peonias-tira.webp`, 875×210, 29 KB) sobre la división de bendición, itinerario y confirmación;
+  - estampilla de peonía en la postal.
+- **Un objeto por sección**, tomando diseños de Nueva York en su paleta:
+  - cordón en «sin niños»;
+  - tablero en la cuenta regresiva;
+  - colgantes en el hospedaje;
+  - sobre en la lluvia de sobres;
+  - tarjeta de respuesta con su lacre en la confirmación;
+  - postal ciruela y rosa en la dedicatoria.
+- **Itinerario:** tiara, plato, vestido y bola disco.
+- **Movimiento:**
+  - entradas que alternan `aparecer_zoom` y `aparecer_deslizar`;
+  - `caligrafia` en los títulos en script;
+  - `pan_de_oro` en el XV;
+  - títulos en Great Vibes en vestimenta, clima y regalos. En el itinerario y la confirmación no, porque esos títulos van en mayúsculas.
+
+Verificado:
+- **Auditoría:** solo giran los 8 pétalos, sin ramitas ni listones.
+- **`perfil.mjs xv-annie --cpu=4`:**
+  - 0 animaciones fuera del compositor;
+  - 0 filtros;
+  - 635 elementos;
+  - 5 % de trabajo;
+  - 1.3 MB de capas.
+- **Ximena:** su postal conserva los mismos colores calculados.
+- **NAT, `boda-isabella-mateo` y `baby-shower-emilia`:** sin cambios de diseño. Las diferencias son de fecha: el 28-nov el clima de NAT ya muestra el pronóstico real. Lo demás son figuras animadas y estampas que se hornean al llegar.
+
+Sin commit ni deploy.

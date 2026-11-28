@@ -135,6 +135,9 @@ frase-2,,visible,NO
 | `confeti` | `SI`/`NO`: papel metálico que cae |
 | `metalico` | `SI`/`NO`: títulos, nombre, fecha y números con brillo de metal |
 | `esquinas` | Las esquinas de los paneles: `deco` (escalonadas) o `ninguna` |
+| `derecho` | `SI`: nada inclinado. Los giros decorativos (pliegos, fotos apiladas del mazo, foto que crece, hojas de hospedaje, etiquetas de regalo y su balanceo) quedan en 0 (`data-straight` → `--tilt-scale: 0`); los colgantes de hotel no se mecen y el cordón de terciopelo sube y baja apenas, sin girar; los volteos de tarjetas al tocarlas siguen |
+| `petalos` | `SI`: unos 8 pétalos con el color de la paleta (`--color-envelope`, si no `primario`) caen muy despacio por toda la invitación, translúcidos y meciéndose (`PetalDrift`, una capa fija que no recibe toques); caen desde que carga la invitación (también sobre el sobre cerrado) y con «menos movimiento» no se pintan. Es distinto del efecto de sección `petalos` |
+| `ramita` | La ramita de flores que algunos diseños ponen en las esquinas y como divisor de pliegos (la gypsophila del tema `seda`): `ninguna` la quita en toda la invitación; el nombre de una imagen de `media/` la cambia por esa (`--sprig-image`) |
 
 ### `evento`
 
@@ -203,13 +206,13 @@ Los tipos, en el orden de la invitación de NAT (`historia` e `informacion` se a
 | `hospedaje` | `colgantes` | Colgantes de puerta de hotel |
 | `mesa_regalos` | `bolsas` | Bolsas de compras y un sobre déco |
 | `confirmacion` | `pase` | Pase VIP colgado de su cinta |
-| `dedicatoria` | `postal` | Postal de correo aéreo con timbre de la Estatua |
+| `dedicatoria` | `postal` | Postal de correo aéreo con timbre de la Estatua. `imagen_estampilla` pone en el timbre una imagen de `media/` a color. La tinta, las rayas y el botón son los de Nueva York salvo que el tema traiga los suyos (`--postal-ink`, `--postal-ink-soft`, `--postal-stripe-a`, `--postal-stripe-b`, `--postal-button`; `seda` los toma de su paleta) |
 | `cierre` | `marquesina` | Marquesina de Broadway con focos que corren |
 
 **Campos de cualquier sección:**
 
 - Textos: `titulo`, `subtitulo`, `texto`, `boton`.
-- Diseño: `variante`, `fondo`, `fondo_ajuste`, `color_fondo`, `overlay`, `fijo`, `efectos`, `orilla` (la forma de sus orillas cuando es franja), `escritorio`.
+- Diseño: `variante`, `fondo`, `fondo_ajuste`, `alto`, `color_fondo`, `overlay`, `fijo`, `efectos`, `orilla` (la forma de sus orillas cuando es franja), `adorno_arriba`, `escritorio`.
 - `color_<color>`: colores propios de la sección (`color_primario`, `color_texto`…). Con alguno, la sección usa su propia paleta y lo que no cambies sigue a la de toda la invitación.
 - `imagen_<adorno>`: cambia una imagen del tema solo en esa sección (`imagen_sobre`, `imagen_marco`). El valor `ninguna` la quita.
 - Estilo de cada texto: `<bloque>_fuente`, `<bloque>_color` y `<bloque>_tamano` (abajo).
@@ -233,7 +236,7 @@ Cada texto de la invitación es un **bloque**: los cuatro comunes (`titulo`, `su
 
 ### Fondos, efectos y escritorio
 
-**Fondos**: en `fondo` va el nombre de un archivo de `media/` (`toile.webp`). `fondo_ajuste` es `cubrir` (la imagen cubre la sección; por defecto) o `mosaico` (el estampado se repite, ideal para texturas: no se ve borroso en pantallas grandes). `color_fondo` acepta un hex o un nombre de la paleta (`lino`). `overlay` oscurece de 0 a 1. `fijo` = SI deja el fondo quieto al hacer scroll.
+**Fondos**: en `fondo` va el nombre de un archivo de `media/` (`toile.webp`). `fondo_ajuste` es `cubrir` (la imagen cubre la sección; por defecto), `mosaico` (el estampado se repite, ideal para texturas: no se ve borroso en pantallas grandes) o `completa` (la imagen entera, sin recortar, centrada; conviene si sus orillas son lisas). `alto` = `pantalla` hace que la sección mida al menos toda la pantalla (`min-height: 100svh`) con el contenido centrado: con `cubrir` y un fondo hecho para celular (9:16) se ve el fondo casi entero. `color_fondo` acepta un hex o un nombre de la paleta (`lino`). `overlay` oscurece de 0 a 1. `fijo` = SI deja el fondo quieto al hacer scroll. `adorno_arriba` pone una imagen de `media/` (webp con fondo transparente) sobre la división de arriba de la sección: centrada y repetida a lo ancho, de alto `clamp(4.6rem, 24vw, 8rem)`, con la mitad encima de la sección anterior; entra suave al llegar (opacity y translateY) y la orilla difuminada no la recorta. Para que en celular se vea una sola vez, la imagen mide 100 de ancho por 24 de alto (Annie: un ramo de peonías al centro). `ninguna` o vacío, sin adorno.
 
 **Efectos** (`efectos`, separados por espacio o coma):
 
@@ -487,7 +490,7 @@ Diseños de sección nuevos (`variante`; sirven en cualquier tema):
 |---|---|---|
 | `portada` | `telon` / `encaje` | Telón de terciopelo que se abre sobre un paisaje / sobre marfil con solapa de encaje |
 | `portada` | `sobre-liston` | Sobre vertical (proporción 0.66) con listón de satén y moño, lacre con el monograma (o `XV`) y ramita de nube: al tocar, el moño se afloja y el listón resbala al pie, la solapa abre, la tarjeta con la foto (`imagen`) sube, el sobre baja y el nombre de la festejada se escribe letra a letra con «Mis XV» y la fecha larga. Adornos: `imagen_papel`, `imagen_lacre`, `imagen_flores` (la ramita) e `imagen_tarjeta` (foto si no hay `imagen`). `iniciales` pone las del lacre |
-| `portada` | `sobre-forro` | Sobre del color `colores,,sobre` (o el principal claro) sobre la página: al tocar, la música suena, el lacre se desvanece, la solapa abre y deja ver el forro toile de rosas (ranura `forro`, `imagen_forro`) y la tarjeta troquelada sale delante, ladeada abajo a la derecha, con `titulo`, `subtitulo`, monograma (`iniciales`, por defecto XV), nombre en script, fecha y ciudad. Con «menos movimiento» queda abierta |
+| `portada` | `sobre-forro` | Sobre apaisado (3:2) de papel de algodón hecho a mano (textura propia `papel-algodon.webp` teñida con `colores,,sobre`), cerrado con la solapa en V y un lacre en la punta: `imagen_lacre` pone una foto de lacre (webp con fondo transparente); sin ella, el lacre dibujado. Dobleces como un sobre real: solapa de abajo con filete de luz, sombra suave bajo la V y sombra de contacto; sin cinta ni moño. Al tocar: música, se va el lacre, la solapa abre, la tarjeta sube desde la bolsa y queda delante, centrada, con `titulo`, `subtitulo`, monograma fino (`iniciales`, por defecto XV: letras de imprenta espaciadas sobre un filete con un rombo, `MonogramFlourish` variante `fine`), nombre en script debajo, fecha y ciudad. Forro: `imagen_forro` (toile de rosas por defecto; `ninguna` = papel liso por dentro). Con «menos movimiento» queda abierta |
 | `portada` | `sobre-central` | Sobre marfil con costura al centro y perla (o lacre): al tocar, la mitad de arriba se levanta sobre la costura y la tarjeta sube desde adentro. Adornos: `imagen_tarjeta`, `imagen_lacre` e `imagen_papel` (textura del papel) |
 | `fecha` | `calendario` | Mes en una tarjeta dentro de un sobre |
 | `foto` | `camafeo` | Óvalo sobre carpeta de encaje |
@@ -540,14 +543,14 @@ El tema `lacre` los pone por defecto; cualquier invitación los pide con `varian
 | `ubicacion` | `papeleria` | Tarjetitas de papel por lugar con dibujo de línea (iglesia si el `tipo` es ceremonia religiosa, hacienda si no; `imagen_iglesia`, `imagen_hacienda`) y botones finos. En el celular, con `acomodo` lado a lado, cada tarjetita se acuesta (dibujo a la izquierda). Con el efecto `dibujo_vivo`, los dibujos de siempre se trazan al llegar y cobran vida (campanas, árboles, aves, ventanas encendidas) |
 | `cuenta_regresiva` | `banda` | Franja de lado a lado con números en serif fina y el monograma tenue detrás |
 | `itinerario` | `minuto` | Minuta: hora en versalitas, puntos y actividad; con `en_vivo` marca «Ahora» |
-| `itinerario` | `sello` | Hilo en zigzag con un dibujo de línea por momento (iglesia, auto, copas, plato, pareja que baila, pastel, luna con fuegos…; sale del `icono` o de la actividad). Con el efecto `linea`, el hilo se entinta al bajar, un lacre con el monograma viaja por él y cada momento se enciende al pasar; con `en_vivo` marca «Ahora». Es el del tema `lacre` |
+| `itinerario` | `sello` | Hilo en zigzag con un dibujo de línea por momento (iglesia, auto, copas, plato, pareja que baila, pastel, luna con fuegos…; sale del `icono` o de la actividad). Para XV: `crown` (tiara; o «tiara», «corona», «coronación»), `dress` (vestido de XV; o «vestido»), `tuxedo` (traje), `shoe` (zapatilla; o «zapatilla») y `disco` (bola disco; o «bola disco», «discoteca»). Con el efecto `linea`, el hilo se entinta al bajar, un lacre con el monograma viaja por él y cada momento se enciende al pasar; con `en_vivo` marca «Ahora». Es el del tema `lacre`. `imagen_lacre` cambia el lacre dibujado por una foto de lacre; los dibujos crecen con `actividad_tamano` |
 | `vestimenta` | `editorial` | Página de revista: el `subtitulo` como titular, paleta en muestras de papel, `restricciones` y `referencias` en marcos |
 | `hospedaje` | `papeleria` | Fichas de hotel a lo ancho, con una llave de línea, número en romanos, nota y dirección; «Llamar» (si el hotel trae `telefono`), «Ver mapa» y «Reservar» (si trae `reserva`). No enseña `distancia` ni `precio` |
 | `galeria` | `editorial` | Composición asimétrica (una grande, dos chicas, dos medianas) con marcos finos y pies numerados; abre el visor |
 | `mesa_regalos` | `sobre` | Tarjeta que asoma de un sobre con las tiendas y la transferencia (misma privacidad) |
 | `mesa_regalos` | `volteo` | Una tarjeta de lino por tienda (Liverpool, Amazon…) y otra por la transferencia, con un lacre y su inicial: los datos no se ven hasta tocarla; gira y el dorso enseña el número de evento (o de lista en Amazon) o la CLABE con «Copiar» y «Ver mesa». Por el enlace general, la de la transferencia no gira y avisa que los datos vienen en la invitación personal. Es el del tema `lacre` |
 | `informacion` | `editorial` | Preguntas numeradas entre filetes |
-| `confirmacion` | `tarjeta-rsvp` | Tarjeta de respuesta con muescas, filete y lacre pequeño; campos como renglones |
+| `confirmacion` | `tarjeta-rsvp` | Tarjeta de respuesta con muescas, filete y lacre pequeño; campos como renglones. `imagen_lacre` cambia el lacre dibujado por una foto de lacre |
 | `dedicatoria` | `muro` | Formulario en papel y las dedicatorias (con `muro,SI`) como notas en dos columnas. Sin `muro` (o con `NO`, como la boda de ejemplo) las dedicatorias solo se leen en el panel |
 | `trivia` | `papeleria` | Cartas de papel con filete |
 | `album` | `papeleria` | Tarjeta con muescas y una cámara de línea (`imagen_marco` la cambia) |
@@ -626,9 +629,9 @@ Para que la invitación no se vea como una tarjeta por sección: se definen unas
 ```
 pliego,1,forma,troquel        # troquel | barba | recta (con filete) | sobre (borde de arriba en V)
 pliego,1,tono,papel           # papel (color panel) | rosa (primario_claro con papel) | lino
-pliego,1,giro,-0.8            # grados, -3 a 3 (sin valor: alterna -0.8 / +0.8)
+pliego,1,giro,-0.8            # grados, -3 a 3 (sin valor: alterna -0.8 / +0.8; con pagina,,derecho,SI, 0)
 pliego,1,ancho,94             # %, 80 a 100
-pliego,1,divisor,ramita       # ramita | filete | ninguno
+pliego,1,divisor,ramita       # ramita (la de pagina,,ramita; con ninguna no se pinta) | filete | ninguno
 bendicion,,pliego,1
 fecha,,pliego,1
 ```
@@ -650,16 +653,16 @@ Cada uno dibuja su propia tarjeta de papel de barba (`paper-deckle`), así que e
 
 | Sección | `variante` | Diseño y campos |
 |---|---|---|
-| `bendicion` | `vellum` | Tarjeta con `subtitulo` (rótulo en versalitas), los grupos (`rol` y `nombres`, varios: `bendicion,1,rol`, `bendicion,2,rol`…), `texto` y la firma (la festejada, estilo `firma`). Encima, una hoja de papel vegetal translúcida con un lacre al centro que, al entrar a la vista, sube y se desvanece y descubre el texto. Con «menos movimiento» ya está descubierta |
-| `fecha` | `tarjeta-cuenta` | Rótulo (`titulo`: «Te espero el»), palabra gigante en foil (`subtitulo`: «XV»; vacío = XV si el evento es de quince años), fila DÍA · número · MES, año y hora (de `evento,,inicia`), cuenta regresiva compacta (días, h, min) y botón `boton` («Guardar la fecha») al calendario |
+| `bendicion` | `vellum` | Tarjeta con `subtitulo` (rótulo en versalitas), los grupos (`rol` y `nombres`, varios: `bendicion,1,rol`, `bendicion,2,rol`…), `texto` y la firma (la festejada, estilo `firma`). Encima, una hoja de papel vegetal translúcida con un lacre al centro que, al entrar a la vista, sube y se desvanece y descubre el texto. Con «menos movimiento» ya está descubierta. `imagen_lacre` cambia el lacre dibujado por una foto de lacre (webp con fondo transparente) |
+| `fecha` | `tarjeta-cuenta` | Rótulo (`titulo`: «Te espero el»), palabra gigante en foil (`subtitulo`: «XV»; vacío = XV si el evento es de quince años), fila DÍA · número · MES, año y hora (de `evento,,inicia`), cuenta regresiva compacta (días, h, min; `cuenta` = `NO` la quita) y botón `boton` («Guardar la fecha») al calendario |
 | `galeria` | `mazo` | Pila de polaroids con giros leves: arrastrar la de arriba de lado la manda al fondo, tocarla abre el visor, flechas izquierda/derecha cambian de foto y el rótulo `subtitulo` («Desliza para ver más fotos») también es un botón. Hasta 4 fotos apiladas a la vista |
 | `ubicacion` | `bolsillo` | Bolsillo de sobre (frente en V) del que sale la tarjeta: foto (`salon_foto` o la del lugar), rótulo `titulo` («La celebración será en»), nombre en serif grande, dirección y botón de contorno `boton` («Cómo llegar») al mapa. Toma el primer lugar de la sección o el salón del evento |
 | `foto` | `expandir` | Polaroid girada que, ligada al scroll, se endereza y crece hasta foto a sangre con su leyenda (`texto`). Con «menos movimiento», la foto a sangre quieta. Foto: `imagen` o la del evento |
-| `vestimenta` | `cintas` | Título (`titulo`) y tipo (`subtitulo`, en caligrafía); columnas DAMAS (`lista_mujer`) y CABALLEROS (`lista_hombre`); rótulo de los colores = las líneas de `restricciones` («Colores reservados para ella», «Evitar el rosa y sus tonalidades»; sin ellas, «Colores sugeridos»); una barra con un listón de punta en V por cada color de `colores` (bajan escalonados al entrar a la vista); nota (`texto`) y botón `boton` («Ver detalles») si hay `enlace`. Con «menos movimiento» ya cuelgan |
+| `vestimenta` | `cintas` | Título (`titulo`) y tipo (`subtitulo`, en caligrafía); columnas DAMAS (`lista_mujer`) y CABALLEROS (`lista_hombre`); rótulo de los colores = las líneas de `restricciones` («Colores reservados para ella», «Evitar el rosa y sus tonalidades»; sin ellas, «Colores sugeridos»); una barra con un listón de punta en V por cada color de `colores` (bajan escalonados al entrar a la vista); nota (`texto`) y botón `boton` («Ver detalles») si hay `enlace`. Con «menos movimiento» ya cuelgan. `iconos` = `SI` pone un vestido de gala sobre DAMAS y un traje con moño sobre CABALLEROS (dibujo de línea en `--color-oro`, entran escalonados) |
 | `mesa_regalos` | `joyero` | Joyero de terciopelo sobre seda que se abre al entrar a la vista (dibujado; o fotos en `imagen_joyero_cerrado` e `imagen_joyero_abierto`), con `titulo`, `texto` y el botón `boton` («Datos bancarios»). Debajo, cada tienda y la transferencia son una tarjeta de papel de barba que gira al tocarla; los datos bancarios solo llegan en enlaces personales |
 | `cierre` | `liston` | Foto a sangre (`imagen`, o la de la foto principal) con velo oscuro, `titulo` en serif grande y `texto` en versalitas; un listón de satén baja por la izquierda y se ata un moño |
 | `itinerario` | `hilo` | Hilo vertical con un punto de oro rosa por momento: la hora en serif y la actividad en versalitas |
-| `sin_ninos`, `cuenta_regresiva`, `hospedaje`, `dedicatoria`, `lluvia_sobres` | `deckle` | Piel de papel de barba: ramita de gypsophila en la esquina, título en serif y filete; en hospedaje, cada hotel es una hoja apilada con foto, nota, dirección y botón al mapa; en la lluvia de sobres, el sobre en oro rosa y el texto en serif (la cuenta, si la hay, en una hoja más clara). El clima y la playlist toman la misma piel con `pagina,,tarjeta` = `deckle` |
+| `sin_ninos`, `cuenta_regresiva`, `hospedaje`, `dedicatoria`, `lluvia_sobres` | `deckle` | Piel de papel de barba: ramita de gypsophila en la esquina (`pagina,,ramita,ninguna` la quita), título en serif y filete; en hospedaje, cada hotel es una hoja apilada con foto, nota, dirección y botón al mapa; en la lluvia de sobres, el sobre en oro rosa y el texto en serif (la cuenta, si la hay, en una hoja más clara). El clima y la playlist toman la misma piel con `pagina,,tarjeta` = `deckle` |
 
 Opción `tarjeta` (`pagina,,tarjeta` o `<sección>,,tarjeta`): `deckle` (papel de barba), `troquel` o `ninguna`. **`troquel`** es una tarjeta de doble capa: en cada esquina un recorte cóncavo de tamaño fijo (`--troquel-notch`, 1.1 rem), lados rectos y una orilla de color (`--troquel-rim`, 0.55 rem; `--troquel-rim-color`, por defecto `--color-primary-soft`) por dentro del papel; la sombra es interior (`--troquel-shade`) porque la máscara se lleva la de afuera; con `filete` la línea queda dentro de la orilla. Las piezas internas de las variantes llevan la clase `.paper-card` (deckle por defecto, troquel si la página lo pide; `.paper-deckle` es un alias que siempre es deckle).
 

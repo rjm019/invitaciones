@@ -26,7 +26,7 @@ final class InvitationConfigBuilder
 
     private const MUSIC_SOURCES = ['archivo' => 'file', 'mp3' => 'file', 'file' => 'file', 'spotify' => 'spotify'];
 
-    private const BACKGROUND_FIT = ['cubrir' => 'cover', 'cover' => 'cover', 'mosaico' => 'tile', 'tile' => 'tile'];
+    private const BACKGROUND_FIT = ['cubrir' => 'cover', 'cover' => 'cover', 'mosaico' => 'tile', 'tile' => 'tile', 'completa' => 'contain', 'contain' => 'contain'];
 
     /** Límites de las listas nuevas (vestimenta, historia, información). */
     private const MAX_RESTRICTIONS = 6;
@@ -420,7 +420,7 @@ final class InvitationConfigBuilder
 
         $fit = Normalizer::key($f['fondo_ajuste'] ?? '');
         if ($fit !== '' && ! isset(self::BACKGROUND_FIT[$fit])) {
-            $this->error($id, null, 'fondo_ajuste', "'{$fit}' no existe (usa cubrir o mosaico)");
+            $this->error($id, null, 'fondo_ajuste', "'{$fit}' no existe (usa cubrir, mosaico o completa)");
         }
 
         $background = array_filter([
@@ -451,6 +451,9 @@ final class InvitationConfigBuilder
         ], fn ($v) => $v !== null);
 
         $entry['key'] = $id;
+        if (Normalizer::key($f['alto'] ?? '') === 'pantalla') {
+            $entry['height'] = 'screen';
+        }
         $group = strtolower(trim($f['pliego'] ?? ''));
         if ($group !== '') {
             if (in_array($group, $this->sheetIds, true)) {
@@ -466,6 +469,20 @@ final class InvitationConfigBuilder
         $frame = $this->frame($id, $f['marco'] ?? '', $media);
         if ($frame !== null) {
             $entry['frame'] = $frame;
+        }
+        // Tira de adorno montada sobre la división de arriba (imagen de la media).
+        $ornamentKey = Normalizer::key($f['adorno_arriba'] ?? '');
+        if ($ornamentKey !== '' && $ornamentKey !== 'ninguna' && $ornamentKey !== 'ninguno') {
+            $ornament = $this->media($f['adorno_arriba'], $media);
+            if ($ornament !== null) {
+                $entry['top_ornament'] = $ornament;
+            }
+        }
+        if ($kind === 'fecha' && Normalizer::key($f['cuenta'] ?? '') === 'no') {
+            $entry['countdown'] = false;
+        }
+        if ($kind === 'vestimenta' && Normalizer::yes($f['iconos'] ?? '')) {
+            $entry['icons'] = true;
         }
         $colors = $this->sectionColors($id, $f);
         if ($colors !== []) {
@@ -1455,6 +1472,21 @@ final class InvitationConfigBuilder
         }
         if (Normalizer::yes($page['difuminar'] ?? '')) {
             $out['blend'] = true;
+        }
+        if (Normalizer::yes($page['derecho'] ?? '')) {
+            $out['straight'] = true;
+        }
+        if (Normalizer::yes($page['petalos'] ?? '')) {
+            $out['petals'] = true;
+        }
+        $sprigKey = Normalizer::key($page['ramita'] ?? '');
+        if ($sprigKey === 'ninguna' || $sprigKey === 'ninguno') {
+            $out['sprig'] = 'none';
+        } elseif ($sprigKey !== '') {
+            $sprig = $this->media($page['ramita'], $media);
+            if ($sprig !== null) {
+                $out['sprig'] = $sprig;
+            }
         }
         $tile = $this->tileSize($page['fondo_mosaico'] ?? '');
         if ($tile !== null) {

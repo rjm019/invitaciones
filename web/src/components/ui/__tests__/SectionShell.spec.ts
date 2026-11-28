@@ -460,3 +460,10 @@ describe('SectionShell marco', () => {
     expect(img.find('.section__frame').attributes('style')).toContain('/media/x/m.webp')
   })
 })
+
+describe('SectionShell: pantalla completa', () => {
+  it('height screen pone section--screen; sin él no', () => {
+    expect(render({ height: 'screen' }).find('section').classes()).toContain('section--screen')
+    expect(render({}).find('section').classes()).not.toContain('section--screen')
+  })
+})

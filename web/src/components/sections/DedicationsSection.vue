@@ -23,6 +23,10 @@ import type { ResolvedSection } from '@/types/event'
 const props = defineProps<{ section: ResolvedSection }>()
 const context = useInvitation()
 const celebration = useCelebration()
+// Estampilla propia (ranura `stamp`): la piel `postal` la pinta en lugar de la de siempre.
+const stampStyle = computed(() =>
+  props.section.decor.stamp ? { '--postal-stamp': `url("${props.section.decor.stamp}")` } : undefined,
+)
 const sent = computed(() => context?.invitation.value?.dedication ?? null)
 
 // Muro (opción `muro` de la sección): las dedicatorias recibidas, nombre y mensaje. Se
@@ -85,7 +89,7 @@ async function send() {
 </script>
 
 <template>
-  <div class="dedication">
+  <div class="dedication" :style="stampStyle" :data-stamp="section.decor.stamp ? '' : undefined">
     <img
       v-if="section.decor.divider"
       :src="section.decor.divider"

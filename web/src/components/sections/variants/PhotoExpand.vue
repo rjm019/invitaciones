@@ -51,7 +51,7 @@ function paint() {
   const t = ease(clamp(p / 0.85))
   const scale = START_SCALE + (1 - START_SCALE) * t
   const tilt = START_TILT * (1 - ease(clamp(p / 0.5)))
-  frame.value.style.transform = `rotate(${tilt}deg) scale(${scale})`
+  frame.value.style.transform = `rotate(calc(${tilt}deg * var(--tilt-scale, 1))) scale(${scale})`
   if (border.value) border.value.style.opacity = String(1 - ease(clamp((p - 0.55) / 0.35)))
   if (caption.value) caption.value.style.opacity = String(ease(clamp((p - 0.8) / 0.2)))
 }
@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   /* arranque: polaroid chica y girada (el script la va enderezando y creciendo) */
-  transform: rotate(-7deg) scale(0.62);
+  transform: rotate(calc(-7deg * var(--tilt-scale, 1))) scale(0.62);
   transform-origin: 50% 50%;
   background: #000;
   will-change: transform;

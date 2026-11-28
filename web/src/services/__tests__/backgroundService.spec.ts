@@ -27,6 +27,14 @@ describe('backgroundVars', () => {
     expect(backgroundVars({ image: 'no-existe.webp', fit: 'tile' }, resolve)).toEqual({})
   })
 
+  it('completa (contain) muestra la imagen entera sin repetirla', () => {
+    expect(backgroundVars({ image: 'toile.webp', fit: 'contain' }, resolve)).toEqual({
+      '--section-bg-image': 'url("http://api/media/x/toile.webp")',
+      '--section-bg-size': 'contain',
+      '--section-bg-repeat': 'no-repeat',
+    })
+  })
+
   it('sirve también para el fondo de toda la página', () => {
     expect(backgroundVars({ color: 'bg' }, resolve, '--page')).toEqual({
       '--page-bg-color': 'var(--color-bg)',

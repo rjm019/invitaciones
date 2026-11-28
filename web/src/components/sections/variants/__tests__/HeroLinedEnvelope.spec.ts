@@ -17,9 +17,9 @@ function reduceMotion(on: boolean): void {
   }))
 }
 
-function render(preview: PreviewOptions | null) {
+function render(preview: PreviewOptions | null, decor: Record<string, string | null> = {}) {
   const section = {
-    decor: {},
+    decor,
     button: 'Toca para abrir',
     title: 'Acompáñame a celebrar',
     subtitle: 'Mis XV años',
@@ -53,14 +53,34 @@ describe('portada sobre-forro', () => {
     vi.useRealTimers()
   })
 
-  it('cerrado: sobre con solapa, lacre y rótulo', () => {
+  it('cerrado: sobre con solapa, bolsa, solapa de abajo, lacre y rótulo; sin cinta ni moño', () => {
     reduceMotion(false)
     const wrapper = render(null)
     expect(wrapper.find('.rn').classes()).toContain('rn--closed')
-    for (const part of ['.rn__flap', '.rn__lining', '.rn__seal', '.rn__hint']) {
+    for (const part of ['.rn__flap', '.rn__pocket', '.rn__bottom', '.rn__flap-shade', '.rn__lining', '.rn__seal', '.rn__hint']) {
       expect(wrapper.find(part).exists(), part).toBe(true)
     }
+    for (const gone of ['.rn__tie', '.rn__band', '.rn__bow', '[data-thread-start]']) {
+      expect(wrapper.find(gone).exists(), gone).toBe(false)
+    }
     expect(wrapper.find('.rn__hint').text()).toBe('Toca para abrir')
+  })
+
+  it('el lacre: la imagen de la ranura `seal`; sin ella, el WaxSeal', () => {
+    reduceMotion(false)
+    const own = render(null, { seal: '/media/sello.webp' })
+    expect(own.find('.rn__seal img').attributes('src')).toBe('/media/sello.webp')
+    expect(own.find('.rn__seal svg').exists()).toBe(false)
+    const fallback = render(null)
+    expect(fallback.find('.rn__seal img').exists()).toBe(false)
+    expect(fallback.find('.rn__seal svg').exists()).toBe(true)
+  })
+
+  it('sin forro con `lining` null: por dentro, el mismo papel', () => {
+    reduceMotion(false)
+    const wrapper = render(null, { lining: null })
+    expect(wrapper.find('.rn__lining').exists()).toBe(false)
+    expect(wrapper.find('.rn__stage').attributes('style') ?? '').not.toContain('--rn-lining')
   })
 
   it('al tocar: suena la música y pasa de closed a opening y luego a open', async () => {

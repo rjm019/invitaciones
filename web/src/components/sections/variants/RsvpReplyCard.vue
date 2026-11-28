@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import RsvpSection from '@/components/sections/RsvpSection.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
+import { decorOr } from '@/services/decorService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -10,12 +12,18 @@ import type { ResolvedSection } from '@/types/event'
  * tarjeta que se devuelve en su sobre. Los campos van sin caja: solo una línea, como en una
  * tarjeta para llenar a mano.
  */
-defineProps<{ section: ResolvedSection }>()
+const props = defineProps<{ section: ResolvedSection }>()
+
+// Lacre en foto (ranura `seal`, fondo transparente): reemplaza al lacre dibujado.
+const sealImage = computed(() => decorOr(props.section.decor, 'seal', null))
 </script>
 
 <template>
   <div class="rr">
-    <WaxSeal class="rr__seal" tone="burgundy" size="3.6rem" seed="respuesta" />
+    <span v-if="sealImage" class="rr__seal"
+      ><img :src="sealImage" alt="" class="rr__seal-img"
+    /></span>
+    <WaxSeal v-else class="rr__seal" tone="burgundy" size="3.6rem" seed="respuesta" />
     <div class="rr__card paper-notched" data-fillet="burgundy">
       <RsvpSection :section="section" />
     </div>
@@ -36,6 +44,14 @@ defineProps<{ section: ResolvedSection }>()
   top: 0;
   z-index: 1;
   transform: translateX(-50%);
+}
+.rr__seal-img {
+  display: block;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 3px 6px rgb(60 30 40 / 0.3);
 }
 .rr__card {
   padding: 2.8rem 1.5rem 2rem;

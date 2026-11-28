@@ -75,4 +75,36 @@ describe('momentDrawing', () => {
     expect(momentDrawing(undefined, 'Pastel')).toBe('pastel')
     expect(momentDrawing(undefined, 'Algo raro')).toBe('corazon')
   })
+  it('los dibujos de XV salen por su ícono o por sus palabras', () => {
+    expect(momentDrawing('crown')).toBe('tiara')
+    expect(momentDrawing('dress')).toBe('vestido')
+    expect(momentDrawing('tuxedo')).toBe('traje')
+    expect(momentDrawing('shoe')).toBe('zapatilla')
+    expect(momentDrawing('disco')).toBe('bola_disco')
+    expect(momentDrawing(undefined, 'Coronación')).toBe('tiara')
+    expect(momentDrawing(undefined, 'Entrega de la tiara')).toBe('tiara')
+    expect(momentDrawing(undefined, 'Cambio de zapatilla')).toBe('zapatilla')
+    expect(momentDrawing(undefined, 'Cambio de vestido')).toBe('vestido')
+    expect(momentDrawing(undefined, 'Bola disco')).toBe('bola_disco')
+    expect(momentDrawing(undefined, 'Discoteca')).toBe('bola_disco')
+  })
+
+  it('lo de antes no cambia con los dibujos de XV', () => {
+    expect(momentDrawing(undefined, 'Vals')).toBe('pareja')
+    expect(momentDrawing(undefined, 'Fiesta')).toBe('musica')
+    expect(momentDrawing('disco-ball')).toBe('musica')
+    expect(engravedIcon('crown', 'Coronación')).toBe('corazon')
+    expect(engravedIcon(undefined, 'Cambio de zapatilla')).toBe('corazon')
+  })
+
+  it('cada dibujo de XV es de línea y se traza en 4 o 5 piezas', () => {
+    for (const key of ['tiara', 'vestido', 'traje', 'zapatilla', 'bola_disco'] as const) {
+      const drawing = ENGRAVED_ICONS[key]
+      const pieces = drawing.match(/<g\b.*?<\/g>|<(path|circle|ellipse)\b[^>]*\/>/g) ?? []
+      expect(pieces.join(''), key).toBe(drawing)
+      expect(pieces.length, key).toBeGreaterThanOrEqual(4)
+      expect(pieces.length, key).toBeLessThanOrEqual(5)
+      expect(drawing, key).not.toMatch(/fill="(?!none)/)
+    }
+  })
 })

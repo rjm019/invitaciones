@@ -24,6 +24,10 @@ export function backgroundVars(
     if (background.fit === 'tile') {
       vars[`${prefix}-bg-size`] = 'var(--bg-tile-size) auto'
       vars[`${prefix}-bg-repeat`] = 'repeat'
+    } else if (background.fit === 'contain') {
+      // Completa: la imagen entera, sin recortar (centrada).
+      vars[`${prefix}-bg-size`] = 'contain'
+      vars[`${prefix}-bg-repeat`] = 'no-repeat'
     }
   }
 

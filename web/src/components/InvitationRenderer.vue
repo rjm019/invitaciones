@@ -6,6 +6,7 @@ import DeadlineNotice from '@/components/ui/DeadlineNotice.vue'
 import DemoRibbon from '@/components/ui/DemoRibbon.vue'
 import FloatingDecor from '@/components/ui/FloatingDecor.vue'
 import FoilConfetti from '@/components/ui/FoilConfetti.vue'
+import PetalDrift from '@/components/ui/PetalDrift.vue'
 import InvitationFooter from '@/components/ui/InvitationFooter.vue'
 import MiniPlayer from '@/components/ui/MiniPlayer.vue'
 import PaperSheetGroup from '@/components/ui/PaperSheetGroup.vue'
@@ -144,12 +145,20 @@ const pageStyle = computed(() => {
     vars['--page-tile'] = `${tile}px auto`
     vars['--page-tile-repeat'] = 'repeat'
   }
+  // La ramita de flores (adorno): la de la media de la invitación; `none` la quita por CSS.
+  const sprig = props.event.page?.sprig
+  if (sprig && sprig !== 'none') {
+    const url = resolveAsset.value(sprig)
+    if (url) vars['--sprig-image'] = `url("${url.replace(/"/g, '%22')}")`
+  }
   return vars
 })
 // Las mariposas que flotan y cruzan (o el confeti): del tema, salvo que la invitación las apague.
 const decorOn = computed(() => props.event.page?.decor !== false)
 // El confeti: el del tema, o el que la invitación enciende o apaga en su página.
 const confettiOn = computed(() => props.event.page?.confetti ?? !!theme.value?.confetti)
+// Pétalos sutiles que caen por toda la invitación (solo si la página los enciende).
+const petalsOn = computed(() => props.event.page?.petals === true)
 /**
  * Detalles de diseño de toda la invitación (lo que elige la página o, si no, lo del tema),
  * como data-* en .invitation: el estilo de los botones (effects/buttons.css), los títulos
@@ -173,6 +182,8 @@ const designAttrs = computed(() => {
     'data-fillet': fillet && fillet !== 'none' ? fillet : undefined,
     'data-card': card && card !== 'none' ? card : undefined,
     'data-pattern': pattern && pattern !== 'none' ? pattern : undefined,
+    'data-straight': p?.straight ? '' : undefined,
+    'data-sprig': p?.sprig === 'none' ? 'none' : undefined,
     'data-relief': (p?.relief ?? theme.value?.relief) ? '' : undefined,
   }
 })
@@ -311,6 +322,7 @@ onBeforeUnmount(() => revert?.())
         :count="theme?.confetti?.count"
         :seed="event.slug"
       />
+      <PetalDrift v-if="complete && decorOn && petalsOn && !reduced" :seed="event.slug" />
       <main class="invitation__grid" :class="{ 'invitation__grid--thread': threadOn }">
         <RibbonThread v-if="threadOn" :initials="heroInitials" />
         <template v-for="(run, r) in runs" :key="run.sections[0].id">

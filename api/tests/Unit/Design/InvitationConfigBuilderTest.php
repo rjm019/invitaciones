@@ -745,4 +745,72 @@ class InvitationConfigBuilderTest extends TestCase
             $this->assertContains($key, $keys);
         }
     }
+
+    public function test_straight_sprig_fit_height_and_seal_travel_and_are_opt_in(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('frase', ['texto' => 'Hola', 'fondo' => 'salon.webp', 'fondo_ajuste' => 'completa', 'alto' => 'pantalla']),
+            new DesignSection('bendicion', ['texto' => 'Hola', 'imagen_lacre' => 'salon.webp']),
+        ]);
+        $design->page = ['derecho' => 'SI', 'ramita' => 'salon.webp'];
+        $result = $this->build($design);
+        $config = $result->config;
+        $this->assertSame([], $result->errors());
+        $this->assertTrue($config['page']['straight']);
+        $this->assertSame(self::MEDIA['salon.webp'], $config['page']['sprig']);
+        $this->assertSame('contain', $config['sections'][0]['background']['fit']);
+        $this->assertSame('screen', $config['sections'][0]['height']);
+        $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][1]['decor']['seal']);
+
+        $none = $this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]);
+        $none->page = ['ramita' => 'ninguna'];
+        $this->assertSame('none', $this->build($none)->config['page']['sprig']);
+
+        $bad = $this->minimal([new DesignSection('frase', ['texto' => 'Hola', 'fondo_ajuste' => 'x'])]);
+        $result = $this->build($bad);
+        $this->assertStringContainsString('usa cubrir, mosaico o completa', json_encode($result->errors(), JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_without_straight_sprig_height_or_seal_the_config_is_identical_to_before(): void
+    {
+        $plain = $this->build($this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]))->config;
+        $empty = $this->minimal([new DesignSection('frase', ['texto' => 'Hola', 'alto' => '', 'fondo_ajuste' => ''])]);
+        $empty->page = ['derecho' => '', 'ramita' => ''];
+        $this->assertSame(json_encode($plain), json_encode($this->build($empty)->config));
+        $json = json_encode($plain);
+        foreach (['straight', 'sprig', 'height', 'seal'] as $word) {
+            $this->assertStringNotContainsString($word, $json);
+        }
+    }
+
+    public function test_petals_ornament_countdown_icons_and_stamp_travel_and_are_opt_in(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('fecha', ['cuenta' => 'NO', 'adorno_arriba' => 'salon.webp']),
+            new DesignSection('vestimenta', ['iconos' => 'SI']),
+            new DesignSection('dedicatoria', ['imagen_estampilla' => 'salon.webp']),
+            new DesignSection('confirmacion', ['imagen_lacre' => 'salon.webp']),
+        ]);
+        $design->page = ['petalos' => 'SI'];
+        $result = $this->build($design);
+        $config = $result->config;
+        $this->assertSame([], $result->errors());
+        $this->assertTrue($config['page']['petals']);
+        $this->assertFalse($config['sections'][0]['countdown']);
+        $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][0]['top_ornament']);
+        $this->assertTrue($config['sections'][1]['icons']);
+        $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][2]['decor']['stamp']);
+        $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][3]['decor']['seal']);
+
+        $plain = $this->build($this->minimal([new DesignSection('fecha', [])]))->config;
+        $empty = $this->minimal([new DesignSection('fecha', ['cuenta' => '', 'adorno_arriba' => 'ninguna'])]);
+        $empty->page = ['petalos' => ''];
+        $this->assertSame(json_encode($plain), json_encode($this->build($empty)->config));
+        $json = json_encode($plain);
+        foreach (['petals', 'countdown', 'top_ornament', 'icons'] as $word) {
+            $this->assertStringNotContainsString($word, $json);
+        }
+        $yes = $this->minimal([new DesignSection('fecha', ['cuenta' => 'SI'])]);
+        $this->assertStringNotContainsString('countdown', json_encode($this->build($yes)->config));
+    }
 }

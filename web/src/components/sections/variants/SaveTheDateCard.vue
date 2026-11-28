@@ -69,7 +69,7 @@ const calendarUrl = computed(() =>
           </p>
         </template>
         <ul
-          v-if="!left.isOver"
+          v-if="!left.isOver && section.countdown !== false"
           class="sc__count"
           role="timer"
           :aria-label="`Faltan ${left.days} días`"

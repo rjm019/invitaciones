@@ -125,10 +125,12 @@ const classes = computed(() => [
     'section--blend': blend.value,
     [`section--edge-${props.section.edge}`]: blend.value && !!props.section.edge,
     [`section--bg-${bgToken.value}`]: !!bgToken.value,
+    'section--screen': props.section.height === 'screen',
     'section--has-bg': hasImage.value || hasColor.value,
     'section--sticky-bg': hasImage.value && props.section.background?.attachment === 'sticky',
     'section--has-layers': layers.value.length > 0,
     'section--canvas': hasCanvas(canvas.value),
+    'section--ornamented': !!ornamentUrl.value,
     // Con colores propios, los tokens que se calculan desde otros (degradados, sombras) se
     // vuelven a calcular aquí (ver tokens.css).
     'section--recolored': recolored.value,
@@ -140,6 +142,11 @@ const frameUrl = computed(() => {
   if (!f) return null
   return f === 'peonias' ? peoniasUrl : f
 })
+// Tira de adorno sobre la división de arriba (imagen repetida a lo ancho, montada sobre ella).
+const ornamentUrl = computed(() => props.section.top_ornament || null)
+const ornamentStyle = computed(() =>
+  ornamentUrl.value ? { '--ornament-src': `url("${ornamentUrl.value.replace(/"/g, '%22')}")` } : {},
+)
 const frameStyle = computed(() => (frameUrl.value ? { '--frame-src': `url("${frameUrl.value}")` } : {}))
 </script>
 
@@ -173,6 +180,14 @@ const frameStyle = computed(() => (frameUrl.value ? { '--frame-src': `url("${fra
       <div v-if="hasImage" class="section__bg" aria-hidden="true" />
       <div v-if="hasOverlay" class="section__overlay" aria-hidden="true" />
     </template>
+    <!-- Fuera de las capas con máscara (hoja, fondo, sombra): la orilla difuminada no la recorta. -->
+    <div
+      v-if="ornamentUrl"
+      class="section__ornament"
+      :class="{ 'is-in': entered }"
+      :style="ornamentStyle"
+      aria-hidden="true"
+    />
     <div v-if="frameUrl" class="section__frame frame-layer" :style="frameStyle" aria-hidden="true" />
     <!-- cambio de color: tonos del tema que aparecen y se van sobre el fondo -->
     <div v-if="section.effects.includes('color-shift')" class="section__tint" aria-hidden="true">
@@ -240,6 +255,49 @@ const frameStyle = computed(() => (frameUrl.value ? { '--frame-src': `url("${fra
 /* Sin panel (portada): su contenido es lo que se ve; el espacio lo pone la página. */
 .section--bare {
   padding-block: 0;
+}
+/* Pantalla completa: la sección mide el alto de la pantalla y su contenido queda al centro. */
+.section--screen {
+  min-height: 100svh;
+  align-content: center;
+}
+/*
+ * Adorno sobre la división de arriba: la mitad queda encima de la sección anterior. Sin
+ * recibir toques; entra suave una vez (opacity y translateY).
+ */
+.section__ornament {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: var(--ornament-h, clamp(4.6rem, 24vw, 8rem));
+  background: var(--ornament-src) center / auto 100% repeat-x;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(-50% + 0.8rem));
+  transition:
+    opacity calc(0.9s * var(--motion-scale)) ease,
+    transform calc(0.9s * var(--motion-scale)) ease;
+}
+.section__ornament.is-in {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+/* Con adorno, la sección no recorta su orilla (si no, perdería la mitad que sube). */
+.section--ornamented:is(.section--panel, .section--canvas, .section--has-bg) {
+  overflow: visible;
+}
+/* En una franja, el fondo lo recorta su hoja: una foto con acercamiento no se sale. */
+.section--ornamented .section__sheet {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section__ornament {
+    transition: none;
+    opacity: 1;
+    transform: translateY(-50%);
+  }
 }
 /* Con lienzo, nada se sale de la sección: se recorta en su orilla. */
 .section--canvas {

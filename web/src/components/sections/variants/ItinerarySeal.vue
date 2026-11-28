@@ -6,6 +6,7 @@ import { useEvent } from '@/composables/useEvent'
 import { useLiveItinerary } from '@/composables/useLiveItinerary'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useTimelineProgress } from '@/composables/useTimelineProgress'
+import { decorOr } from '@/services/decorService'
 import { time12h } from '@/services/dateFormatService'
 import { ENGRAVED_ICONS, momentDrawing } from '@/services/engravedIconService'
 import type { ResolvedSection } from '@/types/event'
@@ -20,6 +21,8 @@ import type { ResolvedSection } from '@/types/event'
  * nudo se tiñe, el texto se asienta y el dibujo se traza parte por parte. Sin ese efecto o
  * con menos movimiento todo se ve encendido y el lacre descansa al pie. Con "en vivo", el día
  * del evento marca "Ahora" y atenúa lo pasado (como los demás itinerarios). Solo tokens.
+ * La ranura `lacre` (`imagen_lacre`: una foto de lacre con fondo transparente) cambia el lacre
+ * dibujado por esa foto.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event } = useEvent()
@@ -27,6 +30,7 @@ const reduced = useReducedMotion()
 
 const items = computed(() => event.value.itinerary)
 const title = computed(() => props.section.title ?? 'Itinerario')
+const sealImage = computed(() => decorOr(props.section.decor, 'seal', null))
 const { live } = useLiveItinerary(
   () => items.value,
   () => event.value.starts_at,
@@ -65,7 +69,8 @@ const travelerStyle = computed(() => ({ transform: `translateY(${fill.value * 10
       </span>
       <span class="isl__traveler" :style="travelerStyle" aria-hidden="true">
         <span class="isl__seal">
-          <WaxSeal size="2.7rem" tone="burgundy" :seed="`${section.id}-sello`" />
+          <img v-if="sealImage" :src="sealImage" alt="" class="isl__seal-img" />
+          <WaxSeal v-else size="2.7rem" tone="burgundy" :seed="`${section.id}-sello`" />
         </span>
       </span>
 
@@ -193,6 +198,16 @@ const travelerStyle = computed(() => ({ transform: `translateY(${fill.value * 10
 .isl__seal :deep(.seal) {
   display: block;
 }
+/* el lacre en foto: redondo, con su sombra de contacto (sin filtros) */
+.isl__seal-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.18),
+    0 3px 7px rgb(60 30 20 / 0.24);
+}
 
 .isl__stop {
   grid-column: 1 / -1;
@@ -261,7 +276,8 @@ const travelerStyle = computed(() => ({ transform: `translateY(${fill.value * 10
 .isl__art {
   grid-row: 1;
   display: block;
-  width: clamp(2.4rem, 11cqi, 3.1rem);
+  /* el dibujo crece con la actividad (`actividad_tamano`) */
+  width: calc(clamp(2.4rem, 11cqi, 3.1rem) * var(--t-activity-size, 1));
   color: var(--color-text);
 }
 .is-left .isl__text {

@@ -99,24 +99,30 @@
 /*
  * Dedicatoria "postal": una postal de correo aéreo (orilla de rayas), con su timbre de la
  * Estatua de la Libertad y renglones para escribir. En papel claro (el color "papel") y
- * tinta, aunque la sección sea de noche.
+ * tinta, aunque la sección sea de noche. El tema puede cambiar la tinta (`--postal-ink`,
+ * `--postal-ink-soft`), las rayas (`--postal-stripe-a`, `-b`) y el botón (`--postal-button`);
+ * con `imagen_estampilla`, el timbre lleva esa imagen (`--postal-stamp`).
  */
 .section.section--dedications--postal .dedication {
-  --color-text: #17181b;
-  --color-primary: #33363c;
-  --color-primary-strong: #16171a;
-  --color-primary-soft: #8d929a;
+  /* La tinta: la de Nueva York, salvo que el tema traiga la suya (`--postal-ink`, `-soft`). */
+  --color-text: var(--postal-ink, #17181b);
+  --color-primary: var(--postal-ink, #33363c);
+  --color-primary-strong: var(--postal-ink, #16171a);
+  --color-primary-soft: var(--postal-ink-soft, #8d929a);
   --color-surface: transparent;
-  --button-gradient: linear-gradient(180deg, #5b5f66 0%, #2b2d32 55%, #16171a 100%);
+  --button-gradient: var(
+    --postal-button,
+    linear-gradient(180deg, #5b5f66 0%, #2b2d32 55%, #16171a 100%)
+  );
   position: relative;
   max-width: 25rem;
   padding: 1.7rem 1.5rem 1.5rem;
   border: 0.6rem solid transparent;
   border-image: repeating-linear-gradient(
       135deg,
-      #16171a 0 0.8rem,
+      var(--postal-stripe-a, #16171a) 0 0.8rem,
       var(--color-paper) 0.8rem 1.25rem,
-      var(--root-primary) 1.25rem 2.05rem,
+      var(--postal-stripe-b, var(--root-primary)) 1.25rem 2.05rem,
       var(--color-paper) 2.05rem 2.5rem
     )
     12;
@@ -128,7 +134,8 @@
   justify-items: start;
   box-shadow: 0 1.2rem 2.4rem rgb(0 0 0 / 0.45);
 }
-/* El timbre: orilla dentada y la estatua; encima, el matasellos. */
+/* El timbre: orilla dentada y la estatua; encima, el matasellos. Con estampilla propia
+   (`--postal-stamp`), la imagen va a color dentro del timbre. */
 .section.section--dedications--postal .dedication::before,
 .section.section--dedications--postal .dedication::after {
   content: '';
@@ -139,7 +146,7 @@
   height: 4.1rem;
 }
 .section.section--dedications--postal .dedication::before {
-  background: #16171a;
+  background: var(--postal-stripe-a, #16171a);
   -webkit-mask:
     radial-gradient(circle, transparent 0.16rem, #000 0.18rem) -0.27rem -0.27rem / 0.55rem 0.55rem
       round,
@@ -153,6 +160,15 @@
   background: var(--root-primary);
   -webkit-mask: url('../../../themes/_shared/assets/estatua.svg') center 70% / auto 78% no-repeat;
   mask: url('../../../themes/_shared/assets/estatua.svg') center 70% / auto 78% no-repeat;
+}
+.section.section--dedications--postal .dedication[data-stamp]::after {
+  background: var(--postal-stamp) center / cover no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2.8rem;
+  height: 3.6rem;
 }
 .section.section--dedications--postal .dedication__divider {
   display: none;
@@ -1040,7 +1056,7 @@
   z-index: 1;
   width: 8.5rem;
   aspect-ratio: 160 / 126;
-  background: url('../../../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+  background: var(--sprig-image) center / contain no-repeat;
   pointer-events: none;
 }
 .section.section--rsvp--deckle .rsvp__card {
@@ -1139,7 +1155,7 @@
   z-index: 1;
   width: 5.4rem;
   aspect-ratio: 160 / 126;
-  background: url('../../../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+  background: var(--sprig-image) center / contain no-repeat;
   pointer-events: none;
 }
 .section.section--no-kids--deckle .no-kids__title,
@@ -1213,11 +1229,16 @@
 .section.section--countdown--deckle .countdown__label {
   font-family: var(--t-units-font, var(--font-caps));
   font-size: calc(0.62rem * var(--t-units-size, 1));
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   color: var(--t-units-color, var(--color-oro, var(--color-primary)));
+}
+/* Que los cuatro números quepan también en una hoja angosta (pliego): el tamaño sigue al ancho. */
+.section.section--countdown--deckle .countdown__unit {
+  min-width: 0;
 }
 .section.section--countdown--deckle .countdown__number,
 .section.section--countdown--deckle .countdown__colon {
+  font-size: calc(clamp(1.9rem, 11.5cqi, 3.4rem) * var(--t-digits-size, 1));
   color: var(--t-digits-color, var(--color-text));
 }
 
@@ -1264,10 +1285,10 @@
   padding: 1.5rem 1.2rem 1.7rem;
   background: var(--color-panel-pearl, var(--color-surface));
   box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.22);
-  transform: rotate(-0.5deg);
+  transform: rotate(calc(-0.5deg * var(--tilt-scale, 1)));
 }
 .section.section--hotels--deckle .hotels__card:nth-child(even) {
-  transform: rotate(0.6deg);
+  transform: rotate(calc(0.6deg * var(--tilt-scale, 1)));
 }
 .section.section--hotels--deckle .hotels__card::after {
   inset: 0.8rem;
@@ -1571,6 +1592,36 @@
 .section.section--gifts--etiqueta .tagf__button:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 3px;
+}
+/* Todo derecho: la etiqueta no se balancea. */
+.invitation[data-straight] .section.section--gifts--etiqueta .tagf.is-here .tagf__swing {
+  animation: none;
+}
+/* Todo derecho: los colgantes del hospedaje quedan quietos (tarjetas grandes: moverlas cuesta
+   capas) y el cordón no se mece: sube y baja apenas, sin girar. */
+.invitation[data-straight] .ny-hanger {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invitation[data-straight] .ny-rope__swing {
+    animation-name: straight-bob;
+  }
+}
+@keyframes straight-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.22rem);
+  }
+}
+/* Ramita de flores por defecto; la invitación puede cambiarla o quitarla (page.sprig). */
+.invitation {
+  --sprig-image: url('../../../themes/_shared/assets/gypsophila.svg');
+}
+.invitation[data-sprig='none'] {
+  --sprig-image: none;
 }
 @keyframes skin-tagf-sway {
   0% {

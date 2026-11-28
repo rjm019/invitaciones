@@ -45,6 +45,19 @@
   --panel-border: none;
 }
 
+/*
+ * La postal de la dedicatoria (diseño de Nueva York) en la paleta de seda: tinta y rayas
+ * ciruela y rosa viejo, y el botón del tema. Va en la sección para tomar los colores de la
+ * invitación (bloque "colores").
+ */
+:root[data-theme='seda'] .section--dedications--postal {
+  --postal-ink: var(--color-text);
+  --postal-ink-soft: var(--color-primary-soft);
+  --postal-stripe-a: var(--color-text);
+  --postal-stripe-b: var(--color-primary-soft);
+  --postal-button: var(--button-gradient);
+}
+
 /* Los rótulos en versalitas llevan mucho tracking. */
 :root[data-theme='seda'] .section--panel [data-text='subtitle'] {
   letter-spacing: 0.22em;

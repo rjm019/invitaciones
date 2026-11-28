@@ -98,8 +98,8 @@ function cardStyle(i: number) {
     zIndex: photos.value.length - pos,
     opacity: pos >= DECK_VISIBLE ? 0 : 1,
     transform: moving
-      ? `translate3d(${moving.x}px, 0, 0) rotate(${deckTilt(i) + moving.tilt}deg)`
-      : `translate3d(0, ${lift}rem, 0) rotate(${deckTilt(i)}deg) scale(${1 - Math.min(pos, DECK_VISIBLE) * 0.02})`,
+      ? `translate3d(${moving.x}px, 0, 0) rotate(calc(${deckTilt(i) + moving.tilt}deg * var(--tilt-scale, 1)))`
+      : `translate3d(0, ${lift}rem, 0) rotate(calc(${deckTilt(i)}deg * var(--tilt-scale, 1))) scale(${1 - Math.min(pos, DECK_VISIBLE) * 0.02})`,
     transition: moving ? 'none' : undefined,
   }
 }

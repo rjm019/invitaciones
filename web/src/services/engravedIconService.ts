@@ -19,6 +19,11 @@ export type EngravedIconKey =
   | 'pareja'
   | 'luna'
   | 'auto'
+  | 'tiara'
+  | 'vestido'
+  | 'traje'
+  | 'zapatilla'
+  | 'bola_disco'
 
 export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
   copa:
@@ -65,6 +70,36 @@ export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
   auto:
     '<path d="M5 32h38v-6l-5-2-4-8H17l-5 8-7 2Z"/><path d="M18 17.500v6.500h6v-7M27 17.500v6.500h6l-3.500-6.500" stroke-width="1"/>' +
     '<circle cx="14" cy="33" r="4"/><circle cx="34" cy="33" r="4"/><path d="M2 40h44" stroke-width="0.9"/>',
+  // Los de XV (itinerario `sello` y vestimenta `cintas`): tiara, vestido de gala, traje con
+  // moño, zapatilla y bola disco. Sin figura humana; de 4 a 5 piezas en orden de trazo.
+  tiara:
+    '<path d="M8 37Q24 30.500 40 37L39.200 40.500Q24 34.500 8.800 40.500Z"/>' +
+    '<path d="M9.500 36.300Q9.800 29.500 11.500 26.500Q15.500 28.500 17.500 19Q21.500 26.500 24 11.500Q26.500 26.500 30.500 19Q32.500 28.500 36.500 26.500Q38.200 29.500 38.500 36.300"/>' +
+    '<path d="M24 5l1.600 2.700-1.600 2.700-1.600-2.700ZM24 21.500c1.600 1.800 1.600 3.600 0 4.800c-1.600-1.200-1.600-3-0-4.800Z"/>' +
+    '<g stroke-width="0.9"><circle cx="17.500" cy="17.500" r="1.200"/><circle cx="30.500" cy="17.500" r="1.200"/><circle cx="11.500" cy="25" r="1"/><circle cx="36.500" cy="25" r="1"/></g>' +
+    '<g stroke-width="0.8"><circle cx="14" cy="36.800" r="0.7"/><circle cx="19" cy="35.900" r="0.7"/><circle cx="24" cy="35.600" r="0.7"/><circle cx="29" cy="35.900" r="0.7"/><circle cx="34" cy="36.800" r="0.7"/></g>',
+  vestido:
+    '<path d="M18.500 11Q21.300 9 24 12Q26.700 9 29.500 11C29 15 27.800 18.500 27.300 21.500H20.700C20.200 18.500 19 15 18.500 11Z"/>' +
+    '<path d="M20.700 21.500C16 27.500 10.500 34 7 41.500Q24 45.500 41 41.500C37.500 34 32 27.500 27.300 21.500"/>' +
+    '<path d="M24 22.500V43.400M22 22.500C19.200 28.500 16.600 35 15.500 42.800M26 22.500C28.800 28.500 31.400 35 32.500 42.800" stroke-width="0.9"/>' +
+    '<path d="M20.700 21.500Q24 23 27.300 21.500"/>' +
+    '<path d="M11 30l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6ZM37 30l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6Z" stroke-width="0.8"/>',
+  traje:
+    '<path d="M16.500 8.500L9 11.500Q7 12.300 7 14.500L8 41.500H40L41 14.500Q41 12.300 39 11.500L31.500 8.500"/>' +
+    '<path d="M16.500 8.500L19.500 17.500 16.500 20 24 31 31.500 20 28.500 17.500 31.500 8.500"/>' +
+    '<path d="M19.500 9Q24 11 28.500 9M19.500 9L22.500 13.500M28.500 9L25.500 13.500" stroke-width="0.9"/>' +
+    '<path d="M23 14.300L19.500 12.400V16.200ZM25 14.300L28.500 12.400V16.200Z"/>' +
+    '<g stroke-width="0.9"><circle cx="24" cy="14.300" r="1"/><circle cx="24" cy="35" r="0.9"/><circle cx="24" cy="38.500" r="0.9"/><path d="M30.500 27h5M24 41.500V31"/></g>',
+  zapatilla:
+    '<path d="M5 35.500C5 31.500 9 29.500 14 29.500C18 29.500 20 30.500 22.500 30.500C28 30.500 32.500 23 35.500 18C37.500 15 41 15 41.500 18.500L41 24"/>' +
+    '<path d="M5 35.500C5 37.500 7 38 10 38C16 38 20.500 36.500 25.500 33.500C30 30.500 34 27 37 25.500L41 24"/>' +
+    '<path d="M37.500 25.300L38 41.500H40L40.500 24.300"/>' +
+    '<path d="M16 30.200l-3.200-2.400v4.600ZM16 30.200l3.200-2.400v4.600Z" stroke-width="0.9"/>',
+  bola_disco:
+    '<path d="M24 3v9M20.500 3h7"/>' +
+    '<circle cx="24" cy="26" r="14"/>' +
+    '<g stroke-width="0.8"><path d="M14.700 15.500Q24 17.500 33.300 15.500M11 20.800Q24 23.500 37 20.800M10 26Q24 29 38 26M11 31.300Q24 34 37 31.300M14.700 36.500Q24 38.500 33.300 36.500"/><path d="M24 12V40"/><ellipse cx="24" cy="26" rx="5.500" ry="14"/><ellipse cx="24" cy="26" rx="10.500" ry="14"/></g>' +
+    '<path d="M40 6l.9 2.400 2.400.9-2.400.9-.9 2.400-.9-2.400-2.400-.9 2.400-.9ZM7.500 10l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6ZM42 37l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6Z" stroke-width="0.9"/>',
 }
 
 /** Nombres de Font Awesome (los del editor) → dibujo de grabado. */
@@ -150,13 +185,25 @@ const MOMENT_BY_ICON: Record<string, EngravedIconKey> = {
   'wand-magic-sparkles': 'luna',
   'people-pulling': 'pareja',
   'person-dress': 'pareja',
+  crown: 'tiara',
+  dress: 'vestido',
+  tuxedo: 'traje',
+  shoe: 'zapatilla',
+  disco: 'bola_disco',
 }
 
-/** Palabras que momentDrawing revisa antes que las del grabado: el baile, la noche y el traslado. */
+/**
+ * Palabras que momentDrawing revisa antes que las del grabado: el baile, la noche, el traslado
+ * y los momentos de XV (coronación, cambio de zapatilla, vestido, bola disco).
+ */
 const MOMENT_BY_WORD: [RegExp, EngravedIconKey][] = [
   [/baile|vals|bailar/, 'pareja'],
   [/tornaboda|fuegos|pirotecnia|despedida|luna/, 'luna'],
   [/traslado|transporte|camion|autobus|auto\b|coche|salida|llegada/, 'auto'],
+  [/tiara|corona|coronacion/, 'tiara'],
+  [/zapatilla/, 'zapatilla'],
+  [/vestido/, 'vestido'],
+  [/bola disco|discoteca/, 'bola_disco'],
 ]
 
 /**

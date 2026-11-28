@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import MonogramFlourish from '@/components/ui/MonogramFlourish.vue'
-import RibbonBow from '@/components/ui/RibbonBow.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useMonogram } from '@/composables/useMonogram'
@@ -12,22 +11,28 @@ import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { dateParts } from '@/services/dateFormatService'
 import { decorOr } from '@/services/decorService'
-import peoniasUrl from '@/themes/_shared/assets/peonias-marco.svg?url'
+import paperUrl from '@/themes/_shared/assets/papel-algodon.webp?url'
 import liningUrl from '@/themes/_shared/assets/toile-rosas.svg?url'
 import type { ResolvedSection } from '@/types/event'
 
 /**
- * Portada "sobre con forro" (`sobre-forro`): un sobre de color con la solapa cerrada en V y el
- * lacre en la punta, con el rótulo «Toca para abrir» (campo `boton`). Al tocar empieza la música
- * y: el lacre se desvanece, la solapa gira hacia arriba (rotateX, perspectiva propia) y deja ver
- * el forro (la ranura `forro` o el adorno `toile-rosas` pintado con `--color-primary` sobre
- * papel claro); la tarjeta sube del sobre y se acomoda DELANTE de él, centrada y derecha, con el sobre
- * centrado detrás. Cerrado, una cinta con moño (`RibbonBow solid`) ata el sobre. El forro es
- * la ranura `lining`, o el marco de la sección (peonías) a color, o el toile en máscara.
+ * Portada "sobre con forro" (`sobre-forro`): un sobre apaisado (3:2) de papel de algodón, del
+ * color `sobre` (`--color-envelope`), con la solapa en V cerrada y el lacre sobre la punta, solo,
+ * centrado en la pantalla y con el rótulo «Toca para abrir» (campo `boton`) debajo. Luz desde
+ * arriba: la solapa es lo más claro; bajo su orilla, una sombra suave; las orillas de las
+ * solapas llevan un brillo fino. El papel lleva la textura `papel-algodon` en mosaico.
  *
- * La tarjeta (`paper-card`; su forma la da la página) lleva, del config: `titulo`, `subtitulo`,
- * el monograma (`iniciales`; vacío, el del evento), el nombre de la festejada en script, la fecha
- * larga y la ciudad del salón. Solo transform y opacity. Con "menos movimiento" ya aparece abierta.
+ * El lacre es la imagen de la ranura `lacre` (`decor.seal`); si no viene, el `WaxSeal` del tema.
+ * El forro es la ranura `forro` (`decor.lining`, dibujo en máscara; sin ranura, el toile de
+ * rosas); con `imagen_forro,ninguna` no hay forro: por dentro el sobre es el mismo papel, un
+ * poco más oscuro.
+ *
+ * Al tocar empieza la música y: el lacre, la sombra de la solapa y el rótulo se desvanecen; la
+ * solapa gira hacia arriba sobre su bisagra; la tarjeta sube desde dentro de la bolsa y luego
+ * pasa al frente, centrada delante del sobre abierto. La tarjeta (`paper-card`) lleva, del
+ * config: `titulo`, `subtitulo`, el monograma (`iniciales`; vacío, el del evento), el nombre de la
+ * festejada en script, la fecha larga y la ciudad del salón. Solo transform y opacity, sin
+ * filtros. Con "menos movimiento" ya aparece abierta.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event } = useEvent()
@@ -45,16 +50,12 @@ const stage = ref<HTMLElement | null>(null)
 const settle = ref<number | null>(null)
 
 const decor = computed(() => props.section.decor)
-// Forro: la ranura `lining` (dibujo en máscara); si no viene, el marco de la sección (imagen
-// a color, p. ej. peonías); si tampoco, el toile de rosas en máscara.
-const frameLining = computed(() => {
-  if ('lining' in decor.value) return null
-  const f = props.section.frame
-  return f ? (f === 'peonias' ? peoniasUrl : f) : null
-})
-const lining = computed(() => frameLining.value ?? decorOr(decor.value, 'lining', liningUrl))
+const seal = computed(() => decorOr(decor.value, 'seal', null))
+const lining = computed(() => decorOr(decor.value, 'lining', liningUrl))
+const cssUrl = (u: string) => `url("${u.replace(/"/g, '%22')}")`
 const stageStyle = computed(() => ({
-  '--rn-lining': `url("${(lining.value ?? '').replace(/"/g, '%22')}")`,
+  '--rn-tex': cssUrl(paperUrl),
+  ...(lining.value ? { '--rn-lining': cssUrl(lining.value) } : {}),
   ...(settle.value !== null ? { '--rn-settle': `${settle.value}px` } : {}),
 }))
 
@@ -124,39 +125,43 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     <div
       ref="stage"
       class="rn__stage"
-      :class="{ 'is-settling': settle !== null, 'has-art-lining': !!frameLining }"
+      :class="{ 'is-settling': settle !== null }"
       :style="stageStyle"
       :data-open="phase === 'closed' ? '' : undefined"
       @click="open"
     >
-      <!-- El sobre: fondo, bolsa, solapa (con su forro) y lacre. -->
-      <div class="rn__env" aria-hidden="true">
-        <span class="rn__body"><span class="rn__lining" /></span>
-        <span class="rn__pocket" />
-        <div class="rn__flap">
+      <!-- El sobre: interior, solapa, tarjeta, bolsa (solapas laterales y de abajo) y lacre. -->
+      <div class="rn__env">
+        <span class="rn__body" aria-hidden="true"><span v-if="lining" class="rn__lining" /></span>
+        <div class="rn__flap" aria-hidden="true">
           <span class="rn__face rn__face--front" />
-          <span class="rn__face rn__face--back"><span class="rn__lining" /></span>
+          <span class="rn__face rn__face--back"><span v-if="lining" class="rn__lining" /></span>
         </div>
-        <!-- Donde nace el hilo conductor: la bolsa del sobre ya abierto. -->
-        <span v-if="phase === 'open'" class="rn__thread-start" data-thread-start />
-        <!-- Cerrado: una cinta de satén ata el sobre, con su moño y el lacre. -->
-        <span v-if="phase !== 'open'" class="rn__tie">
-          <span class="rn__band" />
-          <span class="rn__bow"><RibbonBow solid size="100%" /></span>
-        </span>
-        <span v-if="phase !== 'open'" class="rn__seal"
-          ><WaxSeal :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro"
-        /></span>
-      </div>
 
-      <!-- La tarjeta: guardada en el sobre hasta que sube y se pone delante. -->
-      <div class="rn__card paper-card" @animationend="onCardEnd">
-        <p v-if="section.title" class="rn__title" data-text="title">{{ section.title }}</p>
-        <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
-        <MonogramFlourish class="rn__monogram" :initials="section.initials" size="60%" decorative />
-        <h1 class="rn__name" data-text="name">{{ name }}</h1>
-        <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
-        <p v-if="city" class="rn__city" data-text="city">{{ city }}</p>
+        <!-- La tarjeta: guardada en la bolsa hasta que sube y se pone delante. -->
+        <div class="rn__card paper-card" @animationend="onCardEnd">
+          <p v-if="section.title" class="rn__title" data-text="title">{{ section.title }}</p>
+          <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
+          <MonogramFlourish class="rn__monogram" :initials="section.initials" size="50%" decorative />
+          <h1 class="rn__name" data-text="name">{{ name }}</h1>
+          <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
+          <p v-if="city" class="rn__city" data-text="city">{{ city }}</p>
+        </div>
+
+        <span class="rn__pocket" aria-hidden="true">
+          <span class="rn__edge-shade rn__edge-shade--l" />
+          <span class="rn__edge-shade rn__edge-shade--r" />
+          <span class="rn__bottom" />
+        </span>
+        <!-- La sombra que la solapa cerrada (apenas levantada) deja bajo su orilla. -->
+        <span class="rn__flap-shade" aria-hidden="true">
+          <span class="rn__edge-shade rn__edge-shade--vl" />
+          <span class="rn__edge-shade rn__edge-shade--vr" />
+        </span>
+        <span v-if="phase !== 'open'" class="rn__seal" aria-hidden="true">
+          <img v-if="seal" class="rn__seal-img" :src="seal" alt="" draggable="false" />
+          <WaxSeal v-else :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro" />
+        </span>
       </div>
 
       <button
@@ -175,9 +180,12 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 
 <style scoped>
 /*
- * Medidas (W = ancho del escenario): alto 1.6 W. El sobre mide 0.76 W x 0.684 W, centrado, y
- * empieza a 0.42 W del borde de arriba (lo que mide su solapa abierta). La tarjeta mide 0.66 W,
- * centrada abajo y DELANTE. Cerrado, el sobre queda en el centro y la tarjeta guardada adentro.
+ * Medidas (W = ancho del escenario): alto 1.42 W. Abierto, el sobre mide 0.8 W x 0.533 W (3:2),
+ * centrado, y empieza a 0.30 W del borde de arriba (lo que sube su solapa abierta, 0.283 W). La
+ * tarjeta mide 0.66 W de ancho y queda delante, centrada, desde 0.18 W bajo el borde del sobre.
+ * Cerrado, el sobre crece a 0.88 W y baja al centro del escenario (0.71 W): el escenario se
+ * centra en la pantalla, así que el sobre también.
+ * Dentro del sobre todo se mide en cqi del sobre (100cqi = su ancho; su alto, 66.67cqi).
  */
 .rn {
   container-type: inline-size;
@@ -192,20 +200,29 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .rn--closed,
 .rn--opening {
   place-content: center;
+  /* sin el respiro de arriba: el sobre queda en el centro exacto de la pantalla */
+  padding-top: 0;
   min-height: calc(100svh - 2 * var(--section-gap));
 }
 .rn__stage {
   --rn-ink: var(--color-text);
   --rn-env: var(--color-envelope, var(--envelope-color, var(--color-primary-soft, var(--color-primary))));
-  --rn-env-hi: color-mix(in srgb, var(--rn-env) 78%, #fff);
-  --rn-env-lo: color-mix(in srgb, var(--rn-env) 84%, #000);
-  --rn-paper: color-mix(in srgb, var(--color-paper, #fbf6f2) 90%, #fff);
-  /* la cinta: el mismo malva que el listón que recorre la invitación */
-  --rn-ribbon: var(--color-primary);
+  /* luz desde arriba: la solapa es lo más claro y la bolsa se oscurece hacia abajo */
+  --rn-top: color-mix(in srgb, var(--rn-env) 90%, #fff);
+  --rn-low: color-mix(in srgb, var(--rn-env) 88%, #000);
+  --rn-side: color-mix(in srgb, var(--rn-env) 98%, #000);
+  /* el lado de adentro: el mismo papel, más oscuro */
+  --rn-in: color-mix(in srgb, var(--rn-env) 91%, #3a1a20);
+  --rn-in-lo: color-mix(in srgb, var(--rn-env) 84%, #3a1a20);
+  /* el filete de luz de las orillas */
+  --rn-glint: color-mix(in srgb, var(--rn-env) 62%, #fff);
+  --rn-tex-size: 16rem;
+  /* un velo del color del papel sobre la textura: fibras visibles pero discretas */
+  --rn-veil: linear-gradient(color-mix(in srgb, var(--rn-env) 38%, transparent) 0 0);
   container-type: inline-size;
   position: relative;
-  width: min(100cqi, 30rem, calc((100svh - 4rem) / 1.6));
-  aspect-ratio: 1 / 1.6;
+  width: min(100cqi, 30rem, calc((100svh - 4rem) / 1.42));
+  aspect-ratio: 1 / 1.42;
 }
 .rn--closed .rn__stage {
   cursor: pointer;
@@ -224,69 +241,137 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 
 /* ------------------------------------------------------------------ el sobre */
 .rn__env {
+  container-type: inline-size;
   position: absolute;
-  left: 12%;
-  top: 26.25%;
+  left: 10%;
+  top: 21.13%;
   z-index: 3;
-  width: 76%;
-  aspect-ratio: 1 / 0.9;
-  perspective: 1100px;
+  width: 80%;
+  aspect-ratio: 3 / 2;
+  perspective: 1400px;
   perspective-origin: 50% 0;
 }
+/* cerrado: 0.88 W de ancho y su centro en el del escenario */
 .rn--closed .rn__env,
 .rn--opening .rn__env {
-  transform: translateY(5.6%) scale(1.12);
+  transform: translateY(26.8%) scale(1.1);
 }
-/* papel rosa con grano fino (rayitas de 1 px, sin imágenes) */
+/* Cada pieza: textura de algodón (soft-light) sobre su degradado de luz; la textura se corre en
+   cada una para que las fibras no se alineen. Todas miden lo que el sobre y se recortan. */
 .rn__body,
 .rn__pocket,
-.rn__face--front {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
-    linear-gradient(165deg, var(--rn-env-hi), var(--rn-env) 50%, var(--rn-env-lo));
+.rn__bottom::after,
+.rn__face--front::after,
+.rn__face--back::after {
+  background-blend-mode: normal, soft-light, normal;
 }
 .rn__body {
-  overflow: hidden;
-  background: var(--rn-paper);
-  box-shadow: 0 0.8rem 1.6rem -0.5rem rgb(0 0 0 / 0.28);
-}
-/* la bolsa en V: un filete claro corre por su orilla, como el de los pliegos */
-.rn__pocket {
-  z-index: 1;
-  clip-path: polygon(0 0, 50% 55.6%, 100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(200deg, var(--rn-env-hi), var(--rn-env-hi));
-}
-.rn__pocket::after {
-  content: '';
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 1.6%, 50% 57.4%, 100% 1.6%, 100% 100%, 0 100%);
+  z-index: 0;
+  overflow: hidden;
   background:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
-    linear-gradient(200deg, var(--rn-env) 20%, var(--rn-env-lo));
+    var(--rn-veil),
+    var(--rn-tex) 3.1rem 7.7rem / var(--rn-tex-size) repeat,
+    linear-gradient(180deg, var(--rn-in-lo), var(--rn-in) 70%);
+  /* sombra de contacto sobre la mesa: suave y hacia abajo */
+  box-shadow:
+    0 0.4cqi 0.8cqi rgb(60 30 35 / 0.12),
+    0 2.6cqi 4.5cqi -1.2cqi rgb(60 30 35 / 0.28);
 }
-.rn__thread-start {
+
+/* la bolsa: las solapas laterales, recortadas bajo la V */
+.rn__pocket {
   position: absolute;
-  left: 94%;
-  top: 96%;
-  z-index: 1;
-  width: 0;
-  height: 0;
+  inset: 0;
+  z-index: 3;
+  clip-path: polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%);
+  background:
+    var(--rn-veil),
+    var(--rn-tex) 9.4rem 2.3rem / var(--rn-tex-size) repeat,
+    linear-gradient(180deg, var(--rn-env) 10%, color-mix(in srgb, var(--rn-side) 50%, var(--rn-low)));
 }
+/* la solapa de abajo: pieza clara detrás y el papel encima, un poco más adentro (filete de luz) */
+.rn__bottom,
+.rn__bottom::after {
+  position: absolute;
+  inset: 0;
+}
+.rn__bottom {
+  clip-path: polygon(0 100%, 36.5% 36.9%, 50% 60%, 63.5% 36.9%, 100% 100%);
+  background: linear-gradient(180deg, var(--rn-glint), color-mix(in srgb, var(--rn-glint) 70%, var(--rn-env)));
+}
+.rn__bottom::after {
+  content: '';
+  clip-path: polygon(0.6cqi 100%, 36.5% calc(36.9% + 0.7cqi), 50% 60%, 63.5% calc(36.9% + 0.7cqi), calc(100% - 0.6cqi) 100%);
+  background:
+    var(--rn-veil),
+    var(--rn-tex) 5.6rem 11.2rem / var(--rn-tex-size) repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--rn-env) 96%, #fff) 45%, var(--rn-low));
+}
+
+/* sombras de orilla: tiras con degradado, giradas sobre cada orilla (se recortan con su pieza) */
+.rn__edge-shade {
+  position: absolute;
+  height: 2.6cqi;
+}
+/* fuera de la solapa de abajo (sobre las laterales); orilla de (0,100%) a (36.5%,36.9%) */
+.rn__edge-shade--l,
+.rn__edge-shade--r {
+  bottom: 0;
+  width: 55.7cqi;
+  background: linear-gradient(0deg, rgb(70 35 40 / 0.09), transparent);
+}
+.rn__edge-shade--l {
+  left: 0;
+  transform-origin: 0 100%;
+  transform: rotate(-49.04deg);
+}
+.rn__edge-shade--r {
+  right: 0;
+  transform-origin: 100% 100%;
+  transform: rotate(49.04deg);
+}
+/* bajo la V de la solapa de arriba; orilla de (0,0) a (50%,53%) */
+.rn__flap-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  clip-path: polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%);
+}
+.rn__edge-shade--vl,
+.rn__edge-shade--vr {
+  top: 0;
+  width: 61.3cqi;
+  height: 5.5cqi;
+  background: linear-gradient(180deg, rgb(70 35 40 / 0.26), rgb(70 35 40 / 0.1) 30%, rgb(70 35 40 / 0.03) 65%, transparent);
+}
+.rn__edge-shade--vl {
+  left: 0;
+  transform-origin: 0 0;
+  transform: rotate(35.25deg);
+}
+.rn__edge-shade--vr {
+  right: 0;
+  transform-origin: 100% 0;
+  transform: rotate(-35.25deg);
+}
+
+/* la solapa de arriba: dos caras; la de afuera con filete de luz en sus orillas */
 .rn__flap {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 2;
+  z-index: 5;
   width: 100%;
-  height: 55.6%;
+  height: 53%;
   transform-style: preserve-3d;
   transform-origin: 50% 0;
   will-change: transform;
 }
 .rn--open .rn__flap {
+  z-index: 1;
   transform: rotateX(-180deg);
   will-change: auto;
 }
@@ -296,34 +381,44 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   backface-visibility: hidden;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-/* la solapa: filete claro por dentro de su orilla y sombra suave hacia la punta */
+.rn__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 .rn__face--front {
-  background: var(--rn-env-hi);
+  background: var(--rn-glint);
 }
 .rn__face--front::after {
+  clip-path: polygon(0.7cqi 0, calc(100% - 0.7cqi) 0, 50% calc(100% - 0.55cqi));
+  background:
+    var(--rn-veil),
+    var(--rn-tex) 12.3rem 4.4rem / var(--rn-tex-size) repeat,
+    linear-gradient(180deg, var(--rn-top), color-mix(in srgb, var(--rn-top) 70%, var(--rn-env)));
+}
+/* la línea de luz del doblez de arriba */
+.rn__face--front::before {
   content: '';
   position: absolute;
-  inset: 0;
-  clip-path: polygon(2.4% 0, 97.6% 0, 50% 95%);
-  background:
-    linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.1)),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
-    linear-gradient(170deg, var(--rn-env-hi), var(--rn-env));
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 1.2cqi;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0));
 }
-/* El forro: papel claro con el dibujo; en la solapa se ve el filete claro de su orilla. */
+/* por dentro: ya girada hacia arriba, la base queda en la bisagra y la punta arriba */
 .rn__face--back {
   transform: rotateX(180deg);
-  /* ya girado hacia arriba: la base queda en la bisagra y la punta arriba */
   clip-path: polygon(0 100%, 100% 100%, 50% 0);
-  background: var(--rn-env-hi);
+  background: color-mix(in srgb, var(--rn-in) 70%, #fff);
 }
 .rn__face--back::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 100%, 100% 100%, 50% 5%);
-  background: var(--rn-paper);
+  clip-path: polygon(0.9cqi 100%, calc(100% - 0.9cqi) 100%, 50% 0.75cqi);
+  background:
+    var(--rn-veil),
+    var(--rn-tex) 7.2rem 13.6rem / var(--rn-tex-size) repeat,
+    linear-gradient(0deg, var(--rn-in-lo), var(--rn-in));
 }
+/* el forro (si hay): el dibujo en máscara, por dentro */
 .rn__lining {
   position: absolute;
   inset: 0;
@@ -333,65 +428,49 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   -webkit-mask: var(--rn-lining) center / 60% auto repeat;
   mask: var(--rn-lining) center / 60% auto repeat;
 }
-/* con las peonías: la imagen a color, de un tamaño que enseñe flores en la solapa y en el fondo */
-.has-art-lining .rn__lining {
-  background: var(--rn-lining) 50% 0 / 175% auto no-repeat;
-  opacity: 1;
-  -webkit-mask: none;
-  mask: none;
-}
-.has-art-lining .rn__body .rn__lining {
-  background-position: 18% 0;
-  background-size: 135% auto;
-}
 .rn__face--back .rn__lining {
-  clip-path: polygon(0 100%, 100% 100%, 50% 5%);
+  clip-path: polygon(0.9cqi 100%, calc(100% - 0.9cqi) 100%, 50% 0.75cqi);
 }
 
-/* la cinta y el moño que atan el sobre cerrado */
-.rn__tie {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-.rn__band {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 7%;
-  translate: -50% 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--rn-ribbon) 72%, #000),
-    color-mix(in srgb, var(--rn-ribbon) 78%, #fff) 45%,
-    var(--rn-ribbon) 60%,
-    color-mix(in srgb, var(--rn-ribbon) 70%, #000)
-  );
-  box-shadow: 0 0 0.5rem rgb(0 0 0 / 0.18);
-}
-.rn__bow {
-  position: absolute;
-  left: 50%;
-  top: 36%;
-  width: 46%;
-  translate: -50% -50%;
-}
+/* el lacre, sobre la punta de la solapa */
 .rn__seal {
   position: absolute;
   left: 50%;
-  top: 66%;
-  z-index: 5;
-  width: 20%;
+  top: 54.7%;
+  z-index: 7;
+  width: 18%;
+  aspect-ratio: 1;
   translate: -50% -50%;
   display: block;
+}
+/* con foto: la imagen trae ~6 % de orilla transparente; así la cera visible mide el 18 % del sobre */
+.rn__seal:has(.rn__seal-img) {
+  width: 19%;
+}
+/* su sombra: un disco apenas más chico que el lacre (la orilla de la imagen es transparente) */
+.rn__seal:has(.rn__seal-img)::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow:
+    0 0.25cqi 0.45cqi rgb(60 35 20 / 0.32),
+    0 1.2cqi 2.2cqi -0.3cqi rgb(60 35 20 / 0.34);
+}
+.rn__seal-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 50%;
+  user-select: none;
 }
 
 .rn__hint {
   position: absolute;
   left: 50%;
-  bottom: 12%;
+  top: 73.5%;
   z-index: 6;
   translate: -50% 0;
   padding: 0.5rem 0.75rem;
@@ -421,18 +500,19 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 
 /* ------------------------------------------------------------------ la tarjeta */
+/* 0.66 W = 82.5 % del sobre; su borde de arriba a 0.225 del ancho del sobre (33.75 % de su alto) */
 .rn__card {
   position: absolute;
-  left: 17%;
-  bottom: 1.5%;
-  z-index: 4;
+  left: 8.75%;
+  top: 33.75%;
+  z-index: 6;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2.4cqi;
-  width: 66%;
+  width: 82.5%;
   aspect-ratio: 0.721;
   padding: 8cqi 7cqi;
   text-align: center;
@@ -443,8 +523,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .rn--closed .rn__card,
 .rn--opening .rn__card {
   z-index: 2;
-  /* guardada en el sobre: al centro de él y más chica */
-  transform: translateY(-31%) scale(0.6);
+  /* guardada en la bolsa: a la mitad del tamaño y dentro del sobre */
+  transform: translateY(-37.3%) scale(0.5);
   opacity: 0;
 }
 .rn__card p,
@@ -466,16 +546,17 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   color: var(--t-subtitle-color, var(--rn-ink));
 }
 .rn__monogram {
-  width: 60%;
+  width: 50%;
   flex: 0 0 auto;
+  margin-top: 4cqi;
 }
 .rn__name {
   max-width: 100%;
   position: relative;
-  margin-top: -12cqi !important;
+  margin-top: 1.5cqi !important;
   font-family: var(--t-name-font, var(--font-script));
   font-weight: 400;
-  font-size: calc(21cqi * var(--t-name-size, 1));
+  font-size: calc(17cqi * var(--t-name-size, 1));
   line-height: 1.1;
   overflow-wrap: anywhere;
   color: var(--t-name-color, var(--color-primary));
@@ -494,14 +575,17 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 
 /*
- * Al abrir (a velocidad 1): 0 a 0.5 s el lacre, la cinta y el rótulo se van; de 0.4 a 1.6 s la
- * solapa gira; de 1.5 a 4 s la tarjeta sube, pasa al frente y se acomoda, mientras el sobre
- * baja a su lugar.
+ * Al abrir (a velocidad 1): de 0 a 0.5 s el lacre, la sombra de la solapa y el rótulo se van;
+ * de 0.4 a 1.6 s la solapa gira (a la mitad pasa detrás de la tarjeta); de 1.6 a 4 s la tarjeta
+ * sube de la bolsa, pasa al frente y se acomoda, mientras el sobre baja a su tamaño de abierto.
  */
 .rn--opening .rn__seal,
-.rn--opening .rn__tie,
+.rn--opening .rn__flap-shade,
 .rn--opening .rn__hint {
   animation: rn-fade calc(0.5s * var(--motion-scale)) ease-in forwards;
+}
+.rn--open .rn__flap-shade {
+  opacity: 0;
 }
 .rn--opening .rn__flap {
   animation: rn-flap calc(1.2s * var(--motion-scale)) cubic-bezier(0.5, 0, 0.2, 1)
@@ -521,8 +605,19 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   }
 }
 @keyframes rn-flap {
-  to {
+  0% {
+    transform: none;
+    z-index: 5;
+  }
+  50% {
+    z-index: 5;
+  }
+  51% {
+    z-index: 1;
+  }
+  100% {
     transform: rotateX(-180deg);
+    z-index: 1;
   }
 }
 @keyframes rn-env {
@@ -532,7 +627,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 @keyframes rn-card {
   0% {
-    transform: translateY(-31%) scale(0.6);
+    transform: translateY(-37.3%) scale(0.5);
     z-index: 2;
     opacity: 0;
   }
@@ -540,16 +635,16 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     opacity: 1;
   }
   40% {
-    transform: translateY(-80%) scale(0.6);
+    transform: translateY(-75%) scale(0.5);
     z-index: 2;
     opacity: 1;
   }
   41% {
-    z-index: 4;
+    z-index: 6;
   }
   100% {
     transform: none;
-    z-index: 4;
+    z-index: 6;
     opacity: 1;
   }
 }

@@ -147,8 +147,8 @@ export interface DressReference {
 export interface SectionBackground {
   /** Nombre de archivo (media del evento o assets del tema) o URL. */
   image?: string
-  /** cover = cubre la sección (por defecto); tile = mosaico, para texturas y estampados. */
-  fit?: 'cover' | 'tile'
+  /** cover = cubre la sección (por defecto); tile = mosaico, para texturas y estampados; contain = la imagen entera, sin recortar. */
+  fit?: 'cover' | 'tile' | 'contain'
   /** Hex (#RRGGBB) o nombre de token de la paleta (surface, lino…). */
   color?: string
   /** Oscurecido sobre la imagen, de 0 a 1. */
@@ -242,6 +242,12 @@ export interface SectionConfig {
   thread?: 'pin' | 'front'
   /** Marco de 9 cortes tras el contenido: `peonias` o la URL de una imagen. */
   frame?: string
+  /** Tira de adorno (URL) repetida a lo ancho, montada sobre la división con la sección de arriba. */
+  top_ornament?: string
+  /** `false` quita la cuenta regresiva de la fecha (tarjeta con cuenta). */
+  countdown?: boolean
+  /** Dibuja los íconos grabados de la vestimenta. */
+  icons?: boolean
   title?: string
   subtitle?: string
   text?: string
@@ -306,6 +312,8 @@ export interface SectionConfig {
   live?: boolean
   /** Álbum: días que sigue abierto después del evento (5 a 20, ya acotado por el servidor). */
   days?: number
+  /** Alto de la sección: `screen` = pantalla completa (contenido centrado). */
+  height?: 'screen'
   /** Forma de sus orillas, si es franja (si no, la de la página o la del tema). */
   edge?: EdgeStyle
   /** Silueta y filete de esta tarjeta (si no vienen, los de la página o los del tema). */
@@ -517,10 +525,16 @@ export interface EventConfig {
     fillet?: FilletStyle
     card?: CardStyle
     pattern?: PatternStyle
+    /** Pétalos sutiles que caen por toda la invitación. */
+    petals?: boolean
     /** Títulos en relieve (letterpress estático). */
     relief?: boolean
     /** Ancho en px de cada repetición del papel de la página (mosaico); sin él, cubre. */
     background_tile?: number
+    /** Todo derecho: las piezas decorativas inclinadas se enderezan (`--tilt-scale: 0`). */
+    straight?: boolean
+    /** Ramita de flores: `none` la quita; si no, la URL de su imagen (sin él, la gypsophila). */
+    sprig?: string
     /** Pliegos: hojas que se enciman y reúnen secciones seguidas. */
     sheets?: SheetDef[]
     /** Hilo conductor: un listón que une la portada con el cierre. */

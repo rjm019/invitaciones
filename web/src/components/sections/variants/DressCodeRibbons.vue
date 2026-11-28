@@ -4,6 +4,7 @@ import FxText from '@/components/ui/FxText.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
 import { useReducedMotion } from '@/composables/useReducedMotion'
+import { ENGRAVED_ICONS } from '@/services/engravedIconService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -14,7 +15,10 @@ import type { ResolvedSection } from '@/types/event'
  * el rosa y sus tonalidades»; sin ellas, «Colores sugeridos»), una barra fina de la que cuelga
  * un listón con punta en V por cada color (`colores`) que baja escalonado al entrar a la vista
  * (transform y opacity), la nota (`texto`) y el botón (`enlace` + `boton`, «Ver detalles»; sin
- * enlace no aparece). Con "menos movimiento" los listones ya cuelgan. Sirve en cualquier tema.
+ * enlace no aparece). Con `iconos` (`section.icons`), arriba de cada columna su dibujo de línea
+ * (el vestido de gala y el traje con moño de `engravedIconService`), decorativo, que entra
+ * escalonado igual que los listones. Con "menos movimiento" todo ya está en su lugar. Sirve en
+ * cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event } = useEvent()
@@ -29,8 +33,8 @@ const women = computed(() => props.section.women_list ?? [])
 const men = computed(() => props.section.men_list ?? [])
 const columns = computed(() =>
   [
-    { key: 'women', label: 'Damas', list: women.value },
-    { key: 'men', label: 'Caballeros', list: men.value },
+    { key: 'women', label: 'Damas', list: women.value, drawing: ENGRAVED_ICONS.vestido },
+    { key: 'men', label: 'Caballeros', list: men.value, drawing: ENGRAVED_ICONS.traje },
   ].filter((c) => c.list.length),
 )
 const colors = computed(() => event.value.dress_code.colors.slice(0, 5))
@@ -50,7 +54,9 @@ const button = computed(() => props.section.button ?? 'Ver detalles')
         <p v-if="section.subtitle" class="dr__kind" data-text="subtitle">{{ section.subtitle }}</p>
 
         <div v-if="columns.length" class="dr__cols" :class="{ 'is-single': columns.length === 1 }">
-          <div v-for="c in columns" :key="c.key" class="dr__col">
+          <div v-for="(c, i) in columns" :key="c.key" class="dr__col" :style="{ '--i': i }">
+            <!-- eslint-disable-next-line vue/no-v-html -- dibujo constante del código, sin datos del evento -->
+            <svg v-if="section.icons" class="dr__icon" viewBox="0 0 48 48" aria-hidden="true" v-html="c.drawing" />
             <p class="dr__role">{{ c.label }}</p>
             <p v-for="(line, i) in c.list" :key="i" class="dr__line" data-text="text">{{ line }}</p>
           </div>
@@ -131,6 +137,30 @@ const button = computed(() => props.section.button ?? 'Ver detalles')
 }
 .dr__col + .dr__col {
   border-left: 1px solid color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+/* El dibujo de la columna (con `iconos`): baja y aparece escalonado, como los listones. */
+.dr__icon {
+  display: block;
+  height: 3.4rem;
+  width: auto;
+  margin: 0 auto 0.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--color-oro, var(--color-primary));
+  transform: translateY(-0.6rem) scale(0.92);
+  opacity: 0;
+}
+.is-hung .dr__icon {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform calc(0.9s * var(--motion-scale)) cubic-bezier(0.3, 1.25, 0.5, 1)
+      calc((0.1s + var(--i) * 0.3s) * var(--motion-scale)),
+    opacity calc(0.5s * var(--motion-scale)) ease-out calc((0.1s + var(--i) * 0.3s) * var(--motion-scale));
 }
 .dr__role,
 .dr__label {
@@ -215,6 +245,7 @@ const button = computed(() => props.section.button ?? 'Ver detalles')
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dr__icon,
   .dr__tape {
     transform: none;
     opacity: 1;

@@ -15,6 +15,11 @@
 .sheet-wrap + .sheet-wrap {
   margin-top: calc(-1 * (var(--section-gap, 0px) + var(--sheet-overlap, 2.5rem)));
 }
+/* …y el de abajo deja ese mismo espacio libre al pie, para que la hoja que sube no tape su contenido
+   (p. ej. el lacre que descansa al pie del itinerario `sello`). */
+.sheet-wrap:has(+ .sheet-wrap) > .sheet {
+  padding-bottom: calc(var(--sheet-pad) + var(--sheet-overlap, 2.5rem));
+}
 .sheet {
   --sheet-tilt: 0deg;
   --sheet-paper: var(--color-panel);
@@ -27,14 +32,14 @@
   padding-block: var(--sheet-pad);
   background: var(--sheet-paper);
   color: var(--color-text);
-  transform: rotate(var(--sheet-tilt));
+  transform: rotate(calc(var(--sheet-tilt) * var(--tilt-scale, 1)));
   transition:
     transform calc(0.9s * var(--motion-scale, 1)) cubic-bezier(0.2, 0.7, 0.2, 1),
     opacity calc(0.9s * var(--motion-scale, 1)) ease-out;
 }
 .sheet.is-pending {
   opacity: 0;
-  transform: translateY(3rem) rotate(var(--sheet-tilt));
+  transform: translateY(3rem) rotate(calc(var(--sheet-tilt) * var(--tilt-scale, 1)));
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet {
@@ -42,7 +47,7 @@
   }
   .sheet.is-pending {
     opacity: 1;
-    transform: rotate(var(--sheet-tilt));
+    transform: rotate(calc(var(--sheet-tilt) * var(--tilt-scale, 1)));
   }
 }
 
@@ -83,7 +88,7 @@
 }
 .sheet__divider[data-divider='sprig'] {
   width: 5rem;
-  background: url('../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+  background: var(--sprig-image) center / contain no-repeat;
 }
 .sheet__divider[data-divider='rule'] {
   width: min(70%, 16rem);

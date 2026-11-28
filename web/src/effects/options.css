@@ -646,3 +646,8 @@
     0 1px 0 var(--relief-light, rgb(255 255 255 / 0.55)),
     0 -1px 0 var(--relief-dark, rgb(0 0 0 / 0.28));
 }
+
+/* Todo derecho (pagina,,derecho): las piezas decorativas inclinadas se enderezan. */
+.invitation[data-straight] {
+  --tilt-scale: 0;
+}

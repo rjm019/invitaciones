@@ -4,6 +4,7 @@ import FxText from '@/components/ui/FxText.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
+import { decorOr } from '@/services/decorService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -30,6 +31,9 @@ const groups = computed(() => event.value.family)
 const signature = computed(
   () => event.value.celebrant.short_name || event.value.celebrant.full_name || '',
 )
+
+// Sello propio (`imagen_lacre`): una imagen redonda en lugar del lacre dibujado.
+const sealImage = computed(() => decorOr(props.section.decor, 'seal', null))
 
 // El lacre: letras de imprenta si el tema lo pide (la caligráfica no se lee a ese tamaño).
 const sealPlain = ref(false)
@@ -66,7 +70,13 @@ onMounted(() => {
       <!-- La hoja de papel vegetal: sube y se desvanece al entrar a la vista. -->
       <div class="bv__veil paper-card" aria-hidden="true">
         <span class="bv__seal"
-          ><WaxSeal tone="gold" size="100%" :plain="sealPlain" :initials="sealInitials" seed="vellum"
+          ><img v-if="sealImage" :src="sealImage" alt="" class="bv__seal-img" /><WaxSeal
+            v-else
+            tone="gold"
+            size="100%"
+            :plain="sealPlain"
+            :initials="sealInitials"
+            seed="vellum"
         /></span>
       </div>
     </div>
@@ -180,6 +190,14 @@ onMounted(() => {
   transition:
     transform calc(1.7s * var(--motion-scale)) cubic-bezier(0.55, 0.05, 0.25, 1) calc(0.35s * var(--motion-scale)),
     opacity calc(1.2s * var(--motion-scale)) ease-in calc(0.9s * var(--motion-scale));
+}
+.bv__seal-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 4px 8px rgb(60 30 40 / 0.3);
 }
 .is-open .bv__seal {
   opacity: 0;

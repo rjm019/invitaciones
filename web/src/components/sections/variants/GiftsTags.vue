@@ -299,7 +299,7 @@ const onFace = (id: string, e: MouseEvent) => {
   justify-items: center;
   gap: 0.35rem;
   padding: 2.6rem 1rem 2.4rem;
-  rotate: var(--turn, 0deg);
+  rotate: calc(var(--turn, 0deg) * var(--tilt-scale, 1));
   background:
     url('../../../themes/_shared/assets/grano.svg') 0 0 / 240px,
     linear-gradient(180deg, color-mix(in srgb, var(--paper) 92%, #000), var(--paper) 30%);

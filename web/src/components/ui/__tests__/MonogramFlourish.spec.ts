@@ -3,8 +3,18 @@ import { describe, expect, it } from 'vitest'
 import MonogramFlourish from '../MonogramFlourish.vue'
 
 describe('MonogramFlourish', () => {
-  it('la X va en trazos propios y la segunda en serif, decorativo por defecto', () => {
+  it('por defecto es fino: las iniciales en versalitas sobre una línea con rombo, sin floreos', () => {
     const wrapper = mount(MonogramFlourish, { props: { initials: 'X V' } })
+    const svg = wrapper.find('svg')
+    expect(svg.classes()).toContain('monoflourish--fine')
+    expect(svg.attributes('aria-hidden')).toBe('true')
+    expect(wrapper.find('.monoflourish__caps').text()).toBe('XV')
+    expect(wrapper.find('.monoflourish__gem').exists()).toBe(true)
+    expect(wrapper.find('.monoflourish__hand').exists()).toBe(false)
+  })
+
+  it('con variant="flourish" la X va en trazos propios y la segunda en serif, decorativo por defecto', () => {
+    const wrapper = mount(MonogramFlourish, { props: { initials: 'X V', variant: 'flourish' } })
     const svg = wrapper.find('svg')
     expect(svg.attributes('aria-hidden')).toBe('true')
     expect(svg.attributes('role')).toBeUndefined()
@@ -13,8 +23,8 @@ describe('MonogramFlourish', () => {
     expect(wrapper.find('.monoflourish__serif').text()).toBe('V')
   })
 
-  it('otra primera letra usa la fuente script', () => {
-    const wrapper = mount(MonogramFlourish, { props: { initials: 'E V' } })
+  it('con variant="flourish", otra primera letra usa la fuente script', () => {
+    const wrapper = mount(MonogramFlourish, { props: { initials: 'E V', variant: 'flourish' } })
     expect(wrapper.find('.monoflourish__script').text()).toBe('E')
     expect(wrapper.find('.monoflourish__hand').exists()).toBe(false)
   })
