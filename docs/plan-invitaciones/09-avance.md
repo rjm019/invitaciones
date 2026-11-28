@@ -800,5 +800,9 @@ Pedido del usuario: el documento que se manda (la imagen y el PDF del panel) se 
   - Probado en WebKit (iPhone) desde el panel.
   - La vista previa del gestor carga las versalitas.
 - **API:** `PanelService` manda `card.design` solo si es un diseño que existe; `tarjeta_diseno` está en el catálogo, en «Compartir».
-- **Annie:** `tarjeta_diseno`, `tarjeta_fondo=peonias.webp` y `tarjeta_sello=sello.webp` en su `armar.py`. Sin commit ni deploy todavía.
+- **Annie:** `tarjeta_diseno`, `tarjeta_fondo=peonias.webp` y `tarjeta_sello=sello.webp` en su `armar.py`.
+
+En `main`, GitHub y Fly, release v56 (commit 9a34953). Las 13 configuraciones públicas, NAT incluida, quedaron idénticas byte por byte antes y después.
+
+En producción, Annie ya tenía la canción del usuario, enlaces nuevos en su panel y un **borrador abierto** en el gestor, así que no se le subió la `invitacion.csv`. El diseño de papelería le llega por el tema. Para las peonías de fondo y el lacre faltan dos campos en el gestor («Compartir»): `tarjeta_fondo` = `peonias.webp` y `tarjeta_sello` = `sello.webp`. Los dos archivos ya están en su media.
 
