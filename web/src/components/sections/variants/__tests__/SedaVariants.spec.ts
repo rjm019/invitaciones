@@ -265,6 +265,20 @@ describe('ubicación bolsillo', () => {
     expect(w.find('.bp__img').attributes('src')).toBe('/salon.webp')
     expect(w.find('a.bp__button').attributes('href')).toBe('https://m/1')
   })
+
+  it('con varios lugares los pone en la misma tarjeta, cada uno con rótulo, hora y botón', () => {
+    const places = [
+      { label: 'Misa', name: 'Parroquia', time: '15:00', address: 'Col. ISSSTE', maps_url: 'https://m/1', photo: null },
+      { label: 'Recepción', name: 'Centala', time: '16:30', address: 'Pachuca', maps_url: 'https://m/2', photo: '/s.webp' },
+    ]
+    const w = render(LocationPocket, { places })
+    expect(w.findAll('.bp__name').map((n) => n.text())).toEqual(['Parroquia', 'Centala'])
+    expect(w.findAll('.bp__kicker')).toHaveLength(2)
+    expect(w.find('.bp__kicker').text()).toMatch(/^Misa · 3/)
+    expect(w.findAll('a.bp__button').map((a) => a.attributes('href'))).toEqual(['https://m/1', 'https://m/2'])
+    expect(w.findAll('.bp__img').map((i) => i.attributes('src'))).toEqual(['/s.webp'])
+    expect(w.findAll('.bp__rule')).toHaveLength(1)
+  })
 })
 
 describe('foto expandir', () => {

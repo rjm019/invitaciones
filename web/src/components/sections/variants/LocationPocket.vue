@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
+import { time12h } from '@/services/dateFormatService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -14,6 +15,9 @@ import type { ResolvedSection } from '@/types/event'
  * sección (o de la invitación) o, si no hay, el salón del evento (`salon_nombre_visible`,
  * `salon_ciudad`, `salon_direccion`, `salon_maps`, `salon_foto`). Solo transform y opacity;
  * con "menos movimiento" la tarjeta ya está afuera y no hay bolsillo. Sirve en cualquier tema.
+ * Con varios lugares (misa y recepción), la misma tarjeta los lleva uno bajo otro, separados
+ * por un filete: cada uno con su rótulo y hora (`etiqueta`, `hora`), su foto si la tiene, su
+ * nombre, dirección y botón. Con uno solo, la tarjeta es la de siempre.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event } = useEvent()
@@ -23,6 +27,18 @@ const shown = useInView(root, { threshold: 0.4 })
 
 const label = computed(() => props.section.title ?? 'La celebración será en')
 const button = computed(() => props.section.button ?? 'Cómo llegar')
+
+const places = computed(() => {
+  const own = props.section.places ?? event.value.locations
+  if (own.length < 2) return [{ ...place.value, kicker: null as string | null }]
+  return own.map((l) => ({
+    name: l.name,
+    address: l.address,
+    maps: l.maps_url,
+    photo: l.photo ?? null,
+    kicker: [l.label, l.time ? time12h(l.time) : null].filter(Boolean).join(' · ') || null,
+  }))
+})
 
 const place = computed(() => {
   const own = (props.section.places ?? event.value.locations)[0]
@@ -44,23 +60,27 @@ const place = computed(() => {
   <div ref="root" class="bp" :class="{ 'is-out': shown }">
     <div class="bp__card-frame">
       <article class="bp__card paper-card">
-        <figure v-if="place.photo" class="bp__photo">
-          <img :src="place.photo" :alt="place.name" class="bp__img fx-photo" decoding="async" />
-        </figure>
         <p class="bp__label" data-text="title">{{ label }}</p>
-        <h2 class="bp__name" data-text="place">{{ place.name }}</h2>
-        <p v-if="place.address" class="bp__address" data-text="detail">{{ place.address }}</p>
-        <a
-          v-if="place.maps"
-          :href="place.maps"
-          class="bp__button inv-btn"
-          data-text="button"
-          target="_blank"
-          rel="noopener"
-          :aria-label="`${button}: ${place.name}`"
-        >
-          <AppIcon name="location-dot" /> {{ button }}
-        </a>
+        <template v-for="(p, i) in places" :key="i">
+          <span v-if="i > 0" class="bp__rule" aria-hidden="true" />
+          <figure v-if="p.photo" class="bp__photo" :class="{ 'bp__photo--first': i === 0 }">
+            <img :src="p.photo" :alt="p.name" class="bp__img fx-photo" decoding="async" />
+          </figure>
+          <p v-if="p.kicker" class="bp__kicker" data-text="detail">{{ p.kicker }}</p>
+          <h2 class="bp__name" data-text="place">{{ p.name }}</h2>
+          <p v-if="p.address" class="bp__address" data-text="detail">{{ p.address }}</p>
+          <a
+            v-if="p.maps"
+            :href="p.maps"
+            class="bp__button inv-btn"
+            data-text="button"
+            target="_blank"
+            rel="noopener"
+            :aria-label="`${button}: ${p.name}`"
+          >
+            <AppIcon name="location-dot" /> {{ button }}
+          </a>
+        </template>
       </article>
     </div>
     <!-- El frente del bolsillo, con su corte en V: tapa la parte baja de la tarjeta hasta que sale. -->
@@ -103,6 +123,23 @@ const place = computed(() => {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+.bp__photo--first {
+  order: -1;
+}
+.bp__rule {
+  width: 4.5rem;
+  height: 1px;
+  margin: 0.9rem 0 0.4rem;
+  background: color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+.bp__kicker {
+  margin: 0;
+  font-family: var(--t-detail-font, var(--font-caps));
+  font-size: calc(0.7rem * var(--t-detail-size, 1));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t-detail-color, var(--color-primary-strong, var(--color-text)));
 }
 .bp__label {
   margin: 0;

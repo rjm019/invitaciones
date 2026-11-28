@@ -813,3 +813,8 @@ Se probó que WebKit dibuje y exporte la textura del papel tal como queda en pro
 
 Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.lock` después de publicar. Eso no es un borrador; el borrador es `borrador/invitacion.csv`.
 
+
+### 28-nov · Annie: misa, accesorio vaquero y sí habrá niños
+
+- La ubicación `bolsillo` acepta varios lugares: en la misma tarjeta, cada uno con su rótulo y hora (`etiqueta · hora`), su foto si la tiene, su nombre, dirección y «Cómo llegar», separados por un filete. Con un solo lugar se ve igual que antes. Sirve en cualquier tema.
+- Annie (producción y `armar.py`): misa a las 3:00 pm en la Parroquia de la Resurrección (Col. ISSSTE) como primer lugar y primer momento del programa (dibujo de iglesia); la ubicación se titula «Te espero en»; en el dress code, que si pueden traigan un accesorio vaquero; `sin_ninos` oculta. La `invitacion.csv` se tomó del servidor y solo cambiaron esas filas.
