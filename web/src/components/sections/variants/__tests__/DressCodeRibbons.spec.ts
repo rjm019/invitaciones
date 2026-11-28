@@ -42,6 +42,23 @@ afterEach(() => vi.unstubAllGlobals())
 /** El trazo de la primera pieza del dibujo (el DOM reescribe las etiquetas que se cierran solas). */
 const firstPath = (drawing: string) => /d="([^"]+)"/.exec(drawing)?.[1]
 
+describe('vestimenta cintas con accesorio especial', () => {
+  it('sin accesorio no hay recuadro', () => {
+    reduceMotion(false)
+    expect(render({}).find('.da').exists()).toBe(false)
+  })
+
+  it('el recuadro con título, texto y sus dibujos de línea en orden, decorativos', () => {
+    reduceMotion(false)
+    const w = render({ accessory: { title: 'Toque vaquero', text: 'Trae un sombrero', drawings: ['sombrero', 'bota', 'nave'] } })
+    expect(w.find('.da__title').text()).toBe('Toque vaquero')
+    expect(w.find('.da__text').text()).toBe('Trae un sombrero')
+    const icons = w.findAll('svg.da__icon')
+    expect(icons.map((i) => i.find('path').attributes('d'))).toEqual([firstPath(ENGRAVED_ICONS.sombrero), firstPath(ENGRAVED_ICONS.bota)])
+    expect(w.find('.da__art').attributes('aria-hidden')).toBe('true')
+  })
+})
+
 describe('vestimenta cintas con iconos', () => {
   it('sin iconos se ve igual que siempre: ningún dibujo', () => {
     reduceMotion(false)

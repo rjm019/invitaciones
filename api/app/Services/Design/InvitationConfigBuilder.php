@@ -560,6 +560,10 @@ final class InvitationConfigBuilder
                     $entry[$prop] = $list;
                 }
             }
+            $accessory = $this->dressAccessory($section);
+            if ($accessory !== null) {
+                $entry['accessory'] = $accessory;
+            }
             $references = $this->dressReferences($section, $media);
             if ($references !== []) {
                 $entry['references'] = $references;
@@ -778,6 +782,32 @@ final class InvitationConfigBuilder
         }
 
         return $lines;
+    }
+
+    /** Dibujos que acepta el accesorio especial de la vestimenta (los de engravedIconService). */
+    private const ACCESSORY_DRAWINGS = ['sombrero', 'bota', 'paliacate', 'herradura', 'tiara', 'vestido', 'traje', 'zapatilla', 'flor', 'corazon'];
+
+    /**
+     * El accesorio especial de la vestimenta: título, texto y hasta 4 dibujos. Sin título ni
+     * texto no hay recuadro; un dibujo que no existe se ignora (no tumba la invitación).
+     *
+     * @return array{title: string, text: string, drawings: list<string>}|null
+     */
+    private function dressAccessory(DesignSection $section): ?array
+    {
+        $title = trim($section->field('accesorio_titulo') ?? '');
+        $text = trim($section->field('accesorio_texto') ?? '');
+        if ($title === '' && $text === '') {
+            return null;
+        }
+        $drawings = [];
+        foreach (preg_split('/[\s,]+/', mb_strtolower($section->field('accesorio_dibujos') ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            if (in_array($word, self::ACCESSORY_DRAWINGS, true) && ! in_array($word, $drawings, true) && count($drawings) < 4) {
+                $drawings[] = $word;
+            }
+        }
+
+        return ['title' => $title, 'text' => $text, 'drawings' => $drawings];
     }
 
     /**

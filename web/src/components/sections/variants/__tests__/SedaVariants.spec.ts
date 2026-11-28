@@ -278,6 +278,9 @@ describe('ubicación bolsillo', () => {
     expect(w.findAll('a.bp__button').map((a) => a.attributes('href'))).toEqual(['https://m/1', 'https://m/2'])
     expect(w.findAll('.bp__img').map((i) => i.attributes('src'))).toEqual(['/s.webp'])
     expect(w.findAll('.bp__rule')).toHaveLength(1)
+    // la misa sin foto lleva el dibujo grande de la parroquia; la recepción, su foto
+    expect(w.findAll('.bp__drawing')).toHaveLength(1)
+    expect(render(LocationPocket, { places: [{ ...places[0], kind: 'religious' }, places[1]] }).find('.bp__drawing-svg').html()).toContain('M8 43V18h7v25')
   })
 })
 

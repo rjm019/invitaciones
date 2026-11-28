@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import DressAccessory from '@/components/ui/DressAccessory.vue'
 import FxText from '@/components/ui/FxText.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
@@ -17,7 +18,8 @@ import type { ResolvedSection } from '@/types/event'
  * (transform y opacity), la nota (`texto`) y el botón (`enlace` + `boton`, «Ver detalles»; sin
  * enlace no aparece). Con `iconos` (`section.icons`), arriba de cada columna su dibujo de línea
  * (el vestido de gala y el traje con moño de `engravedIconService`), decorativo, que entra
- * escalonado igual que los listones. Con "menos movimiento" todo ya está en su lugar. Sirve en
+ * escalonado igual que los listones. Con `accesorio_*`, bajo la nota el recuadro del accesorio
+ * especial (`DressAccessory`). Con "menos movimiento" todo ya está en su lugar. Sirve en
  * cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
@@ -79,6 +81,7 @@ const button = computed(() => props.section.button ?? 'Ver detalles')
         <p v-else-if="label" class="dr__label">{{ label }}</p>
 
         <p v-if="section.text" class="dr__note" data-text="text">{{ section.text }}</p>
+        <DressAccessory v-if="section.accessory" :accessory="section.accessory" :shown="hung" />
         <a v-if="link" :href="link" class="dr__button" data-text="button" target="_blank" rel="noopener">
           {{ button }}
         </a>

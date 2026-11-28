@@ -807,6 +807,9 @@ final class Catalog
                 ['key' => 'restricciones', 'label' => 'Qué evitar (uno por línea, hasta 6)', 'input' => 'lines', 'placeholder' => "Blanco o marfil\nTacones de aguja en el jardín", 'max_length' => 400],
                 ['key' => 'colores', 'label' => 'Colores sugeridos', 'input' => 'colors', 'help' => 'De 1 a 4.'],
                 ['key' => 'iconos', 'label' => 'Íconos grabados de la vestimenta', 'input' => 'toggle'],
+                ['key' => 'accesorio_titulo', 'label' => 'Accesorio especial: título', 'input' => 'text', 'placeholder' => 'Toque vaquero', 'max_length' => 60, 'help' => 'Un recuadro aparte para pedir algo especial (un accesorio, un color, un disfraz). Sin título ni texto no aparece.'],
+                ['key' => 'accesorio_texto', 'label' => 'Accesorio especial: texto', 'input' => 'textarea', 'max_length' => 300],
+                ['key' => 'accesorio_dibujos', 'label' => 'Accesorio especial: dibujos', 'input' => 'text', 'placeholder' => 'sombrero bota paliacate', 'max_length' => 80, 'help' => 'Hasta 4, separados por espacio: sombrero, bota, paliacate, herradura, tiara, vestido, traje, zapatilla, flor, corazon.'],
                 ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'vitrinas', 'label' => 'Escaparates de la Quinta Avenida'], ['value' => 'muestrario', 'label' => 'Muestrario de telas'], ['value' => 'editorial', 'label' => 'Página de revista'], ['value' => 'sarape', 'label' => 'Sarape con listones de colores'], ['value' => 'lazos', 'label' => 'Un moño por color'], ['value' => 'cintas', 'label' => 'Cintas colgantes por color']]],
                 ['key' => 'enlace', 'label' => 'Enlace de ejemplos', 'input' => 'url', 'placeholder' => 'https://…', 'help' => 'Un tablero o una galería con ideas de vestimenta. Solo https. Sin enlace, el botón no aparece.'],
                 ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'placeholder' => 'Ver ejemplos', 'max_length' => 40],
@@ -816,7 +819,7 @@ final class Catalog
                 ['key' => 'pie', 'label' => 'Pie de foto', 'input' => 'text', 'max_length' => 120],
             ]],
             'slots' => ['lacre', 'tarjeta', 'mujer', 'hombre', 'encaje'],
-            'texts' => ['titulo' => 'Título', 'subtitulo' => 'Tipo de vestimenta', 'texto' => 'Texto', 'boton' => 'Botón'],
+            'texts' => ['titulo' => 'Título', 'subtitulo' => 'Tipo de vestimenta', 'texto' => 'Texto', 'boton' => 'Botón', 'accesorio' => ['block' => 'accessory', 'label' => 'Accesorio especial']],
         ],
         'sin_ninos' => [
             'type' => 'no-kids', 'label' => 'Solo adultos', 'icon' => 'user-group',

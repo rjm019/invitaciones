@@ -4,6 +4,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useInView } from '@/composables/useInView'
 import { time12h } from '@/services/dateFormatService'
+import { ENGRAVED_ICONS, placeDrawing } from '@/services/engravedIconService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -17,7 +18,9 @@ import type { ResolvedSection } from '@/types/event'
  * con "menos movimiento" la tarjeta ya está afuera y no hay bolsillo. Sirve en cualquier tema.
  * Con varios lugares (misa y recepción), la misma tarjeta los lleva uno bajo otro, separados
  * por un filete: cada uno con su rótulo y hora (`etiqueta`, `hora`), su foto si la tiene, su
- * nombre, dirección y botón. Con uno solo, la tarjeta es la de siempre.
+ * nombre, dirección y botón; el que no trae foto lleva en su lugar un dibujo de línea grande en
+ * el mismo marco (la parroquia para lo religioso; si no, el de su ícono). Con uno solo, la
+ * tarjeta es la de siempre.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event } = useEvent()
@@ -30,12 +33,13 @@ const button = computed(() => props.section.button ?? 'Cómo llegar')
 
 const places = computed(() => {
   const own = props.section.places ?? event.value.locations
-  if (own.length < 2) return [{ ...place.value, kicker: null as string | null }]
+  if (own.length < 2) return [{ ...place.value, kicker: null as string | null, drawing: null as string | null }]
   return own.map((l) => ({
     name: l.name,
     address: l.address,
     maps: l.maps_url,
     photo: l.photo ?? null,
+    drawing: l.photo ? null : ENGRAVED_ICONS[placeDrawing(l.kind, l.icon, l.label)],
     kicker: [l.label, l.time ? time12h(l.time) : null].filter(Boolean).join(' · ') || null,
   }))
 })
@@ -65,6 +69,10 @@ const place = computed(() => {
           <span v-if="i > 0" class="bp__rule" aria-hidden="true" />
           <figure v-if="p.photo" class="bp__photo" :class="{ 'bp__photo--first': i === 0 }">
             <img :src="p.photo" :alt="p.name" class="bp__img fx-photo" decoding="async" />
+          </figure>
+          <figure v-else-if="p.drawing" class="bp__photo bp__drawing" :class="{ 'bp__photo--first': i === 0 }">
+            <!-- eslint-disable-next-line vue/no-v-html -- dibujo constante del código, sin datos del evento -->
+            <svg class="bp__drawing-svg" viewBox="0 0 48 48" aria-hidden="true" v-html="p.drawing" />
           </figure>
           <p v-if="p.kicker" class="bp__kicker" data-text="detail">{{ p.kicker }}</p>
           <h2 class="bp__name" data-text="place">{{ p.name }}</h2>
@@ -126,6 +134,24 @@ const place = computed(() => {
 }
 .bp__photo--first {
   order: -1;
+}
+.bp__drawing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 70%),
+    var(--color-paper, var(--color-surface));
+}
+.bp__drawing-svg {
+  width: 62%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-primary-strong, var(--color-primary));
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .bp__rule {
   width: 4.5rem;

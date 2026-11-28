@@ -134,6 +134,23 @@ class EventCraftPiecesTest extends TestCase
         ], $dress['references']);
     }
 
+    public function test_the_dress_code_takes_a_special_accessory_with_its_drawings(): void
+    {
+        $this->copyEventFixtures();
+        $this->addLines([
+            'vestimenta,,accesorio_titulo,Toque vaquero',
+            'vestimenta,,accesorio_texto,Trae un sombrero',
+            'vestimenta,,accesorio_dibujos,Sombrero bota nave bota paliacate herradura flor',
+        ]);
+        $dress = collect($this->event()['sections'])->firstWhere('key', 'vestimenta');
+
+        $this->assertSame([
+            'title' => 'Toque vaquero',
+            'text' => 'Trae un sombrero',
+            'drawings' => ['sombrero', 'bota', 'paliacate', 'herradura'],
+        ], $dress['accessory']);
+    }
+
     public function test_the_dress_code_takes_a_list_under_each_figure(): void
     {
         $this->copyEventFixtures();

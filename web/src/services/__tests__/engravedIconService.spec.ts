@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   ENGRAVED_ICONS,
   engravedIcon,
+  engravedKeys,
   momentDrawing,
+  placeDrawing,
   type EngravedIconKey,
 } from '../engravedIconService'
 
@@ -105,6 +107,28 @@ describe('momentDrawing', () => {
       expect(pieces.length, key).toBeGreaterThanOrEqual(4)
       expect(pieces.length, key).toBeLessThanOrEqual(5)
       expect(drawing, key).not.toMatch(/fill="(?!none)/)
+    }
+  })
+})
+
+describe('dibujos de accesorio y de lugar', () => {
+  it('engravedKeys toma solo los dibujos que existen, sin repetir, en su orden y hasta el máximo', () => {
+    expect(engravedKeys('Sombrero bota nave bota paliacate herradura flor')).toEqual(['sombrero', 'bota', 'paliacate', 'herradura'])
+    expect(engravedKeys(['bota', 'sombrero'], 1)).toEqual(['bota'])
+    expect(engravedKeys(null)).toEqual([])
+  })
+
+  it('placeDrawing: la parroquia para lo religioso; si no, el del ícono o el nombre', () => {
+    expect(placeDrawing('religious')).toBe('parroquia')
+    expect(placeDrawing(undefined, 'church')).toBe('parroquia')
+    expect(placeDrawing('reception', 'utensils')).toBe('plato')
+    expect(placeDrawing('reception', null, 'Recepción')).toBe('copa')
+  })
+
+  it('los dibujos nuevos son de línea, sin relleno', () => {
+    for (const key of ['parroquia', 'sombrero', 'bota', 'paliacate', 'herradura'] as const) {
+      expect(ENGRAVED_ICONS[key], key).toMatch(/^<(path|g|circle)/)
+      expect(ENGRAVED_ICONS[key], key).not.toMatch(/fill="(?!none)/)
     }
   })
 })

@@ -329,6 +329,8 @@ export interface SectionConfig {
   men_list?: string[]
   women_list?: string[]
   references?: DressReference[]
+  /** Vestimenta: el accesorio especial (título, texto y dibujos de línea, hasta 4). */
+  accessory?: DressAccessory
   /** Historia: sus momentos (hasta 8). */
   moments?: StoryMoment[]
   /** Información adicional: preguntas y respuestas del acordeón (hasta 12). */
@@ -341,6 +343,13 @@ export interface ItineraryItem {
   time: string
   label: string
   icon?: string
+}
+
+/** Vestimenta: algo especial que se pide traer (un accesorio vaquero, un color…). */
+export interface DressAccessory {
+  title: string
+  text: string
+  drawings: string[]
 }
 
 export interface EventLocation {

@@ -26,6 +26,11 @@ export type EngravedIconKey =
   | 'bola_disco'
   | 'pin'
   | 'calendario'
+  | 'parroquia'
+  | 'sombrero'
+  | 'bota'
+  | 'paliacate'
+  | 'herradura'
 
 export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
   copa:
@@ -108,6 +113,45 @@ export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
   calendario:
     '<rect x="8" y="11" width="32" height="29" rx="3"/><path d="M8 19H40M16 7V14M32 7V14"/>' +
     '<path d="M24 34.500c-4-2.700-6-4.700-6-7a3.100 3.100 0 0 1 6-1.200 3.100 3.100 0 0 1 6 1.200c0 2.300-2 4.300-6 7Z"/>',
+  // Fachada de parroquia con dos campanarios: para lucir grande (en lugar de una foto).
+  parroquia:
+    '<path d="M3 43h42"/>' +
+    '<path d="M8 43V18h7v25M33 43V18h7v25"/><path d="M8 18q3.5-5 7 0M33 18q3.5-5 7 0"/>' +
+    '<path d="M11.5 13.6V9.5M10.2 11h2.6M36.5 13.6V9.5M35.2 11h2.6" stroke-width="0.9"/>' +
+    '<path d="M10 25v-2.6a1.5 1.5 0 0 1 3 0V25ZM35 25v-2.6a1.5 1.5 0 0 1 3 0V25Z" stroke-width="0.9"/>' +
+    '<path d="M10.5 31h2v4h-2ZM35.5 31h2v4h-2Z" stroke-width="0.8"/>' +
+    '<path d="M15 43V26l9-7 9 7v17"/><path d="M24 19v-6.5M21.6 14.6h4.8"/>' +
+    '<circle cx="24" cy="26.3" r="2.4" stroke-width="0.9"/><circle cx="24" cy="26.3" r="0.8" stroke-width="0.7"/>' +
+    '<path d="M15 30.2h18" stroke-width="0.7"/>' +
+    '<path d="M19.5 43v-7a4.5 4.5 0 0 1 9 0v7"/><path d="M24 31.6V43" stroke-width="0.7"/>' +
+    '<path d="M17.5 41h13" stroke-width="0.7"/>' +
+    '<path d="M2.5 43c.8-3 4.2-3.4 5.2 0M40.3 43c1-3.4 4.4-3 5.2 0" stroke-width="0.8"/>',
+  // Sombrero vaquero: copa con el pellizco al centro, cinta y el ala que sube a los lados.
+  sombrero:
+    '<path d="M13.5 30C13.5 22 15 15.5 18 13.6c2-1.2 4 .6 6 1.6c2-1 4-2.8 6-1.6c3 1.9 4.5 8.4 4.5 16.4"/>' +
+    '<path d="M3 26.5c1.8 5 8.2 9.5 21 9.5s19.2-4.5 21-9.5c-2.4 2.3-6.4 3.8-11 4.3c-3 .3-6.4.5-10 .5s-7-.2-10-.5c-4.6-.5-8.6-2-11-4.3Z"/>' +
+    '<path d="M13.8 26.4q10.2 2.6 20.4 0M13.6 28.6q10.4 2.6 20.8 0" stroke-width="0.8"/>' +
+    '<path d="M24 15.2v5" stroke-width="0.8"/><path d="M33 27.4l1.6-.4" stroke-width="0.8"/>',
+  // Bota vaquera con pespuntes en la caña, tacón y espuela.
+  bota:
+    '<path d="M14 5q6.5 2 13 0l-.6 21.5c5 1.6 10.6 2.6 13.6 3.6c3 1 4.5 3 4.5 5.4V38H23l-1.6 3.4h-5.6l-1-4.4Z"/>' +
+    '<path d="M15.8 38H44.5" stroke-width="0.8"/>' +
+    '<path d="M17 11.5c2 3 5.5 3 7 0M17 17.5c2 3 5.5 3 7 0M16.8 23.5c2 2.6 5.4 2.6 7 0" stroke-width="0.8"/>' +
+    '<path d="M27.8 29.6c2.6 1 3.6 2.6 3 4.4" stroke-width="0.8"/>' +
+    '<path d="M15.2 35.5H10"/><circle cx="7.6" cy="35.5" r="2.4"/>' +
+    '<path d="M7.6 31.6v1.4M7.6 38v1.4M3.7 35.5h1.4" stroke-width="0.8"/>',
+  // Paliacate doblado en triángulo, con sus puntas para anudar y el estampado de gotas.
+  paliacate:
+    '<path d="M7 12h34L24 40Z"/><path d="M11 14.5h26L24 35.3Z" stroke-width="0.8"/>' +
+    '<path d="M7 12L3 8.5M7 12l-4.6 1.2M41 12l4-3.5M41 12l4.6 1.2"/>' +
+    '<path d="M18.6 18.2c2-1 3.4.8 2.4 2.4c-1 1.3-3.2.6-2.4-2.4ZM27 18.2c2-1 3.4.8 2.4 2.4c-1 1.3-3.2.6-2.4-2.4ZM22.8 25c2-1 3.4.8 2.4 2.4c-1 1.3-3.2.6-2.4-2.4Z" stroke-width="0.8"/>' +
+    '<circle cx="24" cy="18.6" r="0.7" stroke-width="0.7"/><circle cx="20" cy="25" r="0.7" stroke-width="0.7"/><circle cx="28" cy="25" r="0.7" stroke-width="0.7"/><circle cx="24" cy="31" r="0.7" stroke-width="0.7"/>',
+  // Herradura con sus clavos.
+  herradura:
+    '<path d="M13 41V23a11 11 0 0 1 22 0v18h-5.5V23a5.5 5.5 0 0 0-11 0v18Z"/>' +
+    '<path d="M12 41h7.5M28.5 41H36" stroke-width="0.9"/>' +
+    '<g stroke-width="0.7"><circle cx="15.8" cy="34" r="0.8"/><circle cx="15.8" cy="27.5" r="0.8"/><circle cx="17.4" cy="19.5" r="0.8"/><circle cx="32.2" cy="34" r="0.8"/><circle cx="32.2" cy="27.5" r="0.8"/><circle cx="30.6" cy="19.5" r="0.8"/></g>' +
+    '<path d="M24 9V6M20.5 9.5l-1-2.6M27.5 9.5l1-2.6" stroke-width="0.8"/>',
 }
 
 /** Nombres de Font Awesome (los del editor) → dibujo de grabado. */
@@ -229,4 +273,27 @@ export function momentDrawing(icon: string | undefined | null, label = ''): Engr
     if (pattern.test(words)) return drawing
   }
   return engravedIcon(null, label)
+}
+
+/**
+ * Los dibujos de una lista escrita a mano («sombrero bota paliacate»): solo los que existen,
+ * sin repetir y en su orden. Sirve para los adornos de un bloque (p. ej. el accesorio de la
+ * vestimenta).
+ */
+export function engravedKeys(words: string | string[] | null | undefined, max = 4): EngravedIconKey[] {
+  const list = Array.isArray(words) ? words : (words ?? '').split(/[\s,]+/)
+  const out: EngravedIconKey[] = []
+  for (const w of list) {
+    const key = plain(w.trim()) as EngravedIconKey
+    if (key in ENGRAVED_ICONS && !out.includes(key)) out.push(key)
+    if (out.length >= max) break
+  }
+  return out
+}
+
+/** El dibujo grande de un lugar sin foto: la parroquia para lo religioso; si no, el de su ícono o nombre. */
+export function placeDrawing(kind: string | undefined | null, icon?: string | null, label = ''): EngravedIconKey {
+  if (kind === 'religious') return 'parroquia'
+  const key = engravedIcon(icon, label)
+  return key === 'iglesia' ? 'parroquia' : key
 }
