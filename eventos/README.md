@@ -638,6 +638,12 @@ fecha,,pliego,1
 - Config: `page.sheets[]` y `sheet_group` en cada sección (`sheet` es otra cosa: la zona segura de la lámina). Sin pliegos, la config sale igual que antes.
 - Código: `services/sheetService.ts` (`groupSheets`), `components/ui/PaperSheetGroup.vue`, `effects/sheets.css`.
 
+**Marco de peonías** (`pliego,<id>,marco,<valor>` o `<sección>,,marco,<valor>`): `peonias` usa el grabado propio (`themes/_shared/assets/peonias-marco.svg`); un archivo de la media del evento (`peonias.webp`) usa esa imagen. Se pinta con `border-image` alrededor de la hoja o la sección (`effects/frames.css`), delgado en celular para no cortar el contenido.
+
+**Listón conductor** (`pagina,,hilo,liston`): un listón une la portada con el cierre pasando entre las hojas (`components/ui/RibbonThread.vue`, `services/ribbonPathService.ts`, `effects/thread.css`). Cada sección puede decir dónde lo toca: `<sección>,,hilo,lacre` (lo fija con un lacre) o `frente` (pasa por delante, p. ej. el ojal de la etiqueta de regalos). Se dibuja una vez, quieto; sin la opción, nada cambia.
+
+**Regalos en etiqueta** (`mesa_regalos,,variante,etiqueta`, en `seda`): una etiqueta de papel marfil colgada del listón que gira al tocarla y muestra la tienda, el número de evento, «Copiar» y el botón a la mesa.
+
 ## Diseños del tema `seda` (sirven en cualquier tema)
 
 Cada uno dibuja su propia tarjeta de papel de barba (`paper-deckle`), así que el tema los pone con `panel: false`. Todo sale de la invitación; los rótulos se cambian con los campos de siempre.

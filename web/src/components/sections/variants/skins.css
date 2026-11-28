@@ -1387,3 +1387,228 @@
 .section.section--countdown--deckle .countdown__text {
   margin-top: 1rem;
 }
+
+/*
+ * Regalos "etiqueta" en seda (GiftsTags, rama `tagf`): una etiqueta de papel marfil con la orilla
+ * malva y las esquinas de arriba cortadas, que cuelga por su ojal del listón conductor (el ojal
+ * lleva `data-thread-front`: por ahí pasa el tramo delantero). Se mece muy poco al llegar y gira
+ * al tocarla. Todo con tokens; solo transform y opacity.
+ */
+.section.section--gifts--etiqueta .tagf__list {
+  display: grid;
+  justify-items: center;
+  gap: 2.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 1.4rem 0 0;
+  list-style: none;
+}
+.section.section--gifts--etiqueta .tagf {
+  --tagf-paper: var(--color-panel, #f4dde8);
+  --tagf-edge: var(--color-accent, #b9777f);
+  --tagf-ink: var(--color-primary, #6e2e48);
+  --tagf-cut: 1.2rem;
+  width: min(100%, 17.5rem);
+}
+.section.section--gifts--etiqueta .tagf__swing {
+  position: relative;
+  transform-origin: 50% 1.1rem;
+}
+.section.section--gifts--etiqueta .tagf.is-here .tagf__swing {
+  animation: skin-tagf-sway calc(2.6s * var(--motion-scale, 1)) ease-out 1 both;
+}
+.section.section--gifts--etiqueta .tagf__eyelet {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  z-index: 3;
+  width: 1.1rem;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, color-mix(in srgb, var(--tagf-edge) 55%, #fff) 40%, var(--tagf-edge) 100%);
+  box-shadow:
+    0 0 0 0.18rem color-mix(in srgb, var(--tagf-edge) 70%, #000),
+    0 1px 3px rgb(0 0 0 / 0.4);
+}
+.section.section--gifts--etiqueta .tagf__card {
+  display: grid;
+  perspective: 900px;
+  filter: drop-shadow(0 0.5rem 0.7rem rgb(0 0 0 / 0.22));
+}
+.section.section--gifts--etiqueta .tagf__inner {
+  position: relative;
+  display: grid;
+  min-height: 15rem;
+  transform-style: preserve-3d;
+  transition: transform calc(0.85s * var(--motion-scale, 1)) cubic-bezier(0.3, 0.7, 0.2, 1.08);
+}
+.section.section--gifts--etiqueta .tagf__card.is-open .tagf__inner {
+  transform: rotateY(180deg);
+}
+.section.section--gifts--etiqueta .tagf__face {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  padding: 3.6rem 1.3rem 1.6rem;
+  text-align: center;
+  color: var(--tagf-ink);
+  background: var(--tagf-edge);
+  clip-path: polygon(
+    var(--tagf-cut) 0,
+    calc(100% - var(--tagf-cut)) 0,
+    100% var(--tagf-cut),
+    100% 100%,
+    0 100%,
+    0 var(--tagf-cut)
+  );
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: pointer;
+}
+/* El papel marfil, un poco más chico que la orilla, con su misma forma. */
+.section.section--gifts--etiqueta .tagf__face::before {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  z-index: -1;
+  background: var(--tagf-paper);
+  clip-path: polygon(
+    calc(var(--tagf-cut) - 0.05rem) 0,
+    calc(100% - var(--tagf-cut) + 0.05rem) 0,
+    100% calc(var(--tagf-cut) - 0.05rem),
+    100% 100%,
+    0 100%,
+    0 calc(var(--tagf-cut) - 0.05rem)
+  );
+}
+.section.section--gifts--etiqueta .tagf__face--back {
+  transform: rotateY(180deg);
+}
+.section.section--gifts--etiqueta .tagf__card.is-fixed .tagf__face {
+  cursor: default;
+}
+.section.section--gifts--etiqueta .tagf__title {
+  margin: 0;
+  font-family: var(--t-title-font, var(--font-serif));
+  font-weight: 400;
+  font-size: calc(1.55rem * var(--t-title-size, 1));
+  line-height: 1.12;
+  color: var(--t-title-color, var(--tagf-ink));
+  text-wrap: balance;
+}
+.section.section--gifts--etiqueta .tagf__text,
+.section.section--gifts--etiqueta .tagf__note {
+  margin: 0;
+  font-family: var(--t-text-font, var(--font-serif));
+  font-size: calc(0.95rem * var(--t-text-size, 1));
+  line-height: 1.4;
+  color: var(--t-text-color, var(--tagf-ink));
+}
+.section.section--gifts--etiqueta .tagf__name,
+.section.section--gifts--etiqueta .tagf__label,
+.section.section--gifts--etiqueta .tagf__kicker {
+  margin: 0;
+  font-family: var(--t-store-font, var(--font-caps));
+  font-weight: 500;
+  font-size: calc(0.72rem * var(--t-store-size, 1));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--t-store-color, var(--tagf-edge));
+}
+.section.section--gifts--etiqueta .tagf__number {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  color: var(--tagf-ink);
+}
+.section.section--gifts--etiqueta .tagf__toggle,
+.section.section--gifts--etiqueta .tagf__hide {
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--tagf-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.section.section--gifts--etiqueta .tagf__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--tagf-ink) 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tagf-ink);
+  font-family: var(--font-caps);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.section.section--gifts--etiqueta .tagf__button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 1.3rem;
+  border-radius: 999px;
+  background: var(--tagf-ink);
+  color: var(--tagf-paper);
+  font-family: var(--t-button-font, var(--font-button));
+  font-size: calc(0.9rem * var(--t-button-size, 1));
+  text-decoration: none;
+}
+.section.section--gifts--etiqueta .tagf__toggle:focus-visible,
+.section.section--gifts--etiqueta .tagf__hide:focus-visible,
+.section.section--gifts--etiqueta .tagf__copy:focus-visible,
+.section.section--gifts--etiqueta .tagf__button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+@keyframes skin-tagf-sway {
+  0% {
+    transform: rotate(-2.2deg);
+  }
+  35% {
+    transform: rotate(1.4deg);
+  }
+  65% {
+    transform: rotate(-0.7deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+/* Menos movimiento: quieta; las caras solo se funden. */
+@media (prefers-reduced-motion: reduce) {
+  .section.section--gifts--etiqueta .tagf.is-here .tagf__swing {
+    animation: none;
+  }
+  .section.section--gifts--etiqueta .tagf__inner,
+  .section.section--gifts--etiqueta .tagf__card.is-open .tagf__inner {
+    transform: none;
+    transition: none;
+  }
+  .section.section--gifts--etiqueta .tagf__face {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    transition: opacity calc(0.3s * var(--motion-scale, 1)) ease;
+  }
+  .section.section--gifts--etiqueta .tagf__face--back {
+    transform: none;
+    opacity: 0;
+  }
+  .section.section--gifts--etiqueta .tagf__card.is-open .tagf__face--back {
+    opacity: 1;
+  }
+  .section.section--gifts--etiqueta .tagf__card.is-open .tagf__face--front {
+    opacity: 0;
+  }
+}

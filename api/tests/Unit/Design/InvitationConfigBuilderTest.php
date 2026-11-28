@@ -329,6 +329,67 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertArrayNotHasKey('sheets', $this->build($withPage)->config['page']);
     }
 
+    public function test_frame_travels_to_sheets_and_sections(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('frase', ['texto' => 'Hola', 'pliego' => 'a', 'marco' => 'peonias']),
+            new DesignSection('fecha', ['marco' => 'salon.webp']),
+            new DesignSection('cierre', ['marco' => 'ninguno']),
+            new DesignSection('ubicacion', ['marco' => 'falta.webp']),
+        ]);
+        $design->sheets = ['a' => ['marco' => 'salon.webp'], 'b' => ['marco' => 'ninguno'], 'c' => ['marco' => 'peonias'], 'd' => []];
+        $result = $this->build($design);
+        $config = $result->config;
+
+        $this->assertSame('https://ejemplo.test/media/nueva/salon.webp', $config['page']['sheets'][0]['frame']);
+        $this->assertArrayNotHasKey('frame', $config['page']['sheets'][1]);
+        $this->assertSame('peonias', $config['page']['sheets'][2]['frame']);
+        $this->assertArrayNotHasKey('frame', $config['page']['sheets'][3]);
+        $this->assertSame('peonias', $config['sections'][0]['frame']);
+        $this->assertSame('https://ejemplo.test/media/nueva/salon.webp', $config['sections'][1]['frame']);
+        $this->assertArrayNotHasKey('frame', $config['sections'][2]);
+        $this->assertArrayNotHasKey('frame', $config['sections'][3]);
+        $this->assertCount(1, $result->warnings());
+
+        $plain = $this->build($this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]))->config;
+        $this->assertStringNotContainsString('frame', json_encode($plain));
+    }
+
+    public function test_thread_travels_to_page_and_sections_and_invalid_values_warn(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('frase', ['texto' => 'Hola', 'hilo' => 'lacre']),
+            new DesignSection('fecha', ['hilo' => 'Frente']),
+            new DesignSection('cierre', ['hilo' => 'ninguno']),
+        ]);
+        $design->page = ['hilo' => 'liston'];
+        $config = $this->build($design)->config;
+        $this->assertSame('ribbon', $config['page']['thread']);
+        $this->assertSame('pin', $config['sections'][0]['thread']);
+        $this->assertSame('front', $config['sections'][1]['thread']);
+        $this->assertArrayNotHasKey('thread', $config['sections'][2]);
+
+        $bad = $this->minimal([new DesignSection('frase', ['texto' => 'Hola', 'hilo' => 'x'])]);
+        $bad->page = ['hilo' => 'cinta'];
+        $result = $this->build($bad);
+        $this->assertSame([], $result->errors());
+        $this->assertCount(2, $result->warnings());
+        $this->assertStringNotContainsString('thread', json_encode($result->config));
+
+        $none = $this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]);
+        $none->page = ['hilo' => 'ninguno'];
+        $this->assertArrayNotHasKey('thread', $this->build($none)->config['page'] ?? []);
+    }
+
+    public function test_without_thread_the_config_is_identical_to_before(): void
+    {
+        $plain = $this->build($this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]))->config;
+        $empty = $this->minimal([new DesignSection('frase', ['texto' => 'Hola', 'hilo' => ''])]);
+        $empty->page = ['hilo' => ''];
+        $this->assertSame(json_encode($plain), json_encode($this->build($empty)->config));
+        $this->assertStringNotContainsString('thread', json_encode($plain));
+    }
+
     public function test_the_paper_sheet_slot_and_safe_zone_travel_to_the_section(): void
     {
         $this->assertSame(['slot' => 'sheet', 'label' => 'Lámina de papel'], Catalog::slots('frase')['lamina']);

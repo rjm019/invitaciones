@@ -43,9 +43,11 @@ const title = computed(() => props.section.title ?? 'Gracias por ser parte de es
   <div ref="root" class="cr" :class="{ 'is-down': shown || reduced }">
     <img v-if="photo" class="cr__photo fx-photo" :src="photo" alt="" loading="lazy" decoding="async" />
     <span class="cr__veil" aria-hidden="true" />
+    <!-- Donde termina el hilo conductor: arriba del listón, que lo continúa. -->
+    <span class="cr__thread-end" data-thread-end aria-hidden="true" />
     <div class="cr__ribbon" aria-hidden="true">
       <span class="cr__band" />
-      <RibbonBow class="cr__bow" :tied="knot" size="7.4rem" solid />
+      <RibbonBow class="cr__bow" :tied="knot" size="5rem" solid />
     </div>
     <div class="cr__copy">
       <h2 class="cr__title" data-text="title">{{ title }}</h2>
@@ -121,11 +123,18 @@ const title = computed(() => props.section.title ?? 'Gracias por ser parte de es
 }
 
 /* El listón vertical de satén por el costado izquierdo, con el moño atado a media altura. */
+.cr__thread-end {
+  position: absolute;
+  left: calc(11% + 0.8rem);
+  top: 0;
+  width: 0;
+  height: 0;
+}
 .cr__ribbon {
   position: absolute;
   inset: 0 auto 0 11%;
   z-index: 1;
-  width: 2.4rem;
+  width: 1.6rem;
   pointer-events: none;
   /* baja desde arriba, solo con transform */
   transform: translateY(-101%);
@@ -141,7 +150,7 @@ const title = computed(() => props.section.title ?? 'Gracias por ser parte de es
     var(--bow-color) 64%,
     color-mix(in srgb, var(--bow-color) 76%, #000)
   );
-  box-shadow: 0 0 10px rgb(0 0 0 / 0.3);
+  box-shadow: 0 0 7px rgb(0 0 0 / 0.3);
 }
 .cr__bow {
   position: absolute;

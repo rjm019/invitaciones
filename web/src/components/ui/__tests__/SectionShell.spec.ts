@@ -448,3 +448,15 @@ describe('SectionShell: lienzo', () => {
     expect(wrapper.find('[data-canvas-layer]').exists()).toBe(false)
   })
 })
+
+describe('SectionShell marco', () => {
+  it('capa solo con frame; peonias o imagen cambian la URL', () => {
+    const none = render({})
+    expect(none.find('.section__frame').exists()).toBe(false)
+    expect(none.find('section').attributes('data-framed')).toBeUndefined()
+    const p = render({ frame: 'peonias' })
+    expect(p.find('.section__frame').attributes('style')).toContain('peonias-marco')
+    const img = render({ frame: '/media/x/m.webp' })
+    expect(img.find('.section__frame').attributes('style')).toContain('/media/x/m.webp')
+  })
+})

@@ -1,0 +1,43 @@
+/*
+ * Marco de 9 cortes (`frame` de un pliego o de una sección): capa propia detrás del contenido y
+ * delante del papel. Esquinas fijas, orillas que se repiten, centro lleno (crema). La imagen llega
+ * en `--frame-src`. `peonias` es un dibujo con su color malva fijo (border-image no recibe color
+ * del tema). Ajustes: --frame-slice, --frame-width, --frame-opacity, --frame-pad.
+ */
+/* En celular el marco y el relleno se adelgazan con la pantalla: con 7.5rem por lado no queda
+   espacio para el contenido y se corta. */
+.sheet[data-framed],
+.section[data-framed] {
+  --frame-width: clamp(3rem, 13vw, 7.5rem);
+  --frame-pad: clamp(1.1rem, 5.5vw, 4.5rem);
+}
+.frame-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: var(--frame-width, 7.5rem);
+  border-image-source: var(--frame-src);
+  border-image-slice: var(--frame-slice, 30%) fill;
+  border-image-width: var(--frame-width, 7.5rem);
+  border-image-repeat: round;
+  opacity: var(--frame-opacity, 1);
+  pointer-events: none;
+}
+/* El contenido queda encima y lejos de las flores. */
+.sheet[data-framed] > :not(.sheet__frame),
+.section[data-framed] > .section__content {
+  position: relative;
+  z-index: 1;
+}
+.sheet[data-framed] {
+  padding-inline: var(--frame-pad, 4.5rem);
+}
+.section[data-framed] {
+  padding-inline: var(--frame-pad, 4.5rem);
+}
+/* Dentro del pliego, la sección no suma su propio relleno lateral. */
+.invitation .sheet .section[data-framed] {
+  padding-inline: 0;
+}

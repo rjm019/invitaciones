@@ -71,3 +71,17 @@ describe('PaperSheetGroup', () => {
     expect(w.find('.sheet').classes()).not.toContain('is-pending')
   })
 })
+
+describe('PaperSheetGroup marco', () => {
+  it('sin frame no hay capa; con peonias o imagen sí, con su URL', () => {
+    const none = render()
+    expect(none.find('.sheet__frame').exists()).toBe(false)
+    expect(none.find('.sheet').attributes('data-framed')).toBeUndefined()
+    const p = render({ frame: 'peonias' })
+    expect(p.find('.sheet__frame').exists()).toBe(true)
+    expect(p.find('.sheet').attributes('style')).toContain('--frame-src')
+    expect(p.find('.sheet').attributes('style')).toContain('peonias-marco')
+    const img = render({ frame: '/media/x/m.webp' })
+    expect(img.find('.sheet').attributes('style')).toContain('/media/x/m.webp')
+  })
+})

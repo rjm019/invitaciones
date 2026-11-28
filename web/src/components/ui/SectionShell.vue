@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import CanvasLayer from '@/components/ui/CanvasLayer.vue'
 import FabricAmbience from '@/components/ui/FabricAmbience.vue'
 import SectionAmbience from '@/components/ui/SectionAmbience.vue'
+import '@/effects/frames.css'
+import peoniasUrl from '@/themes/_shared/assets/peonias-marco.svg?url'
 import { useEvent } from '@/composables/useEvent'
 import { useIdleMount } from '@/composables/useIdleMount'
 import { useInView } from '@/composables/useInView'
@@ -133,6 +135,12 @@ const classes = computed(() => [
     'is-idle': !near.value,
   },
 ])
+const frameUrl = computed(() => {
+  const f = props.section.frame
+  if (!f) return null
+  return f === 'peonias' ? peoniasUrl : f
+})
+const frameStyle = computed(() => (frameUrl.value ? { '--frame-src': `url("${frameUrl.value}")` } : {}))
 </script>
 
 <template>
@@ -144,6 +152,9 @@ const classes = computed(() => [
     :data-fillet="section.fillet"
     :data-card="section.card"
     :data-pattern="section.pattern"
+    :data-framed="frameUrl ? '' : undefined"
+    :data-thread-pin="section.thread === 'pin' ? '' : undefined"
+    :data-thread-front="section.thread === 'front' ? '' : undefined"
     :class="classes"
     :style="style"
   >
@@ -162,6 +173,7 @@ const classes = computed(() => [
       <div v-if="hasImage" class="section__bg" aria-hidden="true" />
       <div v-if="hasOverlay" class="section__overlay" aria-hidden="true" />
     </template>
+    <div v-if="frameUrl" class="section__frame frame-layer" :style="frameStyle" aria-hidden="true" />
     <!-- cambio de color: tonos del tema que aparecen y se van sobre el fondo -->
     <div v-if="section.effects.includes('color-shift')" class="section__tint" aria-hidden="true">
       <span class="section__tint-layer" />

@@ -138,7 +138,7 @@ final class InvitationConfigBuilder
         $portrait = $design->first('foto')?->field('imagen') ?? '';
         $dressColors = $design->first('vestimenta')?->field('colores') ?? '';
 
-        $sheets = $this->sheets($design->sheets);
+        $sheets = $this->sheets($design->sheets, $media);
         $this->sheetIds = array_column($sheets, 'id');
 
         $config = [
@@ -458,6 +458,14 @@ final class InvitationConfigBuilder
             } else {
                 $this->warning($id, null, 'pliego', "'{$group}' no es un pliego del bloque pliego; se ignoró");
             }
+        }
+        $thread = $this->choice($f['hilo'] ?? '', Catalog::SECTION_THREADS, $id, 'hilo');
+        if ($thread !== null) {
+            $entry['thread'] = $thread;
+        }
+        $frame = $this->frame($id, $f['marco'] ?? '', $media);
+        if ($frame !== null) {
+            $entry['frame'] = $frame;
         }
         $colors = $this->sectionColors($id, $f);
         if ($colors !== []) {
@@ -1018,6 +1026,30 @@ final class InvitationConfigBuilder
     }
 
     /**
+     * Marco de flores: `peonias` (el dibujo propio, palabra clave), `ninguno`/vacío (sin clave)
+     * o un archivo de la media del evento (su URL). Si el archivo no existe, aviso y se ignora.
+     *
+     * @param  array<string, string>  $media
+     */
+    private function frame(string $block, string $value, array $media): ?string
+    {
+        $value = trim($value);
+        $key = Normalizer::key($value);
+        if ($key === '' || $key === 'ninguno') {
+            return null;
+        }
+        if ($key === 'peonias') {
+            return 'peonias';
+        }
+        if (isset($media[$value])) {
+            return $media[$value];
+        }
+        $this->warning($block, null, 'marco', "'{$value}' no está en la media del evento; se ignoró");
+
+        return null;
+    }
+
+    /**
      * Lo propio de un elemento libre: su texto, imagen o forma y su aspecto.
      *
      * @param  array<string, string>  $element
@@ -1130,9 +1162,10 @@ final class InvitationConfigBuilder
      * ignora con aviso y su clave no viaja; `id` siempre va.
      *
      * @param  array<string, array<string, string>>  $sheets
+     * @param  array<string, string>  $media
      * @return list<array<string, mixed>>
      */
-    private function sheets(array $sheets): array
+    private function sheets(array $sheets, array $media): array
     {
         $out = [];
         foreach ($sheets as $id => $f) {
@@ -1172,6 +1205,10 @@ final class InvitationConfigBuilder
                 } else {
                     $entry['width'] = (int) $width;
                 }
+            }
+            $frame = $this->frame('pliego '.$id, $f['marco'] ?? '', $media);
+            if ($frame !== null) {
+                $entry['frame'] = $frame;
             }
             $out[] = $entry;
         }
@@ -1422,6 +1459,10 @@ final class InvitationConfigBuilder
         $tile = $this->tileSize($page['fondo_mosaico'] ?? '');
         if ($tile !== null) {
             $out['background_tile'] = $tile;
+        }
+        $thread = $this->choice($page['hilo'] ?? '', Catalog::PAGE_THREADS, 'pagina', 'hilo');
+        if ($thread !== null) {
+            $out['thread'] = $thread;
         }
         // Detalles de diseño de toda la invitación; vacíos, los pone el tema.
         $choices = [

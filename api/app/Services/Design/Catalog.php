@@ -42,6 +42,7 @@ final class Catalog
             ['value' => 'filete', 'label' => 'Filete', 'to' => 'rule'],
             ['value' => 'ninguno', 'label' => 'Ninguno', 'to' => 'none'],
         ]],
+        ['key' => 'marco', 'label' => 'Marco', 'input' => 'text', 'max_length' => 120, 'help' => 'Marco de flores grabadas alrededor: peonias (el dibujo propio) o una imagen de la media. Vacío o ninguno: sin marco.'],
     ];
 
     /** Máximo de pliegos por invitación. */
@@ -325,6 +326,19 @@ final class Catalog
         'ninguna' => ['value' => 'none', 'label' => 'Recta'],
     ];
 
+    /** Hilo de la página: un listón que une toda la invitación (`ninguno` = sin hilo). */
+    public const PAGE_THREADS = [
+        'liston' => ['value' => 'ribbon', 'label' => 'Listón'],
+        'ninguno' => ['value' => null, 'label' => 'Sin hilo'],
+    ];
+
+    /** Cómo cruza el hilo una sección (`ninguno` = no la toca). */
+    public const SECTION_THREADS = [
+        'lacre' => ['value' => 'pin', 'label' => 'Lacre (la prende)'],
+        'frente' => ['value' => 'front', 'label' => 'Por delante'],
+        'ninguno' => ['value' => null, 'label' => 'Ninguno'],
+    ];
+
     /** Filete fino por dentro de la silueta. */
     public const FILLETS = [
         'borgona' => ['value' => 'burgundy', 'label' => 'Borgoña'],
@@ -355,6 +369,12 @@ final class Catalog
         ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'max_length' => 60],
         ['key' => 'variante', 'label' => 'Variante', 'input' => 'select'],
         ['key' => 'pliego', 'label' => 'Pliego', 'input' => 'text', 'max_length' => 30, 'help' => 'El id de un pliego (bloque "pliego"): la sección va plana sobre esa hoja. Vacío: va suelta.'],
+        ['key' => 'hilo', 'label' => 'Hilo (listón)', 'input' => 'select', 'help' => 'Cómo la cruza el listón: lacre (la prende), frente (pasa por delante). Solo con el hilo de la página.', 'options' => [
+            ['value' => 'lacre', 'label' => 'Lacre (la prende)'],
+            ['value' => 'frente', 'label' => 'Por delante'],
+            ['value' => 'ninguno', 'label' => 'Ninguno'],
+        ]],
+        ['key' => 'marco', 'label' => 'Marco', 'input' => 'text', 'max_length' => 120, 'help' => 'Marco de flores grabadas alrededor: peonias (el dibujo propio) o una imagen de la media'],
         ['key' => 'fondo', 'label' => 'Imagen de fondo', 'input' => 'image'],
         ['key' => 'fondo_ajuste', 'label' => 'Cómo va la imagen', 'input' => 'select', 'options' => [
             ['value' => 'cubrir', 'label' => 'Cubrir la sección'],
@@ -476,6 +496,10 @@ final class Catalog
         ['key' => 'fondo', 'label' => 'Papel de la página', 'input' => 'image', 'help' => 'Escribe ninguna para quitar el papel que pone el tema y dejar solo el color de fondo.'],
         ['key' => 'decoracion', 'label' => 'Adornos que flotan y vuelan', 'input' => 'toggle'],
         ['key' => 'fondo_mosaico', 'label' => 'Papel en mosaico (tamaño)', 'input' => 'text', 'help' => 'El papel se repite como tela o estampado en vez de estirarse. SI = 320 px, o escribe el ancho de cada repetición en px (40 a 2000).', 'max_length' => 4],
+        ['key' => 'hilo', 'label' => 'Hilo', 'input' => 'select', 'help' => 'Listón que une toda la invitación', 'options' => [
+            ['value' => 'liston', 'label' => 'Listón'],
+            ['value' => 'ninguno', 'label' => 'Sin hilo'],
+        ]],
         ['key' => 'difuminar', 'label' => 'Secciones difuminadas (sin cortes)', 'input' => 'toggle', 'help' => 'Ninguna sección se ve como tarjeta: todas se funden entre sí. Las que tienen color de fondo son franjas.'],
         ['key' => 'orilla', 'label' => 'División entre secciones', 'input' => 'select', 'help' => 'La orilla de las franjas (con secciones difuminadas). Cada sección puede cambiar la suya.', 'options' => [
             ['value' => 'degradado', 'label' => 'Degradado suave'],

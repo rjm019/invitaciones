@@ -1,0 +1,83 @@
+/*
+ * Hilo conductor: listón de satén que baja por toda la invitación. Dos capas quietas dentro de la
+ * rejilla: una detrás de los pliegos y otra delante de las piezas ancladas (con sus lacres). Solo
+ * aparece (opacity); no se anima el dibujo y no recibe toques.
+ */
+.ribbon-thread {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ribbon-thread__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(1.2s * var(--motion-scale)) ease;
+}
+.ribbon-thread__layer--back {
+  z-index: 0;
+}
+.ribbon-thread__layer--front {
+  z-index: 60;
+}
+.ribbon-thread.is-on .ribbon-thread__layer {
+  opacity: 1;
+}
+.ribbon-thread__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ribbon-thread__svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ribbon-thread {
+  /* mismo color y ancho que el listón vertical del cierre (ClosingRibbon) */
+  --thread-color: var(--color-accent, var(--color-primary));
+  --thread-width: 1.6rem;
+}
+.ribbon-thread__layer--front .ribbon-thread__svg path {
+  /* el tramo delantero termina cortado, como si se metiera bajo el papel */
+  stroke-linecap: butt;
+}
+.ribbon-thread__shadow {
+  stroke: rgb(0 0 0 / 0.16);
+  stroke-width: calc(var(--thread-width) + 0.4rem);
+  transform: translate(0.07rem, 0.17rem);
+}
+.ribbon-thread__edge {
+  stroke: color-mix(in srgb, var(--thread-color) 76%, #000);
+  stroke-width: var(--thread-width);
+}
+.ribbon-thread__body {
+  stroke: var(--thread-color);
+  stroke-width: calc(var(--thread-width) * 0.72);
+}
+.ribbon-thread__sheen {
+  stroke: color-mix(in srgb, var(--thread-color) 68%, #fff);
+  stroke-width: calc(var(--thread-width) * 0.22);
+  transform: translate(-0.2rem, 0);
+}
+.ribbon-thread__layer--front .ribbon-thread__svg .ribbon-thread__fold {
+  /* doblez: la cinta se dobla por el borde y pasa por detrás */
+  fill: var(--color-primary-strong, #000);
+  stroke: none;
+  opacity: 0.85;
+}
+.ribbon-thread__seal {
+  position: absolute;
+  width: 2.6rem;
+  height: 2.6rem;
+  translate: -50% -50%;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-thread__layer {
+    transition: none;
+  }
+}

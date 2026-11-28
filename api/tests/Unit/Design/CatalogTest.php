@@ -215,7 +215,7 @@ class CatalogTest extends TestCase
         $catalog = Catalog::toArray();
 
         $this->assertContains('pliego', $catalog['reserved']);
-        $this->assertSame(['forma', 'tono', 'giro', 'ancho', 'divisor'], array_column($catalog['sheet_fields'], 'key'));
+        $this->assertSame(['forma', 'tono', 'giro', 'ancho', 'divisor', 'marco'], array_column($catalog['sheet_fields'], 'key'));
         $this->assertContains('pliego', Catalog::fieldOrder('frase'));
         $this->assertSame(['troquel', 'deckle', 'straight', 'envelope'], array_column($catalog['sheet_fields'][0]['options'], 'to'));
     }

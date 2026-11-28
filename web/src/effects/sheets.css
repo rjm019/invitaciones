@@ -7,6 +7,8 @@
 .sheet-wrap {
   position: relative;
   grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
   filter: drop-shadow(0 0.5rem 0.9rem rgb(60 30 40 / 0.18)) drop-shadow(0 0.1rem 0.25rem rgb(60 30 40 / 0.12));
 }
 /* Cada pliego sube sobre el anterior (y sobre el espacio entre secciones). */
@@ -19,6 +21,8 @@
   --sheet-pad: var(--space-3, 1.5rem);
   position: relative;
   width: 94%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin-inline: auto;
   padding-block: var(--sheet-pad);
   background: var(--sheet-paper);
@@ -30,7 +34,7 @@
 }
 .sheet.is-pending {
   opacity: 0;
-  transform: translateY(3rem) rotate(calc(var(--sheet-tilt) * 2));
+  transform: translateY(3rem) rotate(var(--sheet-tilt));
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet {

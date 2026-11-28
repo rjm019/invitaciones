@@ -28,7 +28,8 @@ export async function abrirPortada(page) {
   const locked = () => page.evaluate(() => document.documentElement.classList.contains('is-scroll-locked'))
   if (!(await locked())) return
   for (let attempt = 0; attempt < 5 && (await locked()); attempt++) {
-    const button = await page.$('main > section:first-child button')
+    // first-of-type: con el listón conductor, su capa es el primer hijo de la rejilla.
+    const button = await page.$('main > section:first-of-type button')
     if (button) await button.click().catch(() => {})
     await sleep(2000)
   }

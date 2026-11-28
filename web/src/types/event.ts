@@ -230,12 +230,18 @@ export interface SheetDef {
   /** Ancho en % de la columna. */
   width?: number
   divider?: 'sprig' | 'rule' | 'none'
+  /** Marco de 9 cortes: `peonias` (dibujo del tema) o la URL de una imagen. */
+  frame?: string
 }
 
 export interface SectionConfig {
   type: string
   /** Id del pliego (`page.sheets`) al que pertenece. */
   sheet_group?: string
+  /** Hilo conductor: el listón pasa por delante de la sección (`pin`, con lacre; `front`, sin él). */
+  thread?: 'pin' | 'front'
+  /** Marco de 9 cortes tras el contenido: `peonias` o la URL de una imagen. */
+  frame?: string
   title?: string
   subtitle?: string
   text?: string
@@ -517,6 +523,8 @@ export interface EventConfig {
     background_tile?: number
     /** Pliegos: hojas que se enciman y reúnen secciones seguidas. */
     sheets?: SheetDef[]
+    /** Hilo conductor: un listón que une la portada con el cierre. */
+    thread?: 'ribbon'
   }
   /** Fuentes que usan los estilos de texto de las secciones (se cargan de Google Fonts). */
   extra_fonts?: string[]

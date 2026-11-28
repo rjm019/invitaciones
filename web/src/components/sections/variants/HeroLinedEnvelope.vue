@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import MonogramFlourish from '@/components/ui/MonogramFlourish.vue'
+import RibbonBow from '@/components/ui/RibbonBow.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useMonogram } from '@/composables/useMonogram'
@@ -11,6 +12,7 @@ import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { dateParts } from '@/services/dateFormatService'
 import { decorOr } from '@/services/decorService'
+import peoniasUrl from '@/themes/_shared/assets/peonias-marco.svg?url'
 import liningUrl from '@/themes/_shared/assets/toile-rosas.svg?url'
 import type { ResolvedSection } from '@/types/event'
 
@@ -19,8 +21,9 @@ import type { ResolvedSection } from '@/types/event'
  * lacre en la punta, con el rótulo «Toca para abrir» (campo `boton`). Al tocar empieza la música
  * y: el lacre se desvanece, la solapa gira hacia arriba (rotateX, perspectiva propia) y deja ver
  * el forro (la ranura `forro` o el adorno `toile-rosas` pintado con `--color-primary` sobre
- * papel claro); la tarjeta sube del sobre y se acomoda DELANTE de él, abajo a la derecha y apenas
- * girada, con el sobre visible detrás, arriba a la izquierda.
+ * papel claro); la tarjeta sube del sobre y se acomoda DELANTE de él, centrada y derecha, con el sobre
+ * centrado detrás. Cerrado, una cinta con moño (`RibbonBow solid`) ata el sobre. El forro es
+ * la ranura `lining`, o el marco de la sección (peonías) a color, o el toile en máscara.
  *
  * La tarjeta (`paper-card`; su forma la da la página) lleva, del config: `titulo`, `subtitulo`,
  * el monograma (`iniciales`; vacío, el del evento), el nombre de la festejada en script, la fecha
@@ -42,7 +45,14 @@ const stage = ref<HTMLElement | null>(null)
 const settle = ref<number | null>(null)
 
 const decor = computed(() => props.section.decor)
-const lining = computed(() => decorOr(decor.value, 'lining', liningUrl))
+// Forro: la ranura `lining` (dibujo en máscara); si no viene, el marco de la sección (imagen
+// a color, p. ej. peonías); si tampoco, el toile de rosas en máscara.
+const frameLining = computed(() => {
+  if ('lining' in decor.value) return null
+  const f = props.section.frame
+  return f ? (f === 'peonias' ? peoniasUrl : f) : null
+})
+const lining = computed(() => frameLining.value ?? decorOr(decor.value, 'lining', liningUrl))
 const stageStyle = computed(() => ({
   '--rn-lining': `url("${(lining.value ?? '').replace(/"/g, '%22')}")`,
   ...(settle.value !== null ? { '--rn-settle': `${settle.value}px` } : {}),
@@ -114,7 +124,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     <div
       ref="stage"
       class="rn__stage"
-      :class="{ 'is-settling': settle !== null }"
+      :class="{ 'is-settling': settle !== null, 'has-art-lining': !!frameLining }"
       :style="stageStyle"
       :data-open="phase === 'closed' ? '' : undefined"
       @click="open"
@@ -127,6 +137,13 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           <span class="rn__face rn__face--front" />
           <span class="rn__face rn__face--back"><span class="rn__lining" /></span>
         </div>
+        <!-- Donde nace el hilo conductor: la bolsa del sobre ya abierto. -->
+        <span v-if="phase === 'open'" class="rn__thread-start" data-thread-start />
+        <!-- Cerrado: una cinta de satén ata el sobre, con su moño y el lacre. -->
+        <span v-if="phase !== 'open'" class="rn__tie">
+          <span class="rn__band" />
+          <span class="rn__bow"><RibbonBow solid size="100%" /></span>
+        </span>
         <span v-if="phase !== 'open'" class="rn__seal"
           ><WaxSeal :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro"
         /></span>
@@ -158,9 +175,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 
 <style scoped>
 /*
- * Medidas (W = ancho del escenario): alto 1.6 W. El sobre mide 0.7 W x 0.63 W y empieza a
- * 0.35 W del borde de arriba, lo que mide su solapa abierta. La tarjeta mide 0.72 W (proporción
- * 0.72), abajo a la derecha. Cerrada, el sobre se centra y la tarjeta queda guardada adentro.
+ * Medidas (W = ancho del escenario): alto 1.6 W. El sobre mide 0.76 W x 0.684 W, centrado, y
+ * empieza a 0.42 W del borde de arriba (lo que mide su solapa abierta). La tarjeta mide 0.66 W,
+ * centrada abajo y DELANTE. Cerrado, el sobre queda en el centro y la tarjeta guardada adentro.
  */
 .rn {
   container-type: inline-size;
@@ -180,9 +197,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .rn__stage {
   --rn-ink: var(--color-text);
   --rn-env: var(--color-envelope, var(--envelope-color, var(--color-primary-soft, var(--color-primary))));
-  --rn-env-hi: color-mix(in srgb, var(--rn-env) 80%, #fff);
-  --rn-env-lo: color-mix(in srgb, var(--rn-env) 82%, #000);
+  --rn-env-hi: color-mix(in srgb, var(--rn-env) 78%, #fff);
+  --rn-env-lo: color-mix(in srgb, var(--rn-env) 84%, #000);
   --rn-paper: color-mix(in srgb, var(--color-paper, #fbf6f2) 90%, #fff);
+  /* la cinta: el mismo malva que el listón que recorre la invitación */
+  --rn-ribbon: var(--color-primary);
   container-type: inline-size;
   position: relative;
   width: min(100cqi, 30rem, calc((100svh - 4rem) / 1.6));
@@ -206,34 +225,55 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 /* ------------------------------------------------------------------ el sobre */
 .rn__env {
   position: absolute;
-  left: -4%;
-  top: 21.9%;
+  left: 12%;
+  top: 26.25%;
   z-index: 3;
-  width: 70%;
+  width: 76%;
   aspect-ratio: 1 / 0.9;
   perspective: 1100px;
   perspective-origin: 50% 0;
 }
 .rn--closed .rn__env,
 .rn--opening .rn__env {
-  transform: translate(27.1%, 21.3%) scale(1.114);
+  transform: translateY(5.6%) scale(1.12);
 }
+/* papel rosa con grano fino (rayitas de 1 px, sin imágenes) */
 .rn__body,
 .rn__pocket,
 .rn__face--front {
   position: absolute;
   inset: 0;
-  background: linear-gradient(165deg, var(--rn-env-hi), var(--rn-env) 50%, var(--rn-env-lo));
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, var(--rn-env-hi), var(--rn-env) 50%, var(--rn-env-lo));
 }
 .rn__body {
   overflow: hidden;
   background: var(--rn-paper);
-  box-shadow: 0 0.8rem 1.6rem -0.5rem rgb(0 0 0 / 0.3);
+  box-shadow: 0 0.8rem 1.6rem -0.5rem rgb(0 0 0 / 0.28);
 }
+/* la bolsa en V: un filete claro corre por su orilla, como el de los pliegos */
 .rn__pocket {
   z-index: 1;
   clip-path: polygon(0 0, 50% 55.6%, 100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(200deg, var(--rn-env) 20%, var(--rn-env-lo));
+  background: linear-gradient(200deg, var(--rn-env-hi), var(--rn-env-hi));
+}
+.rn__pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 1.6%, 50% 57.4%, 100% 1.6%, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(200deg, var(--rn-env) 20%, var(--rn-env-lo));
+}
+.rn__thread-start {
+  position: absolute;
+  left: 94%;
+  top: 96%;
+  z-index: 1;
+  width: 0;
+  height: 0;
 }
 .rn__flap {
   position: absolute;
@@ -256,30 +296,94 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   backface-visibility: hidden;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
+/* la solapa: filete claro por dentro de su orilla y sombra suave hacia la punta */
 .rn__face--front {
-  background: linear-gradient(170deg, var(--rn-env-hi), var(--rn-env));
+  background: var(--rn-env-hi);
 }
-/* El forro: papel claro con el dibujo pintado con el color primario (máscara). */
+.rn__face--front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(2.4% 0, 97.6% 0, 50% 95%);
+  background:
+    linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.1)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(170deg, var(--rn-env-hi), var(--rn-env));
+}
+/* El forro: papel claro con el dibujo; en la solapa se ve el filete claro de su orilla. */
 .rn__face--back {
   transform: rotateX(180deg);
   /* ya girado hacia arriba: la base queda en la bisagra y la punta arriba */
   clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  background: var(--rn-env-hi);
+}
+.rn__face--back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 100% 100%, 50% 5%);
   background: var(--rn-paper);
 }
 .rn__lining {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: color-mix(in srgb, var(--color-primary) 80%, var(--color-text));
   opacity: 0.95;
   -webkit-mask: var(--rn-lining) center / 60% auto repeat;
   mask: var(--rn-lining) center / 60% auto repeat;
 }
+/* con las peonías: la imagen a color, de un tamaño que enseñe flores en la solapa y en el fondo */
+.has-art-lining .rn__lining {
+  background: var(--rn-lining) 50% 0 / 175% auto no-repeat;
+  opacity: 1;
+  -webkit-mask: none;
+  mask: none;
+}
+.has-art-lining .rn__body .rn__lining {
+  background-position: 18% 0;
+  background-size: 135% auto;
+}
+.rn__face--back .rn__lining {
+  clip-path: polygon(0 100%, 100% 100%, 50% 5%);
+}
+
+/* la cinta y el moño que atan el sobre cerrado */
+.rn__tie {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.rn__band {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 7%;
+  translate: -50% 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--rn-ribbon) 72%, #000),
+    color-mix(in srgb, var(--rn-ribbon) 78%, #fff) 45%,
+    var(--rn-ribbon) 60%,
+    color-mix(in srgb, var(--rn-ribbon) 70%, #000)
+  );
+  box-shadow: 0 0 0.5rem rgb(0 0 0 / 0.18);
+}
+.rn__bow {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 46%;
+  translate: -50% -50%;
+}
 .rn__seal {
   position: absolute;
   left: 50%;
-  top: 52%;
-  z-index: 4;
-  width: 22%;
+  top: 66%;
+  z-index: 5;
+  width: 20%;
   translate: -50% -50%;
   display: block;
 }
@@ -287,7 +391,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .rn__hint {
   position: absolute;
   left: 50%;
-  bottom: 18%;
+  bottom: 12%;
   z-index: 6;
   translate: -50% 0;
   padding: 0.5rem 0.75rem;
@@ -319,8 +423,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 /* ------------------------------------------------------------------ la tarjeta */
 .rn__card {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  left: 17%;
+  bottom: 1.5%;
   z-index: 4;
   container-type: inline-size;
   display: flex;
@@ -328,20 +432,19 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   align-items: center;
   justify-content: center;
   gap: 2.4cqi;
-  width: 72%;
+  width: 66%;
   aspect-ratio: 0.721;
   padding: 8cqi 7cqi;
   text-align: center;
   background: var(--color-paper, #fbf6f2);
   color: var(--rn-ink);
   box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.22);
-  transform: rotate(2deg);
 }
 .rn--closed .rn__card,
 .rn--opening .rn__card {
   z-index: 2;
   /* guardada en el sobre: al centro de él y más chica */
-  transform: translate(-19.4%, -30%) scale(0.6);
+  transform: translateY(-31%) scale(0.6);
   opacity: 0;
 }
 .rn__card p,
@@ -391,11 +494,12 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 
 /*
- * Al abrir (a velocidad 1): 0 a 0.5 s el lacre y el rótulo se van; de 0.4 a 1.6 s la solapa
- * gira; de 1.5 a 4 s la tarjeta sube, pasa al frente y se acomoda, mientras el sobre se corre
- * a su esquina.
+ * Al abrir (a velocidad 1): 0 a 0.5 s el lacre, la cinta y el rótulo se van; de 0.4 a 1.6 s la
+ * solapa gira; de 1.5 a 4 s la tarjeta sube, pasa al frente y se acomoda, mientras el sobre
+ * baja a su lugar.
  */
 .rn--opening .rn__seal,
+.rn--opening .rn__tie,
 .rn--opening .rn__hint {
   animation: rn-fade calc(0.5s * var(--motion-scale)) ease-in forwards;
 }
@@ -428,7 +532,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 @keyframes rn-card {
   0% {
-    transform: translate(-19.4%, -30%) scale(0.6);
+    transform: translateY(-31%) scale(0.6);
     z-index: 2;
     opacity: 0;
   }
@@ -436,7 +540,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     opacity: 1;
   }
   40% {
-    transform: translate(-19.4%, -85%) scale(0.6);
+    transform: translateY(-80%) scale(0.6);
     z-index: 2;
     opacity: 1;
   }
@@ -444,7 +548,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     z-index: 4;
   }
   100% {
-    transform: rotate(2deg);
+    transform: none;
     z-index: 4;
     opacity: 1;
   }

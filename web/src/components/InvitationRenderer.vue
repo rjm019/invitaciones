@@ -10,6 +10,7 @@ import InvitationFooter from '@/components/ui/InvitationFooter.vue'
 import MiniPlayer from '@/components/ui/MiniPlayer.vue'
 import PaperSheetGroup from '@/components/ui/PaperSheetGroup.vue'
 import PageLoader from '@/components/ui/PageLoader.vue'
+import RibbonThread from '@/components/ui/RibbonThread.vue'
 import SectionShell from '@/components/ui/SectionShell.vue'
 import { sectionRegistry } from '@/components/sectionRegistry'
 import { READY_TIMEOUT_MS, useAssetsReady } from '@/composables/useAssetsReady'
@@ -222,6 +223,9 @@ watch(ready, (isReady) => {
 })
 const shown = computed(() => (complete.value ? sections.value : sections.value.slice(0, 1)))
 // Tramos: pliegos con sus secciones seguidas, o secciones sueltas (sin pliegos, una por tramo).
+// Hilo conductor: un listón por toda la rejilla (page.thread = 'ribbon'), ya con la invitación completa.
+const threadOn = computed(() => complete.value && props.event.page?.thread === 'ribbon')
+const heroInitials = computed(() => sections.value.find((s) => s.type === 'hero')?.initials)
 const runs = computed(() => groupSheets(shown.value, props.event.page?.sheets))
 
 // Papel de acuarela (textura=acuarela): la loseta de grano (tres feTurbulence) se pinta una vez, en
@@ -307,7 +311,8 @@ onBeforeUnmount(() => revert?.())
         :count="theme?.confetti?.count"
         :seed="event.slug"
       />
-      <main class="invitation__grid">
+      <main class="invitation__grid" :class="{ 'invitation__grid--thread': threadOn }">
+        <RibbonThread v-if="threadOn" :initials="heroInitials" />
         <template v-for="(run, r) in runs" :key="run.sections[0].id">
           <PaperSheetGroup v-if="run.sheet" :sheet="run.sheet" :sections="run.sections" :order="r">
             <template #default="{ section }">
@@ -386,6 +391,9 @@ onBeforeUnmount(() => revert?.())
   background-repeat: var(--page-tile-repeat, no-repeat);
   background-position: center top;
   pointer-events: none;
+}
+.invitation__grid--thread {
+  position: relative;
 }
 .invitation__grid {
   display: grid;

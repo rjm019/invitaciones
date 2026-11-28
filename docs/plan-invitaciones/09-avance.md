@@ -692,3 +692,10 @@ Diseño tomado de un video de referencia (sobre con listón, papel con orilla de
 - **Pliegos que se enciman** (`pliego,<id>,…` y `<sección>,,pliego,<id>` → `page.sheets` + `sheet_group`): pocas hojas de distinta forma y tono que agrupan secciones planas; `sheetService`, `PaperSheetGroup`, `effects/sheets.css`.
 - **Annie:** lino en mosaico, malva, Cinzel y Great Vibes, portada `sobre-forro` y 6 pliegos. Pendiente del usuario: afinar cómo se integran las secciones dentro de los pliegos.
 - Suites: web 1010/1010; API 418 + las 2 fallas conocidas de `DesignFormatTest`.
+
+## 27-nov (noche) · Annie: peonías, hojas derechas, etiqueta y listón
+
+- Marco `marco` (pliego o sección: `peonias` o imagen de la media; `effects/frames.css`), listón conductor `pagina,,hilo,liston` con `hilo,lacre|frente` por sección (`RibbonThread`, `ribbonPathService`), regalos `etiqueta` en seda (sustituye al joyero en Annie), portada `sobre-forro` rehecha (forro de peonías, listón y moño), hojas sin giro y centradas, botón de enviar `boton_enviar`.
+- `perfil.mjs` abre la portada con `section:first-of-type` (el listón es el primer hijo). Annie: 0 animaciones fuera del compositor, 696 elementos, 3 % ocupado en reposo.
+- Suites: web 1026/1026; API 421 + las 2 fallas conocidas de `DesignFormatTest`.
+
