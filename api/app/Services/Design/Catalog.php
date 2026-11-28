@@ -485,6 +485,10 @@ final class Catalog
         ['label' => 'Compartir', 'fields' => [
             ['key' => 'mensaje_whatsapp', 'label' => 'Mensaje de WhatsApp', 'input' => 'textarea', 'help' => 'Usa {familia}, {, familia}, {pases} y {enlace}.', 'max_length' => 600],
             ['key' => 'titulo_panel', 'label' => 'Título del panel del cliente', 'input' => 'text', 'max_length' => 80],
+            ['key' => 'tarjeta_diseno', 'label' => 'Diseño de la tarjeta para WhatsApp', 'input' => 'select', 'options' => [
+                ['value' => 'sobre', 'label' => 'Sobre al centro (o enmarcada, con marco)'],
+                ['value' => 'papeleria', 'label' => 'Tarjeta de papelería (muesca, filete, lacre y QR en medallón)'],
+            ], 'help' => 'Sin elegir: el del tema. En papelería, el fondo va detrás de la tarjeta y el sello es su lacre.'],
             ['key' => 'tarjeta_fondo', 'label' => 'Fondo de la tarjeta para WhatsApp', 'input' => 'image'],
             ['key' => 'tarjeta_marco', 'label' => 'Marco de la tarjeta (imagen con transparencia)', 'input' => 'image', 'help' => 'Con marco, la tarjeta usa el diseño con papel grabado: fondo a toda la hoja y los datos dentro del marco.'],
             ['key' => 'tarjeta_sello', 'label' => 'Sello de la tarjeta (óvalo o monograma)', 'input' => 'image'],

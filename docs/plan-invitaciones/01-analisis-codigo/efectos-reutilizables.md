@@ -512,3 +512,15 @@ Agrupan secciones en pocas hojas para que la invitación no sea una tarjeta por 
 - **Lacre y estampilla en foto en diseños de Nueva York**: la confirmación `tarjeta-rsvp` (`RsvpReplyCard`) acepta `imagen_lacre` (`decor.seal`) y la dedicatoria `postal` acepta `imagen_estampilla` (`decor.stamp` → `--postal-stamp` + `data-stamp`; el timbre muestra la imagen a color).
 - **Postal en otra paleta**: la tinta (`--postal-ink`, `--postal-ink-soft`), las rayas (`--postal-stripe-a`, `--postal-stripe-b`) y el botón (`--postal-button`) son variables con los valores de Nueva York de respaldo (Ximena no cambia). `themes/seda/theme.css` las toma de la paleta en `.section--dedications--postal`; se declaran en la sección y no en `.dedication`, porque ahí se redefinen los tokens.
 - **Todo derecho en diseños que se mecen**: con `data-straight`, los colgantes de hotel (`HotelsHangers`) quedan quietos, porque son tarjetas grandes y moverlas costaba 12 MB de capas. El cordón (`NoKidsRope`) cambia el mecerse por `straight-bob`, que sube y baja 0.22 rem, siempre con «menos movimiento» respetado.
+
+## Imagen para WhatsApp de papelería y QR en medallón (28-nov)
+
+La imagen que el panel manda por WhatsApp («Enviar», `shareCardService` + `useShareCard`) tiene un diseño más, para cualquier tema: `tarjeta_diseno=papeleria` en el evento, o `shareCard: 'papeleria'` en el manifest del tema (`seda` lo trae). El de siempre (`sobre`, y el enmarcado con `tarjeta_marco`) no cambia: NAT y Alexa & Carlos salen idénticas pixel por pixel.
+
+- **La tarjeta** (`drawStationeryCard`): la de respuesta (`tarjeta-rsvp`) dibujada en el lienzo. Papel de algodón (`effects/assets/textura-algodon.svg` en mosaico) con muesca y filete (`notchedPath`: los mismos arcos que `.paper-notched[data-fillet]`) y dos sombras, sobre `tarjeta_fondo` (si no, el papel de la paleta). Arriba, prendida con `tarjeta_sello` (si no, el lacre del tema). Letras de la invitación: versalitas (`caps`), caligrafía con el degradado del oro y serif en itálica; colores `paper`, `filete`/`borgona`, `primary-strong` y `primary`. El espacio se reparte por bloques, según lo que haya.
+- **El QR como medallón** (`drawMedallion`): puntos redondos y ojos de anillo (`drawQr(…, 'round')`), en el degradado del oro (claro solo a medio camino, por los reflejos), sin halo ni placa, dentro de un borde de perlas.
+- **Reglas medidas con jsQR**, el lector de la recepción. Se probó con 20 a 30 tokens al azar, en un cuadro de cámara de 640 × 480 a varias escalas, con desenfoque, reflejo, poca luz y giro:
+  - Los puntos van de **medio módulo**: separados, uno de cada tres tokens fallaba al ver el QR grande.
+  - **Corrección L y 170 px** (`QR_LEVEL`, `STATIONERY`): el enlace de producción cabe en la versión 3 (29 × 29) y se lee hasta a 0.30 de escala, donde el de siempre no se leía.
+  - Las perlas van a 1.8 módulos del código; sin ellas se leía peor de lejos.
+  - Un fondo con grabados (las peonías) no estorba.

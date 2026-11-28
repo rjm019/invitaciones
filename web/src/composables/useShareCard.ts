@@ -2,14 +2,17 @@ import { onBeforeUnmount } from 'vue'
 import QRCode from 'qrcode'
 import { createAssetResolver } from '@/services/assetService'
 import { linkedImagePdf } from '@/services/cardPdfService'
+import cottonTexture from '@/effects/assets/textura-algodon.svg?url'
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
   cardStyle,
   drawShareCard,
+  QR_LEVEL,
   shareCardText,
   shareFileName,
   shareMessage,
+  shareCardDesign,
   shareRoute,
   type CardContext,
   type CardImage,
@@ -76,6 +79,9 @@ export function useShareCard() {
     const resolve = createAssetResolver(brand.assets ?? {}, themeAssets(theme.id))
     const decor = theme.sections['hero-envelope']?.decor ?? {}
     const style = cardStyle(colors ?? documentColors(), fonts)
+    // El diseño: el del evento (`tarjeta_diseno`), si no el del tema, si no el de siempre.
+    const design = shareCardDesign(brand.card?.design, theme.shareCard)
+    const stationery = design === 'papeleria'
 
     // Sin las fuentes cargadas, el lienzo usaría la letra del sistema.
     const fontsReady = Promise.all(
@@ -85,21 +91,24 @@ export function useShareCard() {
         `italic 40px "${style.serif}"`,
         `400 40px "${style.engraved}"`,
         `500 40px "${style.engraved}"`,
+        `500 40px "${style.caps}"`,
       ].map((font) => document.fonts.load(font).catch(() => [])),
     )
-    // El fondo propio del evento (con el sobre); si no hay, el papel del tema y su lacre.
+    // El fondo propio del evento (con el sobre); si no hay, el papel del tema y su lacre. La
+    // de papelería lleva su lacre aunque haya fondo, y las fibras de su papel.
     const own = resolve(brand.card?.background)
-    const [background, paper, seal, frame, crest] = await Promise.all([
+    const [background, paper, seal, frame, crest, texture] = await Promise.all([
       loadImage(own),
-      loadImage(own ? null : resolve(theme.page?.image)),
-      loadImage(own ? null : resolve(decor.seal)),
-      loadImage(resolve(brand.card?.frame)),
+      loadImage(own || stationery ? null : resolve(theme.page?.image)),
+      loadImage(own && !stationery ? null : resolve(decor.seal)),
+      loadImage(stationery ? null : resolve(brand.card?.frame)),
       loadImage(resolve(brand.card?.seal)),
+      loadImage(stationery ? cottonTexture : null),
     ])
     await fontsReady
 
-    // Corrección "Q" (aguanta 25 % de daño): se lee aunque la pantalla brille o esté rayada.
-    const { modules } = QRCode.create(invitation.url, { errorCorrectionLevel: 'Q' })
+    // Corrección por diseño (ver QR_LEVEL): Q en la de siempre, L en la de papelería.
+    const { modules } = QRCode.create(invitation.url, { errorCorrectionLevel: QR_LEVEL[design] })
     const qr: QrMatrix = { size: modules.size, data: modules.data }
 
     const canvas = document.createElement('canvas')
@@ -109,7 +118,17 @@ export function useShareCard() {
     if (!ctx) throw new Error('Este navegador no puede crear la imagen.')
     drawShareCard(
       ctx as unknown as CardContext,
-      { background, paper, seal, qr, frame, crest, frameZone: brand.card?.frame_zone },
+      {
+        background,
+        paper,
+        seal,
+        qr,
+        frame,
+        crest,
+        frameZone: brand.card?.frame_zone,
+        design,
+        texture,
+      },
       shareCardText(brand, invitation),
       style,
     )

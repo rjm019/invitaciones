@@ -28,6 +28,8 @@ export interface PanelBrand {
     /** Sello de arriba (óvalo, monograma) y la zona del papel interior del marco, en % de su imagen. */
     seal?: string
     frame_zone?: { top?: number; right?: number; bottom?: number; left?: number }
+    /** `tarjeta_diseno`: `papeleria` (tarjeta con muesca y lacre) o `sobre` (el de siempre). */
+    design?: 'sobre' | 'papeleria'
   }
 }
 

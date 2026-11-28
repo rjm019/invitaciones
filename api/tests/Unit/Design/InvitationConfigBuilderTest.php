@@ -741,7 +741,7 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertSame(['key' => 'portada_titulo', 'block' => 'covertitle', 'label' => 'Título del sobre cerrado', 'field' => 'titulo'], $cover);
         $this->assertArrayNotHasKey('field', collect($texts)->firstWhere('key', 'titulo'));
         $keys = collect(Catalog::toArray()['event_groups'])->flatMap(fn ($g) => collect($g['fields'])->pluck('key'));
-        foreach (['tarjeta_marco', 'tarjeta_sello', 'tarjeta_zona_arriba', 'tarjeta_zona_derecha', 'tarjeta_zona_abajo', 'tarjeta_zona_izquierda'] as $key) {
+        foreach (['tarjeta_diseno', 'tarjeta_marco', 'tarjeta_sello', 'tarjeta_zona_arriba', 'tarjeta_zona_derecha', 'tarjeta_zona_abajo', 'tarjeta_zona_izquierda'] as $key) {
             $this->assertContains($key, $keys);
         }
     }

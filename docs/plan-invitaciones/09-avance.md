@@ -783,3 +783,22 @@ En `main` (commit `49c498f`) y en Fly, release v53. La máquina corre la imagen 
 - Probado en Chromium a 390 px sobre un evento temporal (`eventos/zz-avisos`, ignorado por git).
 
 En `main` y en Fly, release v55 (incluye Laravel 13.44.1, pendiente desde la v54). Las configuraciones públicas de NAT, Alexa & Carlos, Annie, Emilia y Ximena quedaron idénticas byte por byte antes y después. Falta que el usuario active el aviso de dresscode de NAT desde su panel.
+
+### 28-nov · Imagen para WhatsApp de papelería (Annie)
+
+Pedido del usuario: el documento que se manda (la imagen y el PDF del panel) se veía muy feo. Lo quería como la tarjeta de confirmación de la invitación, con el QR disimulado lo más posible.
+
+- **Diseño nuevo `papeleria`** (`tarjeta_diseno`; el tema `seda` lo trae por defecto con `shareCard`):
+  - la tarjeta de algodón con muesca, filete y el lacre dorado de Annie (`tarjeta_sello`), sobre las peonías del cierre (`tarjeta_fondo`);
+  - adentro: «MIS XV», «Annie» en caligrafía con foil oro rosa, para quién y sus pases, «Te espero», la fecha, el salón y la ciudad;
+  - el QR como medallón de puntos en oro rosa, con ojos de anillo y borde de perlas.
+- **Lectura del QR** (jsQR, como la recepción; 20 a 30 tokens al azar):
+  - Con los puntos separados fallaba uno de cada tres tokens al verlo grande. Con puntos de medio módulo, corrección L y 170 px se lee 20 de 20 hasta a 0.30 de escala; el de siempre, 0 de 20.
+  - Con un reflejo fuerte encima, los dos leen mal. Por eso el centro del foil quedó a medio tono.
+- **Lo demás:**
+  - NAT y Alexa & Carlos (diseños de siempre) salen idénticas pixel por pixel.
+  - Probado en WebKit (iPhone) desde el panel.
+  - La vista previa del gestor carga las versalitas.
+- **API:** `PanelService` manda `card.design` solo si es un diseño que existe; `tarjeta_diseno` está en el catálogo, en «Compartir».
+- **Annie:** `tarjeta_diseno`, `tarjeta_fondo=peonias.webp` y `tarjeta_sello=sello.webp` en su `armar.py`. Sin commit ni deploy todavía.
+

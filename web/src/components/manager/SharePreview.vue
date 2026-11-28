@@ -54,7 +54,8 @@ async function draw(): Promise<void> {
   failed.value = ''
   try {
     const fonts = resolveFonts(manifest.fonts, current.fonts ?? {})
-    await loadFonts([fonts.script, fonts.serif, fonts.engraved ?? fonts.caps])
+    // La de papelería también escribe en versalitas (`caps`); googleFontsUrl no repite familias.
+    await loadFonts([fonts.script, fonts.serif, fonts.engraved ?? fonts.caps, fonts.caps])
     const card = await render(current, manifest, fonts, SAMPLE, themeColors.value)
     if (ticket !== drawing) {
       URL.revokeObjectURL(card.previewUrl)

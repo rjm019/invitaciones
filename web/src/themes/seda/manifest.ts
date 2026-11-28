@@ -29,6 +29,8 @@ const theme: ThemeManifest = {
   // El satén quieto detrás de todo; las tarjetas flotan encima.
   page: { image: 'satin.svg', color: 'bg' },
   card: 'deckle',
+  // La imagen para WhatsApp, como la tarjeta de respuesta: papel con muesca, filete y lacre.
+  shareCard: 'papeleria',
   buttons: 'solid',
   panels: [{ color: 'paper' }],
   sections: {

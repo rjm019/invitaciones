@@ -4,6 +4,7 @@ namespace App\Services\Panel;
 
 use App\Services\Album\AlbumService;
 use App\Services\Csv\CsvFile;
+use App\Services\Design\Normalizer;
 use App\Services\Design\TriviaQuiz;
 use App\Services\Invitations\DedicationStore;
 use App\Services\Invitations\EventSettings;
@@ -151,9 +152,13 @@ final class PanelService
         ];
     }
 
+    /** Diseños de la tarjeta para WhatsApp (`tarjeta_diseno`): el CSV → lo que dibuja el panel. */
+    private const CARD_DESIGNS = ['sobre' => 'sobre', 'papeleria' => 'papeleria'];
+
     /**
      * Marco de la tarjeta (`tarjeta_marco`, `tarjeta_sello` y la zona del papel interior en %
-     * de la imagen). Solo sale lo que el evento define: sin marco, la tarjeta no cambia.
+     * de la imagen) y su diseño (`tarjeta_diseno`, solo si es uno que existe). Solo sale lo
+     * que el evento define: sin nada de esto, la tarjeta no cambia.
      *
      * @param  callable(string): ?string  $value
      * @return array<string, mixed>
@@ -172,6 +177,7 @@ final class PanelService
             'frame' => $value('tarjeta_marco'),
             'seal' => $value('tarjeta_sello'),
             'frame_zone' => $zone === [] ? null : $zone,
+            'design' => self::CARD_DESIGNS[Normalizer::key((string) $value('tarjeta_diseno'))] ?? null,
         ], fn ($v) => $v !== null && $v !== '');
     }
 

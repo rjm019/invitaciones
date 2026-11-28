@@ -1,5 +1,5 @@
 import type { PanelBrand, PanelInvitation } from '@/types/panel'
-import { isDarkPalette } from './colorService'
+import { isDarkPalette, mix, normalizeHex } from './colorService'
 import { dateParts, hourMinute, time12h } from './dateFormatService'
 
 /**
@@ -31,6 +31,9 @@ export interface ShareCardText {
   phrase: string
   /** "esta etapa tan especial" (tarjeta_texto del layout) */
   text: string
+  /** "Salón de Eventos Centala" y "Pachuca, Hidalgo" (vacíos si el evento no los trae). */
+  venue: string
+  city: string
 }
 
 const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase('es-MX') + s.slice(1)
@@ -54,6 +57,8 @@ export function shareCardText(
     date,
     phrase: brand.card?.phrase ?? '',
     text: brand.card?.text ?? '',
+    venue: brand.venue?.name ?? '',
+    city: brand.venue?.city ?? '',
   }
 }
 
@@ -79,10 +84,20 @@ export interface CardContext {
   moveTo(x: number, y: number): void
   lineTo(x: number, y: number): void
   quadraticCurveTo(cpx: number, cpy: number, x: number, y: number): void
-  arc(x: number, y: number, radius: number, start: number, end: number): void
+  arc(
+    x: number,
+    y: number,
+    radius: number,
+    start: number,
+    end: number,
+    counterclockwise?: boolean,
+  ): void
   closePath(): void
   fill(): void
   stroke(): void
+  /** Recorta lo que sigue a la figura en curso (la tarjeta de papelería y su textura). */
+  clip?(): void
+  globalAlpha?: number
   createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient
   createRadialGradient(
     x0: number,
@@ -132,6 +147,34 @@ export interface CardArt {
   crest?: CardImage | null
   /** Papel interior del marco, en % de su imagen que queda fuera por cada lado. */
   frameZone?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>
+  /** `papeleria`: la tarjeta de papelería (ver drawStationeryCard); si no, la de siempre. */
+  design?: ShareCardDesign
+  /** Fibras del papel de la tarjeta de papelería (una baldosa que se repite). */
+  texture?: CardImage | null
+}
+
+/**
+ * Diseños de la tarjeta para WhatsApp (`tarjeta_diseno`): `sobre`, el de siempre (sobre al
+ * centro, o enmarcado con `tarjeta_marco`), y `papeleria`, la tarjeta con muesca.
+ */
+export const SHARE_CARD_DESIGNS = ['sobre', 'papeleria'] as const
+export type ShareCardDesign = (typeof SHARE_CARD_DESIGNS)[number]
+
+/**
+ * Corrección de errores del QR por diseño. La papelería usa L: menos módulos, más grandes, y su
+ * QR se lee mejor de lejos con el lector de la recepción; en pantalla no hay daño que corregir.
+ * El de siempre sigue en Q (aguanta 25 %).
+ */
+export const QR_LEVEL: Record<ShareCardDesign, 'L' | 'Q'> = { sobre: 'Q', papeleria: 'L' }
+
+/** El diseño de la tarjeta: el del evento (`tarjeta_diseno`), si no el del tema, si no `sobre`. */
+export function shareCardDesign(
+  event: string | undefined | null,
+  theme: string | undefined | null,
+): ShareCardDesign {
+  const known = (v: string | undefined | null): v is ShareCardDesign =>
+    (SHARE_CARD_DESIGNS as readonly string[]).includes(v ?? '')
+  return known(event) ? event : known(theme) ? theme : 'sobre'
 }
 
 /** Colores y fuentes del tema (los mismos tokens de la invitación). */
@@ -147,6 +190,12 @@ export interface CardStyle {
   engraved: string
   /** Invitación de fondo oscuro: el sobre se aclara apenas y el QR va en una placa clara. */
   dark?: boolean
+  /** Versalitas de la tarjeta de papelería (rol `caps`; si no, `engraved`). */
+  caps?: string
+  /** Papel de la tarjeta de papelería, su filete y el oro fuerte (la sombra del foil). */
+  paper?: string
+  fillet?: string
+  primaryStrong?: string
 }
 
 /**
@@ -168,6 +217,10 @@ export function cardStyle(
     serif: fonts.serif?.family ?? 'Georgia',
     engraved: fonts.engraved?.family ?? fonts.caps?.family ?? 'Georgia',
     dark: isDarkPalette({ bg: pick('bg', '#f3f1ec') }),
+    caps: fonts.caps?.family ?? fonts.engraved?.family ?? 'Georgia',
+    paper: pick('paper', pick('surface', '#fbf8f3')),
+    fillet: pick('filete', pick('borgona', pick('accent-strong', '#3d6a92'))),
+    primaryStrong: pick('primary-strong', pick('primary', '#96792c')),
   }
 }
 
@@ -306,10 +359,11 @@ export function drawQr(
   x: number,
   y: number,
   side: number,
-  color: string,
+  color: string | CanvasGradient,
   plate?: string,
   halo = true,
   dot = 0.42,
+  eyes: 'rounded' | 'round' = 'rounded',
 ): void {
   const n = qr.size
   const m = side / n
@@ -336,7 +390,8 @@ export function drawQr(
       ctx.fill()
     }
   }
-  // Cada ojo: un marco de un módulo de grueso y un centro de 3 × 3, redondeados.
+  // Cada ojo: un marco de un módulo de grueso y un centro de 3 × 3, redondeados. Con
+  // `round`, un anillo y un punto (el lector los ve igual: 1:1:3:1:1 por cualquier lado).
   ctx.strokeStyle = color
   ctx.lineWidth = m
   for (const [r, c] of [
@@ -346,6 +401,15 @@ export function drawQr(
   ] as const) {
     const ex = x + c * m
     const ey = y + r * m
+    if (eyes === 'round') {
+      ctx.beginPath()
+      ctx.arc(ex + m * 3.5, ey + m * 3.5, m * 3, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(ex + m * 3.5, ey + m * 3.5, m * 1.5, 0, Math.PI * 2)
+      ctx.fill()
+      continue
+    }
     roundedRect(ctx, ex + m / 2, ey + m / 2, m * 6, m * 6, m * 1.8)
     ctx.stroke()
     roundedRect(ctx, ex + m * 2, ey + m * 2, m * 3, m * 3, m * 0.9)
@@ -365,6 +429,10 @@ export function drawShareCard(
   text: ShareCardText,
   style: CardStyle,
 ): void {
+  if (art.design === 'papeleria') {
+    drawStationeryCard(ctx, art, text, style)
+    return
+  }
   if (art.frame) {
     drawFramedCard(ctx, { ...art, frame: art.frame }, text, style)
     return
@@ -643,6 +711,395 @@ function drawFramedCard(
   ctx.fillStyle = gold
   ctx.font = serif(hintSize)
   ctx.fillText(hint, qx, y + qrSide + 14 + hintH * 0.8)
+}
+
+/**
+ * La tarjeta de papelería, en px del lienzo: la tarjeta (con su muesca y su filete), el
+ * lacre que la prende arriba y el QR de abajo, que va como medallón de puntos.
+ */
+export const STATIONERY = {
+  x: 140,
+  y: 200,
+  w: 800,
+  h: 1300,
+  notch: 48,
+  inset: 20,
+  seal: 150,
+  /**
+   * Lado del QR y radio de sus puntos (en módulos); el anillo de perlas va a `ring` módulos.
+   * Puntos de medio módulo (se tocan): separados, jsQR (el lector de la recepción) fallaba con
+   * uno de cada tres tokens al ver el QR grande. Con 170 px y corrección L (`QR_LEVEL`), el
+   * enlace de producción sale en versión 3 (29 × 29) y se lee 20 de 20 tokens hasta a 0.30 de
+   * escala en un cuadro de 640 px (la tarjeta de siempre: 0 de 20).
+   */
+  qr: 170,
+  dot: 0.5,
+  ring: 1.8,
+}
+
+/**
+ * Silueta con muesca: las cuatro esquinas recortadas en cóncavo (arcos con centro en cada
+ * esquina). Con `inset`, la misma silueta hacia dentro (el filete), con los arcos del mismo
+ * centro: así la línea sigue a la orilla, como `.paper-notched[data-fillet]`.
+ */
+export function notchedPath(
+  ctx: CardContext,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  notch: number,
+  inset = 0,
+): void {
+  const d = inset
+  const r = notch + d
+  const a = Math.sqrt(r * r - d * d)
+  ctx.beginPath()
+  ctx.moveTo(x + a, y + d)
+  ctx.lineTo(x + w - a, y + d)
+  ctx.arc(x + w, y, r, Math.atan2(d, -a), Math.atan2(a, -d), true)
+  ctx.lineTo(x + w - d, y + h - a)
+  ctx.arc(x + w, y + h, r, Math.atan2(-a, -d), Math.atan2(-d, -a), true)
+  ctx.lineTo(x + a, y + h - d)
+  ctx.arc(x, y + h, r, Math.atan2(-d, a), Math.atan2(-a, d), true)
+  ctx.lineTo(x + d, y + a)
+  ctx.arc(x, y, r, Math.atan2(a, d), Math.atan2(d, a), true)
+  ctx.closePath()
+}
+
+/** Repite una baldosa (la textura del papel) sobre el rectángulo; lo que sobra lo recorta el clip. */
+function tile(ctx: CardContext, img: CardImage, x: number, y: number, w: number, h: number, size: number) {
+  const th = (size * img.height) / img.width
+  for (let ty = y; ty < y + h; ty += th) {
+    for (let tx = x; tx < x + w; tx += size) {
+      ctx.drawImage(img.image, 0, 0, img.width, img.height, tx, ty, size, th)
+    }
+  }
+}
+
+/** Filete fino con un rombo al centro (el del monograma fino de la invitación). */
+function diamondRule(ctx: CardContext, cx: number, y: number, half: number, color: string) {
+  ctx.fillStyle = color
+  ctx.fillRect(cx - half, y - 0.75, half - 18, 1.5)
+  ctx.fillRect(cx + 18, y - 0.75, half - 18, 1.5)
+  ctx.beginPath()
+  ctx.moveTo(cx, y - 7)
+  ctx.lineTo(cx + 7, y)
+  ctx.lineTo(cx, y + 7)
+  ctx.lineTo(cx - 7, y)
+  ctx.closePath()
+  ctx.fill()
+}
+
+/** Ancho de un texto con letras separadas (el lienzo no lo cuenta en measureText). */
+function spacedWidth(ctx: CardContext, text: string, spacing: number) {
+  return ctx.measureText(text).width + spacing * Math.max(0, [...text].length - 1)
+}
+
+/** Versalitas separadas que caben en `maxWidth` (de `max` hacia abajo). */
+function fitSpaced(
+  ctx: CardContext,
+  text: string,
+  font: (size: number) => string,
+  max: number,
+  maxWidth: number,
+  spacing: (size: number) => number,
+): number {
+  let size = max
+  ctx.font = font(size)
+  while (size > max * 0.55 && spacedWidth(ctx, text, spacing(size)) > maxWidth) {
+    size -= 1
+    ctx.font = font(size)
+  }
+  return size
+}
+
+/**
+ * La tarjeta de papelería (`tarjeta_diseno=papeleria`), como la tarjeta de respuesta de la
+ * invitación: sobre el fondo del evento (`tarjeta_fondo`; si no, el papel de la paleta), una
+ * tarjeta de papel de algodón con las esquinas recortadas y su filete, prendida arriba con el
+ * lacre (`tarjeta_sello`; si no, el del tema). Dentro: el subtítulo en versalitas, el nombre
+ * en caligrafía con el degradado del oro, para quién es y sus pases, la fecha y el lugar. El
+ * QR no parece QR: puntos redondos y ojos de anillo en el mismo oro, sin recuadro ni halo,
+ * dentro de un borde de perlas: un medallón en espejo del lacre de arriba (se abre también
+ * tocando la tarjeta). El espacio se reparte según lo que haya.
+ */
+function drawStationeryCard(
+  ctx: CardContext,
+  art: CardArt,
+  text: ShareCardText,
+  style: CardStyle,
+): void {
+  const W = CARD_WIDTH
+  const H = CARD_HEIGHT
+  const cx = W / 2
+  const S = STATIONERY
+  const capsFamily = family(style.caps ?? style.engraved, 'Georgia, serif')
+  const caps = (size: number, weight = 400) => `${weight} ${size}px ${capsFamily}`
+  const script = (size: number) => `400 ${size}px ${family(style.script, 'cursive')}`
+  const italic = (size: number) => `italic 400 ${size}px ${family(style.serif, 'Georgia, serif')}`
+  // Sobre papel claro: con una paleta oscura, la tinta es el fondo oscuro de la invitación.
+  const paper = style.dark ? '#f7f3ee' : (style.paper ?? '#fbf8f3')
+  const ink = style.dark ? style.bg : style.text
+  const fillet = style.dark ? style.bg : (style.fillet ?? style.accent)
+  const strong = style.dark ? style.bg : (style.primaryStrong ?? style.primary)
+  const soft = style.dark ? style.text : style.primary
+
+  // El fondo: el del evento (flores, papel) o el papel de la paleta con sus fibras.
+  ctx.fillStyle = style.bg
+  ctx.fillRect(0, 0, W, H)
+  if (art.background) cover(ctx, art.background, 0, 0, W, H)
+  else if (art.texture) tile(ctx, art.texture, 0, 0, W, H, 420)
+
+  // La tarjeta: la sombra larga y suave, una corta debajo, el papel con sus fibras y el filete.
+  ctx.save()
+  ctx.fillStyle = paper
+  ctx.shadowColor = 'rgba(59, 42, 46, 0.22)'
+  ctx.shadowBlur = 44
+  ctx.shadowOffsetY = 22
+  notchedPath(ctx, S.x, S.y, S.w, S.h, S.notch)
+  ctx.fill()
+  ctx.shadowColor = 'rgba(59, 42, 46, 0.16)'
+  ctx.shadowBlur = 4
+  ctx.shadowOffsetY = 2
+  ctx.fill()
+  ctx.restore()
+  if (art.texture && ctx.clip) {
+    ctx.save()
+    notchedPath(ctx, S.x, S.y, S.w, S.h, S.notch)
+    ctx.clip()
+    tile(ctx, art.texture, S.x, S.y, S.w, S.h, 560)
+    ctx.restore()
+  }
+  ctx.strokeStyle = fillet
+  ctx.lineWidth = 2
+  notchedPath(ctx, S.x, S.y, S.w, S.h, S.notch, S.inset)
+  ctx.stroke()
+
+  // El lacre, prendido a la orilla de arriba.
+  const seal = art.crest ?? art.seal
+  if (seal) {
+    const sw = S.seal
+    const sh = (sw * seal.height) / seal.width
+    ctx.save()
+    ctx.shadowColor = 'rgba(60, 30, 40, 0.32)'
+    ctx.shadowBlur = 14
+    ctx.shadowOffsetY = 6
+    ctx.drawImage(seal.image, 0, 0, seal.width, seal.height, cx - sw / 2, S.y - sh / 2, sw, sh)
+    ctx.restore()
+  }
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  const cw = S.w - 2 * (S.inset + 70)
+  const top = S.y + S.seal / 2 + 54
+  const room = S.y + S.h - 64 - top
+
+  // Lo que va, con su alto y cuánto aire lleva antes (en unidades de espacio).
+  const kicker = upper(text.kicker)
+  const kickerSize = kicker ? fitSpaced(ctx, kicker, caps, 30, cw, (z) => z * 0.42) : 0
+  const nameSize = fitFont(ctx, text.name, script, 176, cw, 90)
+  const guest = text.guest ?? 'Tu invitación'
+  const guestLines = addressLines(ctx, guest, italic, 62, cw)
+  // Una frase del layout igual al subtítulo («Mis XV») no se repite.
+  const phrase =
+    text.phrase && text.phrase.trim().toLowerCase() !== text.kicker.trim().toLowerCase()
+      ? text.phrase
+      : ''
+  const date = upper(text.date)
+  const dateSize = date ? fitSpaced(ctx, date, caps, 27, cw, (z) => z * 0.22) : 0
+  const venue = upper(text.venue)
+  const venueSize = venue ? fitSpaced(ctx, venue, caps, 21, cw, (z) => z * 0.22) : 0
+  const n = art.qr.size
+  const module = S.qr / n
+  const ring = S.qr / Math.SQRT2 + module * S.ring
+  const hint = 'toca para abrir tu invitación'
+
+  type Item = { h: number; gap: number; draw: (y: number) => void }
+  const items: Item[] = []
+  if (kicker) {
+    items.push({
+      h: kickerSize,
+      gap: 0,
+      draw: (y) => {
+        ctx.fillStyle = fillet
+        ctx.font = caps(kickerSize, 500)
+        spaced(ctx, kicker, cx, y + kickerSize * 0.86, kickerSize * 0.42)
+      },
+    })
+  }
+  items.push({
+    h: nameSize * 0.84,
+    gap: 0.7,
+    draw: (y) => {
+      const base = y + nameSize * 0.74
+      const foil = ctx.createLinearGradient(cx - cw / 2, base - nameSize * 0.7, cx + cw / 2, base)
+      foil.addColorStop(0, strong)
+      foil.addColorStop(0.42, soft)
+      foil.addColorStop(0.5, style.primarySoft)
+      foil.addColorStop(0.6, soft)
+      foil.addColorStop(1, strong)
+      ctx.save()
+      ctx.shadowColor = 'rgba(70, 40, 40, 0.16)'
+      ctx.shadowBlur = 2
+      ctx.shadowOffsetY = 2
+      ctx.fillStyle = foil
+      ctx.font = script(nameSize)
+      ctx.fillText(text.name, cx, base)
+      ctx.restore()
+    },
+  })
+  if (phrase) {
+    const size = fitFont(ctx, phrase, italic, 40, cw)
+    items.push({
+      h: size,
+      gap: 0.4,
+      draw: (y) => {
+        ctx.fillStyle = soft
+        ctx.font = italic(size)
+        ctx.fillText(phrase, cx, y + size * 0.8)
+      },
+    })
+  }
+  items.push({ h: 14, gap: 0.8, draw: (y) => diamondRule(ctx, cx, y + 7, 170, soft) })
+  if (text.guest) {
+    items.push({
+      h: 21,
+      gap: 1.5,
+      draw: (y) => {
+        ctx.fillStyle = soft
+        ctx.font = caps(21, 500)
+        spaced(ctx, 'PARA', cx, y + 18, 9)
+      },
+    })
+  }
+  const guestH = guestLines.size * (1.05 + 1.08 * (guestLines.lines.length - 1))
+  items.push({
+    h: guestH,
+    gap: text.guest ? 0.5 : 1.5,
+    draw: (y) => {
+      ctx.fillStyle = ink
+      ctx.font = italic(guestLines.size)
+      guestLines.lines.forEach((line, i) => {
+        ctx.fillText(line, cx, y + guestLines.size * (0.82 + 1.08 * i))
+      })
+    },
+  })
+  items.push({
+    h: 26,
+    gap: 0.5,
+    draw: (y) => {
+      ctx.fillStyle = strong
+      ctx.font = caps(22, 500)
+      spaced(ctx, upper(text.passes), cx, y + 21, 7)
+    },
+  })
+  items.push({ h: 14, gap: 1, draw: (y) => diamondRule(ctx, cx, y + 7, 110, soft) })
+  if (text.text) {
+    const size = fitFont(ctx, text.text, script, 64, cw)
+    items.push({
+      h: size * 0.72,
+      gap: 1,
+      draw: (y) => {
+        ctx.fillStyle = soft
+        ctx.font = script(size)
+        ctx.fillText(text.text, cx, y + size * 0.66)
+      },
+    })
+  }
+  if (date) {
+    items.push({
+      h: dateSize,
+      gap: text.text ? 0.45 : 1,
+      draw: (y) => {
+        ctx.fillStyle = ink
+        ctx.font = caps(dateSize, 500)
+        spaced(ctx, date, cx, y + dateSize * 0.86, dateSize * 0.22)
+      },
+    })
+  }
+  if (venue) {
+    items.push({
+      h: venueSize,
+      gap: 0.45,
+      draw: (y) => {
+        ctx.fillStyle = soft
+        ctx.font = caps(venueSize, 500)
+        spaced(ctx, venue, cx, y + venueSize * 0.86, venueSize * 0.22)
+      },
+    })
+  }
+  if (text.city) {
+    items.push({
+      h: 26,
+      gap: 0.25,
+      draw: (y) => {
+        ctx.fillStyle = soft
+        ctx.font = italic(26)
+        ctx.fillText(text.city, cx, y + 21)
+      },
+    })
+  }
+  items.push({
+    h: ring * 2 + 6,
+    gap: 1.3,
+    draw: (y) => drawMedallion(ctx, art.qr, cx, y + ring + 3, S.qr, ring, strong, soft),
+  })
+  items.push({
+    h: 24,
+    gap: 0.35,
+    draw: (y) => {
+      ctx.fillStyle = soft
+      ctx.font = italic(23)
+      ctx.fillText(hint, cx, y + 19)
+    },
+  })
+
+  const fixed = items.reduce((sum, item) => sum + item.h, 0)
+  const weights = items.reduce((sum, item) => sum + item.gap, 0)
+  const unit = Math.max(10, Math.min(56, (room - fixed) / Math.max(1, weights)))
+  const used = fixed + unit * weights
+  let y = top + Math.max(0, (room - used) / 2)
+  for (const item of items) {
+    y += item.gap * unit
+    item.draw(y)
+    y += item.h
+  }
+}
+
+/**
+ * El QR como medallón: puntos redondos y ojos de anillo en el degradado del oro (más claro al
+ * centro, como el foil del nombre), sin recuadro ni halo, rodeado de un borde de perlas. El
+ * borde va fuera del código (a casi dos módulos de sus esquinas): el lector no lo toma en cuenta.
+ */
+function drawMedallion(
+  ctx: CardContext,
+  qr: QrMatrix,
+  cx: number,
+  cy: number,
+  side: number,
+  ring: number,
+  strong: string,
+  soft: string,
+) {
+  // El brillo del centro llega solo a medio camino del oro claro: un reflejo en la pantalla
+  // cae justo ahí, y con el tono claro completo el lector perdía contraste.
+  const a = normalizeHex(strong)
+  const b = normalizeHex(soft)
+  const foil = ctx.createLinearGradient(cx - ring, cy - ring, cx + ring, cy + ring)
+  foil.addColorStop(0, strong)
+  foil.addColorStop(0.5, a && b ? mix(a, b, 0.5) : soft)
+  foil.addColorStop(1, strong)
+  drawQr(ctx, qr, cx - side / 2, cy - side / 2, side, foil, undefined, false, STATIONERY.dot, 'round')
+  // Perlas: una cada ~10 px, chicas, sobre el anillo.
+  const count = Math.round((2 * Math.PI * ring) / 10)
+  ctx.fillStyle = foil
+  for (let i = 0; i < count; i++) {
+    const t = (i / count) * Math.PI * 2
+    ctx.beginPath()
+    ctx.arc(cx + Math.cos(t) * ring, cy + Math.sin(t) * ring, 2.4, 0, Math.PI * 2)
+    ctx.fill()
+  }
 }
 
 /**

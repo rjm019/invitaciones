@@ -100,6 +100,11 @@ export interface ThemeManifest {
   fillet?: FilletStyle
   /** Forma de las tarjetas (papel de barba); la invitación la puede cambiar. */
   card?: CardStyle
+  /**
+   * Diseño de la imagen para WhatsApp que arma el panel ("Enviar"): `papeleria` (tarjeta con
+   * muesca, filete y lacre) o `sobre` (el de siempre). La invitación lo cambia con `tarjeta_diseno`.
+   */
+  shareCard?: 'sobre' | 'papeleria'
   /** Estampado de tela de toda la página (rayas, vichy, lunares). */
   pattern?: PatternStyle
   /**

@@ -5,6 +5,8 @@ import {
   drawQr,
   drawShareCard,
   fitFont,
+  notchedPath,
+  shareCardDesign,
   shareCardText,
   shareFileName,
   shareMessage,
@@ -55,6 +57,7 @@ function fakeContext({ spacing = true } = {}) {
     shadowOffsetY: 0,
     save() {},
     restore() {},
+    clip() {},
     fillRect() {},
     strokeRect() {},
     beginPath() {},
@@ -116,6 +119,8 @@ describe('shareCardService', () => {
       date: 'Sábado 28 de noviembre · 5:00 pm',
       phrase: 'Celebremos juntos',
       text: 'esta etapa tan especial',
+      venue: 'Salón de Eventos Centala',
+      city: 'Pachuca, Hidalgo',
     })
     expect(
       shareCardText({ ...brand, card: undefined }, { ...invitation, label: null, passes: 1 }),
@@ -319,6 +324,115 @@ describe('shareCardService', () => {
     expect(para.map((t) => t.text).join('')).toBe('PARA')
     // 4 letras de 13 px y 3 espacios de 8 px: empieza 38 px a la izquierda del centro.
     expect(para[0]!.x).toBeCloseTo(540 - 38)
+  })
+
+  it('el diseño de la tarjeta: el del evento, si no el del tema, si no el de siempre', () => {
+    expect(shareCardDesign('papeleria', undefined)).toBe('papeleria')
+    expect(shareCardDesign(undefined, 'papeleria')).toBe('papeleria')
+    expect(shareCardDesign('sobre', 'papeleria')).toBe('sobre')
+    expect(shareCardDesign('acuarela', undefined)).toBe('sobre')
+    expect(shareCardDesign(null, null)).toBe('sobre')
+  })
+
+  const texture = { image: { fibras: true } as unknown as CanvasImageSource, width: 320, height: 320 }
+  const crest = { image: { lacre: 'evento' } as unknown as CanvasImageSource, width: 240, height: 240 }
+  const annie: PanelBrand = {
+    ...brand,
+    subtitle: 'Mis XV',
+    celebrant: { short_name: 'Annie' },
+    card: { background: 'peonias.webp', phrase: 'Mis XV', text: 'Te espero' },
+  }
+
+  it('papelería: fondo del evento, tarjeta con fibras, su lacre y los textos en orden; el enlace no se ve', () => {
+    const { ctx, texts, images } = fakeContext()
+    drawShareCard(
+      ctx,
+      { background, texture, crest, seal, qr, design: 'papeleria' },
+      shareCardText(annie, invitation),
+      style,
+    )
+    expect(images[0]).toBe(background.image)
+    expect(images).toContain(texture.image) // las fibras de la tarjeta
+    expect(images).toContain(crest.image) // el lacre del evento gana al del tema
+    expect(images).not.toContain(seal.image)
+    // «Mis XV» de la frase es el subtítulo: no se repite.
+    expect(texts.map((t) => t.text)).toEqual([
+      'MIS XV',
+      'Annie',
+      'PARA',
+      'Familia Pérez',
+      '2 INVITADOS',
+      'Te espero',
+      'SÁBADO 28 DE NOVIEMBRE · 5:00 PM',
+      'SALÓN DE EVENTOS CENTALA',
+      'Pachuca, Hidalgo',
+      'toca para abrir tu invitación',
+    ])
+    expect(texts.some((t) => t.text.includes('Tok3nDePrueba'))).toBe(false)
+    expect(texts.find((t) => t.text === 'Annie')?.font).toContain('"Pinyon Script"')
+    // Todo dentro de la tarjeta (800 px de ancho, centrada).
+    for (const t of texts) expect(Math.abs(t.x - 540)).toBeLessThan(400)
+  })
+
+  it('papelería sin fondo ni lacre del evento: fibras en toda la hoja y el lacre del tema', () => {
+    const { ctx, images, texts } = fakeContext()
+    drawShareCard(
+      ctx,
+      { texture, seal, qr, design: 'papeleria' },
+      shareCardText({ ...brand, card: undefined }, { ...invitation, label: null }),
+      style,
+    )
+    expect(images.filter((i) => i === texture.image).length).toBeGreaterThan(6)
+    expect(images).toContain(seal.image)
+    const written = texts.map((t) => t.text)
+    expect(written).toContain('Tu invitación')
+    expect(written).not.toContain('PARA')
+    // Una frase distinta del subtítulo sí va, debajo del nombre.
+    const own = fakeContext()
+    drawShareCard(own.ctx, { qr, design: 'papeleria' }, shareCardText(brand, invitation), style)
+    const order = own.texts.map((t) => t.text)
+    expect(order.indexOf('Celebremos juntos')).toBe(order.indexOf('Nat') + 1)
+  })
+
+  it('papelería: el QR va como medallón, sin halo ni placa', () => {
+    const card = fakeContext()
+    let halos = 0
+    ;(card.ctx as unknown as { createRadialGradient: () => unknown }).createRadialGradient = () => {
+      halos++
+      return { addColorStop() {} }
+    }
+    drawShareCard(card.ctx, { qr, design: 'papeleria' }, shareCardText(brand, invitation), style)
+    expect(halos).toBe(0)
+  })
+
+  it('el QR con ojos redondos: un anillo y un punto por ojo en vez de cuadros', () => {
+    const { ctx, dots, strokes } = fakeContext()
+    drawQr(ctx, qr, 0, 0, 210, '#4a7194', undefined, false, 0.5, 'round')
+    // Los módulos de datos más dos arcos por ojo (anillo y punto).
+    expect(dots).toHaveLength(21 * 21 - 3 * 49 + 6)
+    expect(strokes()).toBe(3)
+  })
+
+  it('la silueta con muesca: arcos cóncavos con centro en cada esquina; el filete, con los mismos centros', () => {
+    const calls: unknown[][] = []
+    const ctx = {
+      beginPath() {},
+      moveTo() {},
+      lineTo() {},
+      closePath() {},
+      arc: (...a: unknown[]) => calls.push(a),
+    } as unknown as CardContext
+    notchedPath(ctx, 100, 200, 800, 1300, 48)
+    expect(calls.map((c) => c.slice(0, 3))).toEqual([
+      [900, 200, 48],
+      [900, 1500, 48],
+      [100, 1500, 48],
+      [100, 200, 48],
+    ])
+    expect(calls.every((c) => c[5] === true)).toBe(true)
+    calls.length = 0
+    notchedPath(ctx, 100, 200, 800, 1300, 48, 20)
+    expect(calls.map((c) => c[2])).toEqual([68, 68, 68, 68])
   })
 
   it('comparte desde el celular; si el navegador no puede, se descarga', () => {

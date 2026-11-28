@@ -99,6 +99,20 @@ class PanelBrandTest extends TestCase
         $this->assertSame(['top' => 8.5, 'left' => 18.9], $card['frame_zone']);
     }
 
+    public function test_the_card_design_travels_only_when_it_is_one_that_exists(): void
+    {
+        $this->appendLine('prueba', 'evento.csv', 'tarjeta_diseno,Papelería');
+        $card = $this->getJson('/api/admin/events/prueba', $this->auth())->assertOk()->json('brand.card');
+        $this->assertSame('papeleria', $card['design']);
+    }
+
+    public function test_an_unknown_card_design_is_left_out(): void
+    {
+        $this->appendLine('prueba', 'evento.csv', 'tarjeta_diseno,acuarela');
+        $card = $this->getJson('/api/admin/events/prueba', $this->auth())->assertOk()->json('brand.card');
+        $this->assertArrayNotHasKey('design', $card);
+    }
+
     public function test_the_panel_page_already_carries_its_colors(): void
     {
         $spa = storage_path('framework/testing/app-'.bin2hex(random_bytes(4)).'.html');
