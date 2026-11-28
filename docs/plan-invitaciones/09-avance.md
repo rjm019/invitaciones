@@ -782,3 +782,4 @@ En `main` (commit `49c498f`) y en Fly, release v53. La máquina corre la imagen 
 - Compatibilidad: `aviso_fecha_limite=SI` se lee como un aviso de confirmación; sin avisos activos la invitación sale idéntica.
 - Probado en Chromium a 390 px sobre un evento temporal (`eventos/zz-avisos`, ignorado por git).
 
+En `main` y en Fly, release v55 (incluye Laravel 13.44.1, pendiente desde la v54). Las configuraciones públicas de NAT, Alexa & Carlos, Annie, Emilia y Ximena quedaron idénticas byte por byte antes y después. Falta que el usuario active el aviso de dresscode de NAT desde su panel.
