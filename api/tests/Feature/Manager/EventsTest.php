@@ -278,6 +278,29 @@ class EventsTest extends TestCase
         $this->assertStringContainsString('rsvp_limite,2026-11-20,,ana,', (string) file_get_contents("{$dir}/ajustes-historial.csv"));
     }
 
+    public function test_who_administers_sets_how_many_notices_are_allowed(): void
+    {
+        $dir = "{$this->eventos}/nueva";
+        $read = fn () => app(EventSettings::class)->read($dir);
+        app(EventSettings::class)->put($dir, ['aviso_fecha_limite' => 'SI', 'aviso_fecha_texto' => 'Se cierra {cuando}'], CarbonImmutable::now());
+        $this->managerUser('beto', 'editor');
+        $this->asManager()->putJson('/api/manager/events/nueva/settings', ['people' => ['beto']])->assertOk();
+        $this->asManager('beto', 'editor')->putJson('/api/manager/events/nueva/settings', ['notices_max' => 3])->assertStatus(403);
+
+        $this->asManager()->putJson('/api/manager/events/nueva/settings', ['notices_max' => 6])->assertStatus(422);
+        $this->putJson('/api/manager/events/nueva/settings', ['notices_max' => 3])
+            ->assertOk()
+            ->assertJsonPath('settings.notices_max', 3);
+        // El texto del ajuste anterior pasa al formato nuevo.
+        $this->assertSame('confirmacion', $read()['aviso_1_tipo']);
+        $this->assertSame('Se cierra {cuando}', $read()['aviso_1_texto']);
+        $this->assertArrayNotHasKey('aviso_fecha_limite', $read());
+        $this->assertArrayNotHasKey('aviso_fecha_texto', $read());
+
+        $this->putJson('/api/manager/events/nueva/settings', ['notices_max' => 0])->assertJsonPath('settings.notices_max', 0);
+        $this->assertArrayNotHasKey('avisos_max', $read());
+    }
+
     /** @return list<list<string>> los renglones de papelera.csv, sin el encabezado */
     private function trashLog(): array
     {

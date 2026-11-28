@@ -30,7 +30,7 @@ import {
   parseTable,
   tableSummary,
   updateDeadline,
-  updateDeadlineNotice,
+  updateNotices,
 } from '../panelService'
 import { setBoot } from '../bootService'
 import type { PanelInvitation } from '@/types/panel'
@@ -92,14 +92,13 @@ describe('panelService', () => {
     )
   })
 
-  it('cambia el texto del aviso y arma su ejemplo', async () => {
+  it('guarda los avisos y arma el ejemplo del recordatorio', async () => {
     put.mockResolvedValueOnce({ data: { rsvp: { changes_left: 2 } } })
-    await expect(updateDeadlineNotice('mis-xv', 't', 'Hola {cuando}')).resolves.toEqual({
-      changes_left: 2,
-    })
+    const notices = [{ kind: 'vestimenta', text: 'All black' }]
+    await expect(updateNotices('mis-xv', 't', notices)).resolves.toEqual({ changes_left: 2 })
     expect(put).toHaveBeenCalledWith(
-      '/admin/events/mis-xv/deadline-notice',
-      { text: 'Hola {cuando}' },
+      '/admin/events/mis-xv/notices',
+      { notices },
       expect.anything(),
     )
     expect(noticePreview('Recuerda que {cuando} cierra')).toBe('Recuerda que mañana cierra')

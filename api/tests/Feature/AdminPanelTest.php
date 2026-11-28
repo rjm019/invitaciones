@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Services\Invitations\DedicationStore;
 use App\Services\Invitations\EventSettings;
-use App\Services\Invitations\InvitationService;
 use App\Services\Invitations\InvitationStore;
+use App\Services\Invitations\Notices;
 use App\Services\Invitations\ResponseStore;
 use App\Services\Invitations\RsvpException;
 use Carbon\CarbonImmutable;
@@ -113,68 +113,106 @@ class AdminPanelTest extends TestCase
         );
     }
 
-    public function test_the_invitation_counts_the_days_left_only_with_the_deadline_alert_on(): void
+    /** @param  array<string, string|null>  $changes */
+    private function settings(array $changes): void
     {
-        $days = fn () => $this->getJson('/api/public/invitations/Fam1Token001')->assertOk()->json('invitation.deadline_days');
-        $alert = fn (?string $on) => app(EventSettings::class)->put("{$this->eventos}/prueba", ['aviso_fecha_limite' => $on], CarbonImmutable::now());
+        app(EventSettings::class)->put("{$this->eventos}/prueba", $changes, CarbonImmutable::now());
+    }
+
+    public function test_the_old_deadline_alert_reads_as_one_confirmation_notice(): void
+    {
+        $invitation = fn () => $this->getJson('/api/public/invitations/Fam1Token001')->assertOk()->json('invitation');
 
         CarbonImmutable::setTestNow('2026-11-05 09:00:00 America/Mexico_City');
-        $this->assertNull($days()); // apagado: la invitación sale como estaba
+        $this->assertArrayNotHasKey('notices', $invitation()); // apagado: la invitación sale como estaba
 
-        $alert('SI');
-        $this->assertSame(1, $days());
+        $this->settings(['aviso_fecha_limite' => 'SI']);
+        $this->assertSame(
+            [['kind' => 'confirmacion', 'text' => 'Recuerda que mañana es la fecha límite para confirmar tu asistencia']],
+            $invitation()['notices'],
+        );
+        $this->assertSame(1, $invitation()['deadline_days']);
         CarbonImmutable::setTestNow('2026-11-06 09:00:00 America/Mexico_City');
-        $this->assertSame(0, $days());
+        $this->assertStringContainsString('que hoy es', $invitation()['notices'][0]['text']);
         CarbonImmutable::setTestNow('2026-11-01 09:00:00 America/Mexico_City');
-        $this->assertSame(5, $days());
+        $this->assertStringContainsString('que en 5 días es', $invitation()['notices'][0]['text']);
         CarbonImmutable::setTestNow('2026-11-07 09:00:00 America/Mexico_City');
-        $this->assertNull($days()); // ya cerró
+        $this->assertArrayNotHasKey('notices', $invitation()); // ya cerró
+        $this->assertArrayNotHasKey('deadline_days', $invitation());
     }
 
-    public function test_the_invitation_brings_the_deadline_notice_with_its_ending(): void
+    public function test_every_notice_goes_only_to_the_personal_link(): void
     {
-        $notice = fn () => $this->getJson('/api/public/invitations/Fam1Token001')->assertOk()->json('invitation.deadline_notice');
-        app(EventSettings::class)->put("{$this->eventos}/prueba", ['aviso_fecha_limite' => 'SI'], CarbonImmutable::now());
+        $this->settings([
+            'avisos_max' => '2',
+            'aviso_1_tipo' => 'confirmacion', 'aviso_1_texto' => 'Confirma {cuando}',
+            'aviso_2_tipo' => 'vestimenta', 'aviso_2_texto' => 'All black',
+            'aviso_3_tipo' => 'ubicacion', 'aviso_3_texto' => 'No cabe',
+        ]);
+        $invitation = fn () => $this->getJson('/api/public/invitations/Fam1Token001')->assertOk()->json('invitation');
 
         CarbonImmutable::setTestNow('2026-11-05 09:00:00 America/Mexico_City');
-        $this->assertSame('Recuerda que mañana es la fecha límite para confirmar tu asistencia', $notice());
-        CarbonImmutable::setTestNow('2026-11-06 09:00:00 America/Mexico_City');
-        $this->assertSame('Recuerda que hoy es la fecha límite para confirmar tu asistencia', $notice());
-        CarbonImmutable::setTestNow('2026-11-01 09:00:00 America/Mexico_City');
-        $this->assertSame('Recuerda que en 5 días es la fecha límite para confirmar tu asistencia', $notice());
+        $this->assertSame(
+            [['kind' => 'confirmacion', 'text' => 'Confirma mañana'], ['kind' => 'vestimenta', 'text' => 'All black']],
+            $invitation()['notices'],
+        );
+        // Cerradas las confirmaciones, los demás avisos siguen.
+        CarbonImmutable::setTestNow('2026-11-28 09:00:00 America/Mexico_City');
+        $this->assertSame([['kind' => 'vestimenta', 'text' => 'All black']], $invitation()['notices']);
+        $this->assertArrayNotHasKey('deadline_days', $invitation());
+
+        $this->assertStringNotContainsString('All black', $this->getJson('/api/public/events/prueba')->assertOk()->getContent());
     }
 
-    public function test_the_owner_edits_the_deadline_notice_from_the_panel(): void
+    public function test_the_owner_builds_the_notices_from_the_panel(): void
     {
         $token = $this->login();
-        $change = fn (?string $text) => $this->putJson('/api/admin/events/prueba/deadline-notice', ['text' => $text], $this->auth($token));
-        $stored = fn () => app(EventSettings::class)->read("{$this->eventos}/prueba")['aviso_fecha_texto'] ?? null;
+        $change = fn (array $notices) => $this->putJson('/api/admin/events/prueba/notices', ['notices' => $notices], $this->auth($token));
+        $notice = fn (string $kind, string $text) => ['kind' => $kind, 'text' => $text];
+        $read = fn () => app(EventSettings::class)->read("{$this->eventos}/prueba");
 
-        // Apagado: ni se ve en el panel ni se puede cambiar.
-        $this->assertArrayNotHasKey('notice', $this->getJson('/api/admin/events/prueba', $this->auth($token))->json('rsvp'));
-        $change('Hola, {cuando} se cierra')->assertStatus(409);
+        // Apagados: ni se ven en el panel ni se pueden guardar.
+        $this->assertArrayNotHasKey('notices', $this->getJson('/api/admin/events/prueba', $this->auth($token))->json('rsvp'));
+        $change([$notice('vestimenta', 'All black')])->assertStatus(409);
 
-        app(EventSettings::class)->put("{$this->eventos}/prueba", ['aviso_fecha_limite' => 'SI'], CarbonImmutable::now());
+        $this->settings(['avisos_max' => '2']);
         $this->getJson('/api/admin/events/prueba', $this->auth($token))
-            ->assertJsonPath('rsvp.notice.text', InvitationService::DEADLINE_NOTICE)
-            ->assertJsonPath('rsvp.notice.default', InvitationService::DEADLINE_NOTICE);
+            ->assertJsonPath('rsvp.notices.max', 2)
+            ->assertJsonPath('rsvp.notices.items', [])
+            ->assertJsonPath('rsvp.notices.templates.1.kind', 'vestimenta')
+            ->assertJsonPath('rsvp.notices.templates.0.default', Notices::DEADLINE_TEXT);
 
-        $change('Sin la palabra')->assertStatus(422)->assertJsonPath('errors.text.0', 'Deja {cuando} en el texto: ahí se escribe «hoy», «mañana» o «en 3 días».');
-        $change(str_repeat('a', 161).'{cuando}')->assertStatus(422)->assertJsonPath('errors.text.0', 'El aviso lleva hasta 160 caracteres.');
-        $this->putJson('/api/admin/events/prueba/deadline-notice', ['text' => 'Hola {cuando}'])->assertUnauthorized();
-
-        $change("Hola,\n{cuando}  se cierra")->assertOk()->assertJsonPath('rsvp.notice.text', 'Hola, {cuando} se cierra');
-        $this->assertSame('Hola, {cuando} se cierra', $stored());
-        CarbonImmutable::setTestNow('2026-11-05 09:00:00 America/Mexico_City');
-        $this->getJson('/api/public/invitations/Fam1Token001')->assertJsonPath('invitation.deadline_notice', 'Hola, mañana se cierra');
-        CarbonImmutable::setTestNow('2026-10-13 12:00:00 America/Mexico_City');
+        $fails = fn (array $notices, string $message) => $change($notices)->assertStatus(422)->assertJsonFragment([$message]);
+        $fails(array_fill(0, 3, $notice('vestimenta', 'a')), 'Esta invitación permite 2 avisos.');
+        $fails([$notice('otro', 'a')], 'Elige una plantilla de la lista.');
+        $fails([$notice('vestimenta', '')], 'Escribe el texto de cada aviso.');
+        $fails([$notice('vestimenta', str_repeat('a', 161))], 'Cada aviso lleva hasta 160 caracteres.');
+        $fails([$notice('confirmacion', 'Sin la palabra')], 'Deja {cuando} en el recordatorio: ahí se escribe «hoy», «mañana» o «en 3 días».');
+        $fails(array_fill(0, 2, $notice('confirmacion', '{cuando}')), 'El recordatorio de confirmación va una sola vez.');
+        $this->putJson('/api/admin/events/prueba/notices', ['notices' => []])->assertUnauthorized();
 
         // Una fórmula no llega viva al CSV, y el cliente la sigue viendo como la escribió.
-        $change('=1+1 {cuando}')->assertOk()->assertJsonPath('rsvp.notice.text', '=1+1 {cuando}');
-        $this->assertSame("'=1+1 {cuando}", $stored());
+        $change([$notice('personalizable', "=1+1\n  listo"), $notice('vestimenta', 'All black')])
+            ->assertOk()
+            ->assertJsonPath('rsvp.notices.items', [$notice('personalizable', '=1+1 listo'), $notice('vestimenta', 'All black')]);
+        $this->assertSame("'=1+1 listo", $read()['aviso_1_texto']);
 
-        $change(null)->assertOk()->assertJsonPath('rsvp.notice.text', InvitationService::DEADLINE_NOTICE);
-        $this->assertNull($stored());
+        $change([])->assertOk()->assertJsonPath('rsvp.notices.items', []);
+        $this->assertArrayNotHasKey('aviso_1_tipo', $read());
+    }
+
+    public function test_saving_over_the_old_alert_does_not_bring_it_back(): void
+    {
+        $token = $this->login();
+        $this->settings(['aviso_fecha_limite' => 'SI', 'aviso_fecha_texto' => 'Se cierra {cuando}']);
+        $this->getJson('/api/admin/events/prueba', $this->auth($token))
+            ->assertJsonPath('rsvp.notices.max', 1)
+            ->assertJsonPath('rsvp.notices.items', [['kind' => 'confirmacion', 'text' => 'Se cierra {cuando}']]);
+
+        $this->putJson('/api/admin/events/prueba/notices', ['notices' => []], $this->auth($token))
+            ->assertOk()
+            ->assertJsonPath('rsvp.notices.max', 1)
+            ->assertJsonPath('rsvp.notices.items', []);
     }
 
     public function test_generates_a_link_for_the_number_of_guests(): void

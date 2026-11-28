@@ -16,6 +16,12 @@ export interface InvitationGuest {
   responded_at: string
 }
 
+export interface InvitationNotice {
+  /** Plantilla de la que salió (confirmacion, vestimenta, ubicacion, personalizable). */
+  kind: string
+  text: string
+}
+
 export interface Invitation {
   /** Nombre que el dueño le puso al generarla ("Familia Pérez"); null si no tiene. */
   label: string | null
@@ -28,10 +34,10 @@ export interface Invitation {
   open: boolean
   closed_message: string | null
   deadline: string | null
-  /** Días que faltan para la fecha límite (0 = hoy); solo llega con el aviso encendido y lugares sin nombre. */
+  /** Avisos que saltan al abrir la invitación, ya armados y en orden; ausente si no hay. */
+  notices?: InvitationNotice[]
+  /** Días que faltan para la fecha límite (0 = hoy); solo llega con el aviso de confirmación. */
   deadline_days?: number
-  /** El aviso de la fecha límite ya armado por el servidor; llega junto con `deadline_days`. */
-  deadline_notice?: string
   /** La dedicatoria que ya dejó este enlace (una por invitación), o null. */
   dedication: InvitationDedication | null
   /** Estado de la trivia de este enlace; null si el evento no tiene. */

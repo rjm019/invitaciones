@@ -4,12 +4,12 @@ namespace App\Services\Panel;
 
 use App\Services\Album\AlbumService;
 use App\Services\Csv\CsvFile;
-use App\Services\Design\Normalizer;
 use App\Services\Design\TriviaQuiz;
 use App\Services\Invitations\DedicationStore;
 use App\Services\Invitations\EventSettings;
 use App\Services\Invitations\InvitationService;
 use App\Services\Invitations\InvitationStore;
+use App\Services\Invitations\Notices;
 use App\Services\Invitations\ResponseStore;
 use App\Services\Invitations\RsvpException;
 use App\Services\Invitations\TriviaStore;
@@ -451,28 +451,49 @@ final class PanelService
     }
 
     /**
-     * Cambia el texto del aviso de la fecha límite; null (o el texto de siempre) lo restaura.
+     * Guarda los avisos que arma el cliente (en el orden en que van a salir); vacío los quita.
      *
+     * @param  list<array{kind: string, text: string}>  $notices
      * @return array<string, mixed> el rsvp al día
      *
-     * @throws RsvpException 409 con el aviso apagado · 422 si el texto no lleva {cuando}
+     * @throws RsvpException 409 con los avisos apagados · 422 si algo no cumple
      */
-    public function changeDeadlineNotice(string $slug, ?string $text): array
+    public function changeNotices(string $slug, array $notices): array
     {
         $event = $this->event($slug);
-        if (! $this->noticeOn($slug)) {
-            throw new RsvpException('El aviso de la fecha límite no está activo en esta invitación.', 409);
+        $max = Notices::max($this->events->settings($slug));
+        if ($max === 0) {
+            throw new RsvpException('Los avisos no están activos en esta invitación.', 409);
+        }
+        if (count($notices) > $max) {
+            $limit = $max === 1 ? 'un aviso' : "{$max} avisos";
+            throw new RsvpException("Esta invitación permite {$limit}.", 422, 'notices');
         }
 
-        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
-        if ($text !== '' && ! str_contains($text, InvitationService::DEADLINE_NOTICE_SLOT)) {
-            throw new RsvpException('Deja {cuando} en el texto: ahí se escribe «hoy», «mañana» o «en 3 días».', 422, 'text');
+        $items = [];
+        foreach (array_values($notices) as $notice) {
+            $kind = $notice['kind'];
+            $text = trim((string) preg_replace('/\s+/u', ' ', $notice['text']));
+            if (! isset(Notices::TEMPLATES[$kind])) {
+                throw new RsvpException('Elige una plantilla de la lista.', 422, 'notices');
+            }
+            if ($text === '') {
+                throw new RsvpException('Escribe el texto de cada aviso.', 422, 'notices');
+            }
+            if ($kind === Notices::DEADLINE) {
+                if (in_array(Notices::DEADLINE, array_column($items, 'kind'), true)) {
+                    throw new RsvpException('El recordatorio de confirmación va una sola vez.', 422, 'notices');
+                }
+                if (! str_contains($text, Notices::DEADLINE_SLOT)) {
+                    throw new RsvpException('Deja {cuando} en el recordatorio: ahí se escribe «hoy», «mañana» o «en 3 días».', 422, 'notices');
+                }
+            }
+            $items[] = ['kind' => $kind, 'text' => $text];
         }
-        $custom = $text !== '' && $text !== InvitationService::DEADLINE_NOTICE;
 
         $this->settings->put(
             $this->events->path($slug),
-            ['aviso_fecha_texto' => $custom ? CsvFile::safe($text) : null],
+            ['avisos_max' => (string) $max, 'aviso_fecha_limite' => null] + Notices::itemChanges($items),
             CarbonImmutable::now($event['timezone']),
             EventSettings::OWNER,
         );
@@ -523,6 +544,8 @@ final class PanelService
     private function rsvp(string $slug, array $event): array
     {
         $used = $this->settings->deadlineChanges($this->events->path($slug));
+        $settings = $this->events->settings($slug);
+        $max = Notices::max($settings);
 
         return [
             'deadline' => $event['rsvp']['deadline'],
@@ -530,16 +553,15 @@ final class PanelService
             'changes_used' => $used,
             'changes_left' => max(0, EventSettings::MAX_DEADLINE_CHANGES - $used),
             'max_changes' => EventSettings::MAX_DEADLINE_CHANGES,
-        ] + ($this->noticeOn($slug) ? ['notice' => [
-            'text' => CsvFile::unsafe($this->events->settings($slug)['aviso_fecha_texto'] ?? '') ?: InvitationService::DEADLINE_NOTICE,
-            'default' => InvitationService::DEADLINE_NOTICE,
+        ] + ($max > 0 ? ['notices' => [
+            'max' => $max,
+            'items' => Notices::items($settings),
+            'templates' => array_map(
+                fn (string $kind, array $t) => ['kind' => $kind] + $t,
+                array_keys(Notices::TEMPLATES),
+                Notices::TEMPLATES,
+            ),
         ]] : []);
-    }
-
-    /** ¿El gestor encendió el aviso de la fecha límite en esta invitación? */
-    private function noticeOn(string $slug): bool
-    {
-        return Normalizer::yes($this->events->settings($slug)['aviso_fecha_limite'] ?? '');
     }
 
     /**

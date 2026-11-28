@@ -2,12 +2,12 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import ButterflyFlight from '@/components/ui/ButterflyFlight.vue'
 import CelebrationBurst from '@/components/ui/CelebrationBurst.vue'
-import DeadlineNotice from '@/components/ui/DeadlineNotice.vue'
 import DemoRibbon from '@/components/ui/DemoRibbon.vue'
 import FloatingDecor from '@/components/ui/FloatingDecor.vue'
 import FoilConfetti from '@/components/ui/FoilConfetti.vue'
 import PetalDrift from '@/components/ui/PetalDrift.vue'
 import InvitationFooter from '@/components/ui/InvitationFooter.vue'
+import InvitationNotices from '@/components/ui/InvitationNotices.vue'
 import MiniPlayer from '@/components/ui/MiniPlayer.vue'
 import PaperSheetGroup from '@/components/ui/PaperSheetGroup.vue'
 import PageLoader from '@/components/ui/PageLoader.vue'
@@ -340,7 +340,7 @@ onBeforeUnmount(() => revert?.())
           </SectionShell>
         </template>
       </main>
-      <DeadlineNotice v-if="ready && !preview" />
+      <InvitationNotices v-if="ready && !preview" />
       <InvitationFooter v-if="complete" />
       <component :is="PerfMeter" v-if="PerfMeter && ready" />
       <template v-if="complete">

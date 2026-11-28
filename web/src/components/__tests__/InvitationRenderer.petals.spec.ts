@@ -54,7 +54,7 @@ async function render(page?: EventConfig['page']) {
         MiniPlayer: true,
         CelebrationBurst: true,
         InvitationFooter: true,
-        DeadlineNotice: true,
+        InvitationNotices: true,
         PageLoader: true,
       },
     },

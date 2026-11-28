@@ -3,6 +3,7 @@ import type {
   PanelBrand,
   PanelDedication,
   PanelInvitation,
+  PanelNotice,
   PanelOverview,
   PanelRsvp,
   PanelSession,
@@ -163,15 +164,15 @@ export async function updateDeadline(
   return data.rsvp
 }
 
-/** Cambia el texto del aviso de la fecha límite; null restaura el de siempre. */
-export async function updateDeadlineNotice(
+/** Guarda los avisos de la invitación, en el orden en que van a salir. */
+export async function updateNotices(
   slug: string,
   token: string,
-  text: string | null,
+  notices: PanelNotice[],
 ): Promise<PanelRsvp> {
   const { data } = await http.put<{ rsvp: PanelRsvp }>(
-    `${base(slug)}/deadline-notice`,
-    { text },
+    `${base(slug)}/notices`,
+    { notices },
     auth(token),
   )
   return data.rsvp

@@ -369,8 +369,9 @@ Lo que aplica **al instante**, sin pasar por "Publicar". Lo escribe la API (desd
 | `publicado` | `SI`/`NO`: si los invitados pueden abrir la invitación. Una invitación nueva nace en `NO` |
 | `plantilla` | `SI`: es una plantilla. Nunca es pública (`/e/<slug>` responde 404) y no tiene panel |
 | `rsvp_limite`, `rsvp_limite_cambios` | La fecha límite que el cliente movió desde su panel y cuántas veces (máximo 3). Gana sobre la de la invitación. Si publicas otra fecha, el gestor pregunta cuál dejar |
-| `aviso_fecha_limite` | `SI`: al abrir la invitación salta un aviso («Recuerda que mañana / hoy / en N días es la fecha límite para confirmar tu asistencia») mientras las confirmaciones estén abiertas y falten nombres. Solo quien administra, en "Datos generales"; apagado, la invitación no cambia |
-| `aviso_fecha_texto` | Texto del aviso, con `{cuando}` donde va «hoy», «mañana» o «en N días». Lo escribe el cliente en su panel; vacío, sale el de siempre |
+| `avisos_max` | Cuántos avisos (1 a 5) salen en un modal al abrir el enlace personal; vacío, ninguno. Solo quien administra, en "Datos generales" |
+| `aviso_N_tipo`, `aviso_N_texto` | Los avisos que arma el cliente en la pestaña «Avisos» de su panel (N = 1 a 5, en el orden en que salen). Tipos: `confirmacion` (lleva `{cuando}`: «hoy», «mañana» o «en N días»; solo sale con las confirmaciones abiertas y nombres pendientes), `vestimenta`, `ubicacion` y `personalizable`. Hasta 160 caracteres |
+| `aviso_fecha_limite`, `aviso_fecha_texto` | Formato anterior (un solo aviso de confirmación). Se sigue leyendo mientras no exista `avisos_max`; al guardar desde el gestor o el panel pasa al formato nuevo |
 | `whatsapp_recordatorios`, `whatsapp_tope` | `SI`: el panel muestra los teléfonos y los recordatorios por WhatsApp (fase 12). Tope de mensajes del evento (300 si está vacío). Solo quien administra, en "Datos generales" |
 | `recordatorio_cada_dias`, `recordatorio_permiso` | Los elige el cliente en su panel: cada cuántos días (0 = apagado; 2, 3, 5 o 7) y cuándo marcó que tiene permiso de sus invitados. Sin permiso no se manda nada |
 

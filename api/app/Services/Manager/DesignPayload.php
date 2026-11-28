@@ -8,6 +8,7 @@ use App\Services\Design\DesignStore;
 use App\Services\Design\InvitationConfigBuilder;
 use App\Services\Design\LegacyMigrator;
 use App\Services\Design\Normalizer;
+use App\Services\Invitations\Notices;
 use App\Services\Layout\EventRepository;
 use App\Services\Panel\PanelService;
 use App\Services\Reminders\ReminderLog;
@@ -129,7 +130,7 @@ final class DesignPayload
             'panel_password' => $template ? null : ($settings['clave_panel'] ?? $this->events->eventValue($slug, 'clave_panel')),
             'owner_deadline' => ($settings['rsvp_limite'] ?? '') ?: null,
             'deadline_changes' => (int) ($settings['rsvp_limite_cambios'] ?? 0),
-            'deadline_alert' => Normalizer::yes($settings['aviso_fecha_limite'] ?? ''),
+            'notices_max' => Notices::max($settings),
             // Recordatorios por WhatsApp: el interruptor y el tope los pone quien administra.
             'whatsapp_reminders' => Normalizer::yes($settings['whatsapp_recordatorios'] ?? ''),
             'whatsapp_cap' => $this->reminders->settings($slug)['cap'],

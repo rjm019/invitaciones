@@ -356,25 +356,25 @@ function assign(username: string, on: boolean): void {
       </section>
 
       <section v-if="settings && !settings.template && isAdmin" class="g-group">
-        <h3 class="g-group__title">Aviso de fecha límite</h3>
+        <h3 class="g-group__title">Avisos al abrir la invitación</h3>
         <p class="g-help">
-          Al abrir la invitación, quien aún no envió todos sus nombres ve un aviso de la fecha límite
-          para confirmar («mañana», «hoy» o «en N días»). El cliente puede cambiar el texto en su panel.
+          Cada invitado los ve al abrir su enlace personal. El cliente los arma en su panel con las
+          plantillas (confirmación, dresscode, ubicación o personalizable); aquí se decide cuántos
+          caben. Cambia al instante.
         </p>
-        <label class="g-switch">
-          <input
-            type="checkbox"
-            :checked="!!settings.deadline_alert"
-            @change="
-              emit('settings', { deadline_alert: ($event.target as HTMLInputElement).checked })
-            "
-          />
-          <span class="g-switch__track" />
-          <span>
-            <strong>Mostrar el aviso al abrir la invitación</strong>
-            <small class="general__sub">Cambia al instante.</small>
-          </span>
-        </label>
+        <label class="g-label" for="notices-max">Avisos permitidos</label>
+        <select
+          id="notices-max"
+          class="g-select"
+          :value="settings.notices_max ?? 0"
+          @change="
+            emit('settings', { notices_max: Number(($event.target as HTMLSelectElement).value) })
+          "
+        >
+          <option v-for="n in 6" :key="n" :value="n - 1">
+            {{ n === 1 ? 'Ninguno' : n - 1 }}
+          </option>
+        </select>
       </section>
 
       <section v-if="settings && !settings.template && isAdmin" class="g-group">

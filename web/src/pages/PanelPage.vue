@@ -7,6 +7,7 @@ import TriviaList from '@/components/panel/TriviaList.vue'
 import GuestList from '@/components/panel/GuestList.vue'
 import InvitationCreator from '@/components/panel/InvitationCreator.vue'
 import InvitationList from '@/components/panel/InvitationList.vue'
+import NoticesCard from '@/components/panel/NoticesCard.vue'
 import PanelLogin from '@/components/panel/PanelLogin.vue'
 import ReminderCard from '@/components/panel/ReminderCard.vue'
 import ShareDialog from '@/components/panel/ShareDialog.vue'
@@ -35,7 +36,7 @@ usePolling(
   () => !!token.value && !!overview.value,
 )
 
-const tab = ref<'invitations' | 'guests' | 'dedications' | 'trivia' | 'album'>('invitations')
+const tab = ref<'invitations' | 'guests' | 'dedications' | 'trivia' | 'album' | 'notices'>('invitations')
 const highlight = ref<string | null>(null)
 const statusFilter = ref<SummaryFilter>('all')
 
@@ -184,6 +185,18 @@ onMounted(() => {
           >
             Álbum ({{ overview.album.counts.pending + overview.album.counts.chosen }})
           </button>
+          <button
+            v-if="overview.rsvp.notices"
+            id="tab-notices"
+            type="button"
+            role="tab"
+            class="panel__tab"
+            :aria-selected="tab === 'notices'"
+            aria-controls="view-notices"
+            @click="tab = 'notices'"
+          >
+            Avisos ({{ overview.rsvp.notices.items.length }})
+          </button>
         </div>
 
         <div
@@ -205,7 +218,6 @@ onMounted(() => {
                 :rsvp="overview.rsvp"
                 :bounds="bounds"
                 :change="panel.changeDeadline"
-                :change-notice="panel.changeNotice"
               />
               <ReminderCard :reminders="overview.reminders" :change="panel.changeReminders" />
             </div>
@@ -214,7 +226,6 @@ onMounted(() => {
               :rsvp="overview.rsvp"
               :bounds="bounds"
               :change="panel.changeDeadline"
-              :change-notice="panel.changeNotice"
             />
           </div>
           <InvitationList
@@ -278,6 +289,20 @@ onMounted(() => {
             :decide="panel.decideAlbum"
             :photo="panel.albumPhoto"
             :download="panel.downloadAlbum"
+          />
+        </div>
+
+        <div
+          v-if="overview.rsvp.notices"
+          v-show="tab === 'notices'"
+          id="view-notices"
+          role="tabpanel"
+          aria-labelledby="tab-notices"
+        >
+          <NoticesCard
+            :notices="overview.rsvp.notices"
+            :open="overview.rsvp.open"
+            :change="panel.changeNotices"
           />
         </div>
 

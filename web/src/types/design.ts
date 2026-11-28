@@ -262,9 +262,9 @@ export interface ManagerSettings {
   /** Fecha límite que el dueño movió desde su panel (gana sobre la invitación). */
   owner_deadline: string | null
   deadline_changes: number
+  /** Cuántos avisos puede mostrar la invitación al abrirse (0 = ninguno). */
+  notices_max?: number
   /** Recordatorios del RSVP por WhatsApp: encendidos, tope de mensajes y mensajes enviados. */
-  /** Aviso en el panel del cliente de que se acerca la fecha límite. */
-  deadline_alert?: boolean
   whatsapp_reminders?: boolean
   whatsapp_cap?: number
   whatsapp_used?: number
@@ -283,8 +283,8 @@ export interface SettingsChange {
   owner_deadline?: null
   /** Solo quien administra: cuántos de sus cambios de fecha ya usó el cliente (0 a 3). */
   deadline_changes?: number
-  /** Solo quien administra: enciende el aviso de la fecha límite en el panel del cliente. */
-  deadline_alert?: boolean
+  /** Solo quien administra: cuántos avisos permite (0 a 5). */
+  notices_max?: number
   /** Solo quien administra: enciende los recordatorios por WhatsApp. */
   whatsapp_reminders?: boolean
   /** Solo quien administra: tope de mensajes (1 a 5000). */

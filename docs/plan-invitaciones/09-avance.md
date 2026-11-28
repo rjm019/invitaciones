@@ -773,3 +773,12 @@ En `main` (commit `49c498f`) y en Fly, release v53. La máquina corre la imagen 
 - `SaveTheDateCard`: el «XV» va primero y «Te espero el» debajo. Safari no pintaba el degradado recortado a las letras con el brillo de `pan_de_oro` animado adentro; ahora el degradado va en `.fxt__base` (nuevo `span` del texto en `FxText`, efecto `gold-leaf`). Verificado con WebKit (Playwright, iPhone 13).
 - Annie: `musica` visible con variante `lacre`, `musica_fuente=archivo`; la sección aparece cuando el usuario suba el MP3 en el gestor de producción.
 - Dependabot: vitest 4.1, vite 6.4.5, happy-dom 21.0.4, `overrides` de minimatch 11 y glob 14, Laravel 13.44.1. `npm audit`: 0. El lockfile se regenera con `npx npm@11` (npm 10 truena con `edgesOut`); `npm ci` con npm 10 sí lo instala. Laravel nuevo aún no está en Fly (va en el siguiente deploy).
+
+## 28-nov · Varios avisos al abrir la invitación, con plantillas
+
+- El aviso único de la fecha límite ahora es una lista: quien administra pone en el gestor cuántos caben (`avisos_max`, 0 a 5) y cada cliente los arma en la pestaña «Avisos» de su panel con las plantillas recordatorio de confirmación, dresscode, ubicación y personalizable (`PUT /admin/events/{slug}/notices`; catálogo y reglas en `Services/Invitations/Notices.php`).
+- Solo salen en el enlace personal (`/i/`). `InvitationNotices.vue`: una hoja por aviso, puntos debajo (lleno el actual), «Siguiente» y «OK»; Escape no lo cierra. Los avisos vistos se recuerdan por dispositivo (confirmación: una vez por día que falta; los demás, hasta que cambie el texto).
+- Cada plantilla trae su dibujo de línea negra (`noticeService` + `engravedIconService`; nuevos `pin` y `calendario`); la personalizable va sin dibujo.
+- Compatibilidad: `aviso_fecha_limite=SI` se lee como un aviso de confirmación; sin avisos activos la invitación sale idéntica.
+- Probado en Chromium a 390 px sobre un evento temporal (`eventos/zz-avisos`, ignorado por git).
+

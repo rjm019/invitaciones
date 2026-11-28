@@ -5,6 +5,7 @@ import type {
   PanelAlbumAction,
   PanelBrand,
   PanelInvitation,
+  PanelNotice,
   PanelOverview,
   TableAssignment,
 } from '@/types/panel'
@@ -154,8 +155,8 @@ export function usePanel(slug: string) {
     if (overview.value) overview.value = { ...overview.value, rsvp }
   }
 
-  async function changeNotice(text: string | null): Promise<void> {
-    const rsvp = await withSession((t) => panelService.updateDeadlineNotice(slug, t, text))
+  async function changeNotices(notices: PanelNotice[]): Promise<void> {
+    const rsvp = await withSession((t) => panelService.updateNotices(slug, t, notices))
     if (overview.value) overview.value = { ...overview.value, rsvp }
   }
 
@@ -186,7 +187,7 @@ export function usePanel(slug: string) {
     create,
     remove,
     changeDeadline,
-    changeNotice,
+    changeNotices,
     assignTables,
     changePhone,
     changeReminders,

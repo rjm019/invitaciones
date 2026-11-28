@@ -4,8 +4,6 @@ namespace App\Services\Invitations;
 
 use App\Services\Album\AlbumService;
 use App\Services\Album\EventEnded;
-use App\Services\Csv\CsvFile;
-use App\Services\Design\Normalizer;
 use App\Services\Layout\EventRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
@@ -18,11 +16,6 @@ use Throwable;
 final class InvitationService
 {
     public const NOT_FOUND = 'Invitación no encontrada.';
-
-    /** Texto del aviso de la fecha límite; {cuando} se vuelve "hoy", "mañana" o "en N días". */
-    public const DEADLINE_NOTICE = 'Recuerda que {cuando} es la fecha límite para confirmar tu asistencia';
-
-    public const DEADLINE_NOTICE_SLOT = '{cuando}';
 
     public function __construct(
         private readonly EventRepository $events,
@@ -217,36 +210,49 @@ final class InvitationService
             ],
             'trivia' => $this->trivia->present($invitation),
         ] + (($album = $this->album->present($invitation)) === null ? [] : ['album' => $album])
-            + (($days = $this->deadlineDays($invitation, count($guests))) === null ? [] : [
-                'deadline_days' => $days,
-                'deadline_notice' => $this->deadlineNotice($invitation->slug, $days),
-            ]);
-    }
-
-    /** El aviso ya armado: el texto que escribió el cliente en su panel, o el de siempre. */
-    private function deadlineNotice(string $slug, int $days): string
-    {
-        $when = match ($days) {
-            0 => 'hoy',
-            1 => 'mañana',
-            default => "en {$days} días",
-        };
-        $text = CsvFile::unsafe($this->events->settings($slug)['aviso_fecha_texto'] ?? '') ?: self::DEADLINE_NOTICE;
-
-        return str_replace(self::DEADLINE_NOTICE_SLOT, $when, $text);
+            + $this->notices($invitation, count($guests));
     }
 
     /**
-     * Días que faltan para la fecha límite (0 = hoy) para el aviso de la invitación. Solo con el
-     * ajuste `aviso_fecha_limite` encendido, las confirmaciones abiertas y lugares sin nombre;
-     * null en cualquier otro caso (la invitación sale idéntica).
+     * Los avisos que salen al abrir la invitación, ya armados. El de confirmación solo va con
+     * las confirmaciones abiertas y lugares sin nombre, y trae `deadline_days`. Sin avisos no
+     * se agrega ninguna llave (la invitación sale idéntica).
+     *
+     * @return array{notices?: list<array{kind: string, text: string}>, deadline_days?: int}
+     */
+    private function notices(Invitation $invitation, int $named): array
+    {
+        $list = [];
+        $deadline = [];
+        foreach (Notices::items($this->events->settings($invitation->slug)) as $notice) {
+            if ($notice['kind'] === Notices::DEADLINE) {
+                $days = $this->deadlineDays($invitation, $named);
+                if ($days === null) {
+                    continue;
+                }
+                $when = match ($days) {
+                    0 => 'hoy',
+                    1 => 'mañana',
+                    default => "en {$days} días",
+                };
+                $notice['text'] = str_replace(Notices::DEADLINE_SLOT, $when, $notice['text']);
+                $deadline = ['deadline_days' => $days];
+            }
+            $list[] = $notice;
+        }
+
+        return $list === [] ? [] : ['notices' => $list] + $deadline;
+    }
+
+    /**
+     * Días que faltan para la fecha límite (0 = hoy); null si las confirmaciones ya cerraron,
+     * no quedan lugares sin nombre o la fecha ya pasó.
      */
     private function deadlineDays(Invitation $invitation, int $named): ?int
     {
         $deadline = $invitation->event['rsvp']['deadline'] ?? null;
         if (! $deadline || $named >= $invitation->record['passes']
-            || self::closedReason($invitation->event) !== null
-            || ! Normalizer::yes($this->events->settings($invitation->slug)['aviso_fecha_limite'] ?? '')) {
+            || self::closedReason($invitation->event) !== null) {
             return null;
         }
         $timezone = $invitation->event['timezone'];

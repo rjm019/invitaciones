@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\Album\AlbumService;
 use App\Services\Invitations\InvitationStore;
+use App\Services\Invitations\Notices;
 use App\Services\Invitations\ResponseStore;
 use App\Services\Layout\LayoutException;
 use App\Services\Panel\PanelService;
@@ -149,15 +150,21 @@ class PanelController extends Controller
         return response()->json(['rsvp' => $panel->changeDeadline($slug, $data['deadline'])]);
     }
 
-    /** PUT /api/admin/events/{slug}/deadline-notice — { text: string|null } (vacío restaura el de siempre) */
-    public function updateDeadlineNotice(Request $request, string $slug, PanelService $panel): JsonResponse
+    /** PUT /api/admin/events/{slug}/notices — { notices: [{ kind, text }] } (en orden; vacío los quita) */
+    public function updateNotices(Request $request, string $slug, PanelService $panel): JsonResponse
     {
-        $data = $request->validate(['text' => ['present', 'nullable', 'string', 'max:160']], [
-            'text.max' => 'El aviso lleva hasta 160 caracteres.',
-            'text.*' => 'Escribe el texto del aviso.',
+        $data = $request->validate([
+            'notices' => ['present', 'array', 'max:'.Notices::MAX],
+            'notices.*.kind' => ['required', 'string'],
+            'notices.*.text' => ['required', 'string', 'max:'.Notices::MAX_LENGTH],
+        ], [
+            'notices.*.text.max' => 'Cada aviso lleva hasta '.Notices::MAX_LENGTH.' caracteres.',
+            'notices.*.text.*' => 'Escribe el texto de cada aviso.',
+            'notices.*.kind.*' => 'Elige una plantilla de la lista.',
+            'notices.*' => 'Revisa los avisos.',
         ]);
 
-        return response()->json(['rsvp' => $panel->changeDeadlineNotice($slug, $data['text'])]);
+        return response()->json(['rsvp' => $panel->changeNotices($slug, $data['notices'])]);
     }
 
     /** PUT /api/admin/events/{slug}/invitations/{id}/phone — { phone: string|null } (vacío lo quita). Devuelve el panel. */

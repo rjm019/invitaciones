@@ -110,15 +110,29 @@ export interface PanelRsvp {
   changes_used: number
   changes_left: number
   max_changes: number
-  /** Texto del aviso de la fecha límite; solo con el aviso encendido en el gestor. */
-  notice?: PanelDeadlineNotice
+  /** Avisos al abrir la invitación; solo si el gestor permite al menos uno. */
+  notices?: PanelNotices
 }
 
-export interface PanelDeadlineNotice {
-  /** Con {cuando}, donde la invitación escribe "hoy", "mañana" o "en N días". */
+export interface PanelNotice {
+  kind: string
+  /** En el de confirmación lleva {cuando}: ahí se escribe "hoy", "mañana" o "en N días". */
   text: string
-  /** El de siempre: el que vuelve al restaurar. */
+}
+
+export interface PanelNoticeTemplate {
+  kind: string
+  label: string
+  /** Texto con el que empieza (vacío en la personalizable). */
   default: string
+}
+
+export interface PanelNotices {
+  /** Cuántos permite el gestor. */
+  max: number
+  /** En el orden en que salen en la invitación. */
+  items: PanelNotice[]
+  templates: PanelNoticeTemplate[]
 }
 
 export interface PanelSummary {

@@ -24,6 +24,8 @@ export type EngravedIconKey =
   | 'traje'
   | 'zapatilla'
   | 'bola_disco'
+  | 'pin'
+  | 'calendario'
 
 export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
   copa:
@@ -100,6 +102,12 @@ export const ENGRAVED_ICONS: Record<EngravedIconKey, string> = {
     '<circle cx="24" cy="26" r="14"/>' +
     '<g stroke-width="0.8"><path d="M14.700 15.500Q24 17.500 33.300 15.500M11 20.800Q24 23.500 37 20.800M10 26Q24 29 38 26M11 31.300Q24 34 37 31.300M14.700 36.500Q24 38.500 33.300 36.500"/><path d="M24 12V40"/><ellipse cx="24" cy="26" rx="5.500" ry="14"/><ellipse cx="24" cy="26" rx="10.500" ry="14"/></g>' +
     '<path d="M40 6l.9 2.400 2.400.9-2.400.9-.9 2.400-.9-2.400-2.400-.9 2.400-.9ZM7.500 10l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6ZM42 37l.6 1.600 1.600.6-1.600.6-.6 1.600-.6-1.600-1.600-.6 1.600-.6Z" stroke-width="0.9"/>',
+  pin:
+    '<path d="M24 41C18 33 12 26.500 12 19a12 12 0 0 1 24 0c0 7.500-6 14-12 22Z"/><circle cx="24" cy="19" r="4.500"/>' +
+    '<path d="M16 41.500Q24 45 32 41.500" stroke-width="0.9"/>',
+  calendario:
+    '<rect x="8" y="11" width="32" height="29" rx="3"/><path d="M8 19H40M16 7V14M32 7V14"/>' +
+    '<path d="M24 34.500c-4-2.700-6-4.700-6-7a3.100 3.100 0 0 1 6-1.200 3.100 3.100 0 0 1 6 1.200c0 2.300-2 4.300-6 7Z"/>',
 }
 
 /** Nombres de Font Awesome (los del editor) → dibujo de grabado. */
