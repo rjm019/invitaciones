@@ -685,3 +685,10 @@ Diseño tomado de un video de referencia (sobre con listón, papel con orilla de
 - **Annie** (`eventos/xv-annie/`, ignorado; `armar.py`): XV el 30-ene-2027 a las 4:30 pm en Centala; papás, padrinos, itinerario, dress code formal sin rosa, mesa en Liverpool, lluvia de sobres y sus fotos. Salón y hoteles comprobados idénticos a `xv-regina` en Fly.
 - **Pendientes de Annie:** canción y playlist (ocultas), fecha límite real del RSVP (provisional 15-ene-2027).
 - Suites: web 985/985; API 411 + 2 fallas ya conocidas de `DesignFormatTest` (pregunta 81).
+
+## 27-nov (tarde) · Annie con la referencia de papelería y pliegos
+
+- **Referencia de papelería** (sobre con forro toile y tarjeta troquelada): tarjeta `troquel` (`tarjeta`, doble capa), estampado `toile` (`toile-rosas.svg`, con velo `--toile-veil`), portada `sobre-forro` (`HeroLinedEnvelope`), `MonogramFlourish` (X a mano + V romana), color `sobre`, `pagina,,fondo,ninguna` y `pagina,,fondo_mosaico`.
+- **Pliegos que se enciman** (`pliego,<id>,…` y `<sección>,,pliego,<id>` → `page.sheets` + `sheet_group`): pocas hojas de distinta forma y tono que agrupan secciones planas; `sheetService`, `PaperSheetGroup`, `effects/sheets.css`.
+- **Annie:** lino en mosaico, malva, Cinzel y Great Vibes, portada `sobre-forro` y 6 pliegos. Pendiente del usuario: afinar cómo se integran las secciones dentro de los pliegos.
+- Suites: web 1010/1010; API 418 + las 2 fallas conocidas de `DesignFormatTest`.

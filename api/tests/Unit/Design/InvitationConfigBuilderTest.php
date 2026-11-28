@@ -277,6 +277,58 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertFalse($this->build($design, ['publicado' => 'SI', 'plantilla' => 'SI'])->config['published']);
     }
 
+    public function test_sheets_travel_to_the_page_and_sections_keep_both_keys(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('frase', ['texto' => 'Hola', 'pliego' => 'a', 'variante' => 'lamina', 'zona_arriba' => '10']),
+            new DesignSection('fecha', ['pliego' => 'A']),
+            new DesignSection('cierre', []),
+        ]);
+        $design->sheets = [
+            'a' => ['forma' => 'barba', 'tono' => 'rosa', 'giro' => '-1.5', 'ancho' => '92', 'divisor' => 'ramita'],
+            'b' => ['forma' => 'sobre'],
+        ];
+        $result = $this->build($design);
+        $config = $result->config;
+
+        $this->assertSame([], $result->errors());
+        $this->assertSame([], $result->warnings());
+        $this->assertSame([
+            ['id' => 'a', 'shape' => 'deckle', 'tone' => 'rose', 'divider' => 'sprig', 'tilt' => -1.5, 'width' => 92],
+            ['id' => 'b', 'shape' => 'envelope'],
+        ], $config['page']['sheets']);
+        $this->assertSame('a', $config['sections'][0]['sheet_group']);
+        $this->assertSame(['top' => 10.0], $config['sections'][0]['sheet']);
+        $this->assertSame('a', $config['sections'][1]['sheet_group']);
+        $this->assertArrayNotHasKey('sheet_group', $config['sections'][2]);
+    }
+
+    public function test_invalid_sheet_values_and_unknown_ids_are_ignored_with_a_warning(): void
+    {
+        $design = $this->minimal([new DesignSection('frase', ['texto' => 'Hola', 'pliego' => 'zz'])]);
+        $design->sheets = ['a' => ['forma' => 'redonda', 'tono' => 'azul', 'giro' => '9', 'ancho' => '50', 'divisor' => 'x', 'color' => 'rojo']];
+        $result = $this->build($design);
+
+        $this->assertSame([], $result->errors());
+        $this->assertSame([['id' => 'a']], $result->config['page']['sheets']);
+        $this->assertArrayNotHasKey('sheet_group', $result->config['sections'][0]);
+        $this->assertCount(7, $result->warnings());
+    }
+
+    public function test_without_sheets_the_config_is_identical_to_before(): void
+    {
+        $plain = $this->build($this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]))->config;
+
+        $this->assertArrayNotHasKey('page', $plain);
+        $this->assertArrayNotHasKey('sheet_group', $plain['sections'][0]);
+        $this->assertArrayNotHasKey('sheet', $plain['sections'][0]);
+        $this->assertStringNotContainsString('sheet', json_encode($plain));
+
+        $withPage = $this->minimal([new DesignSection('frase', ['texto' => 'Hola'])]);
+        $withPage->page = ['confeti' => 'SI'];
+        $this->assertArrayNotHasKey('sheets', $this->build($withPage)->config['page']);
+    }
+
     public function test_the_paper_sheet_slot_and_safe_zone_travel_to_the_section(): void
     {
         $this->assertSame(['slot' => 'sheet', 'label' => 'Lámina de papel'], Catalog::slots('frase')['lamina']);

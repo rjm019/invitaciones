@@ -108,6 +108,7 @@ class CatalogTest extends TestCase
         $this->assertSame('fine', Catalog::BUTTONS['fino']['value']);
         $this->assertSame('church', Catalog::slots('ubicacion')['iglesia']['slot']);
         $this->assertSame('lining', Catalog::slots('portada')['forro']['slot']);
+        $this->assertSame('envelope', Catalog::COLORS['sobre']['token']);
         // La tarjeta de la portada se edita por bloques: encabezado, papás, fecha.
         $blocks = array_column(Catalog::textBlocks('portada'), 'block');
         foreach (['title', 'text', 'date', 'role', 'names'] as $block) {
@@ -122,7 +123,7 @@ class CatalogTest extends TestCase
         $this->assertSame('sprigs', Catalog::CORNERS['ramitas']['value']);
         $this->assertSame('watercolor', Catalog::TEXTURES['acuarela']['value']);
         $this->assertSame(
-            ['rayas' => 'stripes', 'vichy' => 'gingham', 'vichy_arriba' => 'gingham-top', 'rayas_arriba' => 'stripes-top', 'lunares' => 'dots', 'ninguno' => 'none'],
+            ['rayas' => 'stripes', 'vichy' => 'gingham', 'vichy_arriba' => 'gingham-top', 'rayas_arriba' => 'stripes-top', 'lunares' => 'dots', 'toile' => 'toile', 'ninguno' => 'none'],
             array_map(fn ($p) => $p['value'], Catalog::PATTERNS),
         );
 
@@ -134,6 +135,11 @@ class CatalogTest extends TestCase
         $this->assertContains('vichy_arriba', array_column($page['estampado']['options'], 'value'));
         $this->assertContains('holan', array_column($section['orilla']['options'], 'value'));
         $this->assertContains('lunares', array_column($page['estampado']['options'], 'value'));
+        $this->assertContains('toile', array_column($page['estampado']['options'], 'value'));
+        $this->assertContains('toile', array_column($section['estampado']['options'], 'value'));
+        $this->assertSame('troquel', Catalog::CARDS['troquel']['value']);
+        $this->assertContains('troquel', array_column($page['tarjeta']['options'], 'value'));
+        $this->assertContains('troquel', array_column($section['tarjeta']['options'], 'value'));
         $this->assertContains('lazo', array_column($page['botones']['options'], 'value'));
         $this->assertContains('ramitas', array_column($page['esquinas']['options'], 'value'));
         $this->assertContains('acuarela', array_column($page['textura']['options'], 'value'));
@@ -202,5 +208,15 @@ class CatalogTest extends TestCase
         $this->assertSame(['min' => 50, 'max' => 250], $catalog['text_size']);
         $this->assertSame('reveal', collect($catalog['effects'])->firstWhere('key', 'aparecer')['effect']);
         $this->assertSame('bg', collect($catalog['colors'])->firstWhere('key', 'fondo')['token']);
+    }
+
+    public function test_sheets_are_a_reserved_block_and_the_section_field_is_known(): void
+    {
+        $catalog = Catalog::toArray();
+
+        $this->assertContains('pliego', $catalog['reserved']);
+        $this->assertSame(['forma', 'tono', 'giro', 'ancho', 'divisor'], array_column($catalog['sheet_fields'], 'key'));
+        $this->assertContains('pliego', Catalog::fieldOrder('frase'));
+        $this->assertSame(['troquel', 'deckle', 'straight', 'envelope'], array_column($catalog['sheet_fields'][0]['options'], 'to'));
     }
 }

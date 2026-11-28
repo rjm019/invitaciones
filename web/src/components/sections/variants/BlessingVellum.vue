@@ -7,7 +7,7 @@ import { useInView } from '@/composables/useInView'
 import type { ResolvedSection } from '@/types/event'
 
 /**
- * Bendición bajo papel vegetal ("vellum"): una tarjeta de papel de barba (`paper-deckle`) con
+ * Bendición bajo papel vegetal ("vellum"): una tarjeta de papel de barba (`paper-card`) con
  * el rótulo en versalitas (`subtitulo`), los grupos de la familia (quiénes son y sus nombres:
  * mis papás, mis padrinos…), el título si lo hay, el mensaje (`texto`) y la firma (la
  * festejada, en caligrafía). Encima, una hoja de papel vegetal translúcida con un lacre al
@@ -45,7 +45,7 @@ onMounted(() => {
 <template>
   <div ref="root" class="bv" :class="{ 'is-open': shown }">
     <div class="bv__stack">
-      <div class="bv__card paper-deckle">
+      <div class="bv__card paper-card">
         <p v-if="section.subtitle" class="bv__label" data-text="subtitle">{{ section.subtitle }}</p>
         <div v-if="groups.length" class="bv__groups">
           <div v-for="(group, i) in groups" :key="i" class="bv__group">
@@ -64,7 +64,7 @@ onMounted(() => {
       </div>
 
       <!-- La hoja de papel vegetal: sube y se desvanece al entrar a la vista. -->
-      <div class="bv__veil paper-deckle" aria-hidden="true">
+      <div class="bv__veil paper-card" aria-hidden="true">
         <span class="bv__seal"
           ><WaxSeal tone="gold" size="100%" :plain="sealPlain" :initials="sealInitials" seed="vellum"
         /></span>

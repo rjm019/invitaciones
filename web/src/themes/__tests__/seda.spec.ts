@@ -93,3 +93,36 @@ describe('opción de tarjeta deckle (options.css)', () => {
     expect(block).not.toMatch(/animation|transition/)
   })
 })
+
+describe('tarjeta troquel y estampado toile (options.css)', () => {
+  const start = options.indexOf('Tarjeta troquelada')
+  const block = options.slice(start, options.indexOf('Filete (filete='))
+
+  it('la regla pide la tarjeta de la página, de la sección y la pieza .paper-card', () => {
+    expect(block).toContain(".invitation[data-card='troquel'] .section--panel:not([data-card])")
+    expect(block).toContain(".invitation .section--panel[data-card='troquel']")
+    expect(block).toContain(".invitation[data-card='troquel'] .paper-card")
+  })
+
+  it('son cuatro esquinas fijas con máscara, la orilla de color y ninguna animación', () => {
+    expect(block).toContain('--troquel-rim-color, var(--color-primary-soft)')
+    expect(block).toContain('--troquel-rim, 0.55rem')
+    expect(block.match(/troquel-(tl|tr|bl|br)\.svg/g)).toHaveLength(16)
+    expect(block).not.toContain('radial-gradient')
+    expect(block).not.toMatch(/animation|transition/)
+  })
+
+  it('.paper-card es deckle por defecto y el alias .paper-deckle se conserva', () => {
+    const deckle = options.slice(options.indexOf(':is(\n    .invitation[data-card=\'deckle\']'), options.indexOf('--deckle-top'))
+    expect(deckle).toContain('.paper-card,')
+    expect(deckle).toContain('.paper-deckle')
+  })
+
+  it('toile es un estampado con su dibujo compartido', () => {
+    expect(options).toContain(".section[data-pattern='toile']")
+    expect(options).toContain('themes/_shared/assets/toile-rosas.svg')
+    const svg = read('src/themes/_shared/assets/toile-rosas.svg')
+    expect(svg).toContain('stroke="#000"')
+    expect(svg).toContain('viewBox="0 0 360 360"')
+  })
+})

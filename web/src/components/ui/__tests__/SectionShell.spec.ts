@@ -404,6 +404,7 @@ describe('SectionShell: forma de la tarjeta (deckle)', () => {
   it('marca la forma de la sección para que el CSS la pinte', () => {
     expect(render({ card: 'deckle' }).find('section').attributes('data-card')).toBe('deckle')
     expect(render({ card: 'none' }).find('section').attributes('data-card')).toBe('none')
+    expect(render({ card: 'troquel' }).find('section').attributes('data-card')).toBe('troquel')
   })
 
   it('sin ella no marca nada (la sección se ve como siempre)', () => {
@@ -415,6 +416,7 @@ describe('SectionShell: estampado de tela', () => {
   it('marca el estampado de la sección para que el CSS lo pinte', () => {
     expect(render({ pattern: 'gingham' }).find('section').attributes('data-pattern')).toBe('gingham')
     expect(render({ pattern: 'none' }).find('section').attributes('data-pattern')).toBe('none')
+    expect(render({ pattern: 'toile' }).find('section').attributes('data-pattern')).toBe('toile')
   })
 
   it('sin estampado no marca nada', () => {

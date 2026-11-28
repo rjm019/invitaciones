@@ -116,13 +116,13 @@ export type TextureStyle =
 export type SilhouetteStyle = 'notch' | 'none'
 
 /** Forma de la tarjeta de cada sección: papel de barba (deckle, orilla irregular en los 4 lados) o recta. */
-export type CardStyle = 'deckle' | 'none'
+export type CardStyle = 'deckle' | 'troquel' | 'none'
 
 /** Filete fino por dentro de la silueta. */
 export type FilletStyle = 'burgundy' | 'gold' | 'none'
 
 /** Estampado de tela sobre el color del panel o de la página: rayas, vichy (entero o solo arriba, desvaneciéndose) o lunares. */
-export type PatternStyle = 'stripes' | 'gingham' | 'gingham-top' | 'stripes-top' | 'dots' | 'none'
+export type PatternStyle = 'stripes' | 'gingham' | 'gingham-top' | 'stripes-top' | 'dots' | 'toile' | 'none'
 
 /** Un recuerdo de la historia (sección "historia"). */
 export interface StoryMoment {
@@ -220,8 +220,22 @@ export interface CanvasElement extends CanvasValues {
   desktop?: CanvasValues
 }
 
+/** Un pliego: hoja grande que reúne secciones seguidas (`page.sheets`; cada sección dice el suyo en `sheet_group`). */
+export interface SheetDef {
+  id: string
+  shape?: 'troquel' | 'deckle' | 'straight' | 'envelope'
+  tone?: 'paper' | 'rose' | 'linen'
+  /** Giro en grados; sin él se alterna −0.8 / +0.8 según su posición. */
+  tilt?: number
+  /** Ancho en % de la columna. */
+  width?: number
+  divider?: 'sprig' | 'rule' | 'none'
+}
+
 export interface SectionConfig {
   type: string
+  /** Id del pliego (`page.sheets`) al que pertenece. */
+  sheet_group?: string
   title?: string
   subtitle?: string
   text?: string
@@ -499,6 +513,10 @@ export interface EventConfig {
     pattern?: PatternStyle
     /** Títulos en relieve (letterpress estático). */
     relief?: boolean
+    /** Ancho en px de cada repetición del papel de la página (mosaico); sin él, cubre. */
+    background_tile?: number
+    /** Pliegos: hojas que se enciman y reúnen secciones seguidas. */
+    sheets?: SheetDef[]
   }
   /** Fuentes que usan los estilos de texto de las secciones (se cargan de Google Fonts). */
   extra_fonts?: string[]

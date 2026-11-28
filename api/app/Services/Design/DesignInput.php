@@ -15,6 +15,8 @@ final class DesignInput
 
     private const ID = '/^[a-z_]{2,40}(-\d{1,3})?$/';
 
+    private const SHEET_ID = '/^[a-z0-9_-]{1,30}$/';
+
     private const BLOCKS = ['event', 'colors', 'fonts', 'texts', 'page'];
 
     /**
@@ -27,6 +29,17 @@ final class DesignInput
         }
         foreach (self::BLOCKS as $block) {
             self::values($data[$block] ?? [], "design.{$block}");
+        }
+
+        $sheets = $data['sheets'] ?? [];
+        if ($sheets !== [] && (! is_array($sheets) || array_is_list($sheets) || count($sheets) > Catalog::MAX_SHEETS)) {
+            self::fail('Los pliegos no tienen la forma esperada (máximo '.Catalog::MAX_SHEETS.').');
+        }
+        foreach ($sheets as $id => $fields) {
+            if (! preg_match(self::SHEET_ID, (string) $id)) {
+                self::fail("El pliego '{$id}' no tiene un nombre válido.");
+            }
+            self::values($fields, "pliego {$id}", count(Catalog::SHEET_FIELDS));
         }
 
         $sections = $data['sections'] ?? [];

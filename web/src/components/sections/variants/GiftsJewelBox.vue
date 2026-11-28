@@ -17,7 +17,7 @@ import type { ResolvedSection } from '@/types/event'
  * `joyero_abierto` (si faltan las dos, el dibujo). Encima del joyero van el título, el texto y
  * el botón «Datos bancarios» (`boton`), que voltea la tarjeta de la transferencia. Debajo,
  * cada tienda (Liverpool, Amazon…) y la transferencia son una tarjeta de papel de barba
- * (`paper-deckle`) que gira al tocarla: es la misma lógica de "volteo" (el frente es un botón
+ * (`paper-card`) que gira al tocarla: es la misma lógica de "volteo" (el frente es un botón
  * con aria-pressed, el dorso tiene "Ocultar" y la cara que no se ve queda inerte). Por el
  * enlace general los datos bancarios no llegan (GiftPrivacy los quita en el servidor): esa
  * tarjeta no gira y avisa dónde están. Con "menos movimiento" el joyero ya está abierto y las
@@ -78,7 +78,7 @@ const showTransfer = () => {
 
 <template>
   <div :id="uid" class="gj" :class="{ 'is-open': opened }">
-    <div ref="stage" class="gj__stage paper-deckle">
+    <div ref="stage" class="gj__stage paper-card">
       <header class="gj__head">
         <h2 class="gj__title" data-text="title">{{ title }}</h2>
         <p v-if="section.text" class="gj__text" data-text="text">{{ section.text }}</p>
@@ -148,7 +148,7 @@ const showTransfer = () => {
           <div class="gj__inner">
             <div
               :ref="keep(`${store.id}-front`)"
-              class="gj__face gj__face--front paper-deckle"
+              class="gj__face gj__face--front paper-card"
               :inert="open[store.id] || undefined"
             >
               <span class="gj__mono" aria-hidden="true">{{ store.initial }}</span>
@@ -168,7 +168,7 @@ const showTransfer = () => {
             <div
               :id="`${uid}-${store.id}`"
               :ref="keep(`${store.id}-back`)"
-              class="gj__face gj__face--back paper-deckle"
+              class="gj__face gj__face--back paper-card"
               :inert="!open[store.id] || undefined"
               @click="onBack(store.id, $event)"
             >
@@ -214,7 +214,7 @@ const showTransfer = () => {
           <div class="gj__inner">
             <div
               :ref="keep('transfer-front')"
-              class="gj__face gj__face--front paper-deckle"
+              class="gj__face gj__face--front paper-card"
               :inert="open.transfer || undefined"
             >
               <span class="gj__mono" aria-hidden="true">$</span>
@@ -241,7 +241,7 @@ const showTransfer = () => {
               v-if="envelope.account"
               :id="`${uid}-transfer`"
               :ref="keep('transfer-back')"
-              class="gj__face gj__face--back paper-deckle"
+              class="gj__face gj__face--back paper-card"
               :inert="!open.transfer || undefined"
               @click="onBack('transfer', $event)"
             >

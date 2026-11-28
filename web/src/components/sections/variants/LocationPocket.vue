@@ -7,7 +7,7 @@ import type { ResolvedSection } from '@/types/event'
 
 /**
  * Ubicación en bolsillo ("bolsillo"): un bolsillo de sobre (el frente con su corte en V) del
- * que sale la tarjeta de papel de barba (`paper-deckle`) al entrar a la vista: la foto del
+ * que sale la tarjeta de papel de barba (`paper-card`) al entrar a la vista: la foto del
  * salón, el rótulo en versalitas (`titulo`: «La celebración será en»), el nombre del lugar en
  * serif grande, su dirección y el botón de contorno «Cómo llegar» (`boton`) al mapa. Cuando
  * la tarjeta ya salió, el bolsillo baja y se desvanece. El lugar es el primero de los de la
@@ -43,7 +43,7 @@ const place = computed(() => {
 <template>
   <div ref="root" class="bp" :class="{ 'is-out': shown }">
     <div class="bp__card-frame">
-      <article class="bp__card paper-deckle">
+      <article class="bp__card paper-card">
         <figure v-if="place.photo" class="bp__photo">
           <img :src="place.photo" :alt="place.name" class="bp__img fx-photo" decoding="async" />
         </figure>

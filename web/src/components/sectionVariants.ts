@@ -18,6 +18,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     'sobre-central': () => import('./sections/variants/HeroCenterEnvelope.vue'),
     'sobre-lacre': () => import('./sections/variants/HeroSealedEnvelope.vue'),
     'sobre-liston': () => import('./sections/variants/HeroRibbonEnvelope.vue'),
+    'sobre-forro': () => import('./sections/variants/HeroLinedEnvelope.vue'),
     'papel-picado': () => import('./sections/variants/HeroPapelPicado.vue'),
     lazo: () => import('./sections/variants/HeroBow.vue'),
   },

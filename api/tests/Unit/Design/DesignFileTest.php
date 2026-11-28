@@ -188,4 +188,21 @@ class DesignFileTest extends TestCase
         $this->assertSame([], $design->event);
         $this->assertCount(1, $warnings);
     }
+
+    public function test_sheets_survive_reading_writing_and_the_editor_json(): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'inv');
+        $design = new Design(sections: [new DesignSection('frase', ['texto' => 'Hola', 'pliego' => 'a'])], sheets: ['a' => ['tono' => 'rosa', 'forma' => 'barba']]);
+        $this->file->write($tmp, $design);
+        $csv = file_get_contents($tmp);
+        $this->assertStringContainsString('pliego,a,forma,barba', $csv);
+        $this->assertStringContainsString('pliego,a,tono,rosa', $csv);
+
+        [$read, $warnings] = $this->file->read($tmp);
+        $this->assertSame([], $warnings);
+        $this->assertSame(['a' => ['forma' => 'barba', 'tono' => 'rosa']], $read->sheets);
+        $this->assertSame('a', $read->sections[0]->fields['pliego']);
+        $this->assertEquals($read->sheets, Design::fromArray(json_decode(json_encode($read->toArray()), true))->sheets);
+        unlink($tmp);
+    }
 }

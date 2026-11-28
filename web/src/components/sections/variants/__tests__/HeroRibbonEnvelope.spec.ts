@@ -127,7 +127,7 @@ describe('portada sobre-liston', () => {
     reduceMotion(false)
     const wrapper = render(null)
     expect(wrapper.find('.rl__bow').classes()).toContain('rb--solid')
-    expect(wrapper.find('.rl__card').classes()).toContain('paper-deckle')
+    expect(wrapper.find('.rl__card').classes()).toContain('paper-card')
   })
 
   it('el lacre usa --seal-initials del tema salvo que la portada traiga `iniciales`', async () => {

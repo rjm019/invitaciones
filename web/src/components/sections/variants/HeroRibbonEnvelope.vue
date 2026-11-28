@@ -164,7 +164,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       <div v-if="phase !== 'open'" class="rl__back" aria-hidden="true"><span class="rl__body" /></div>
 
       <!-- La tarjeta: la portada. Guardada adentro del sobre hasta que sube. -->
-      <div class="rl__card paper-deckle" :style="cardStyle" @animationend="onCardEnd">
+      <div class="rl__card paper-card" :style="cardStyle" @animationend="onCardEnd">
         <div v-if="photo" class="rl__photo" :style="{ backgroundImage: `url('${photo}')` }" />
         <div class="rl__text">
           <p v-if="event.subtitle" class="rl__subtitle" data-text="subtitle">{{ event.subtitle }}</p>

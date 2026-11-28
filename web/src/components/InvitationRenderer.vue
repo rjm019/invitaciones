@@ -8,6 +8,7 @@ import FloatingDecor from '@/components/ui/FloatingDecor.vue'
 import FoilConfetti from '@/components/ui/FoilConfetti.vue'
 import InvitationFooter from '@/components/ui/InvitationFooter.vue'
 import MiniPlayer from '@/components/ui/MiniPlayer.vue'
+import PaperSheetGroup from '@/components/ui/PaperSheetGroup.vue'
 import PageLoader from '@/components/ui/PageLoader.vue'
 import SectionShell from '@/components/ui/SectionShell.vue'
 import { sectionRegistry } from '@/components/sectionRegistry'
@@ -31,6 +32,7 @@ import {
   withEdges,
   withPanels,
 } from '@/services/sectionService'
+import { groupSheets } from '@/services/sheetService'
 import { spotifyEmbed } from '@/services/spotifyService'
 import {
   applyTheme,
@@ -127,12 +129,22 @@ const sections = computed(() =>
     : [],
 )
 // El papel de la página: el del tema, o el que trae la invitación.
-const page = computed<SectionBackground | undefined>(() =>
-  props.event.page?.image
-    ? { ...theme.value?.page, image: props.event.page.image }
-    : theme.value?.page,
-)
-const pageStyle = computed(() => backgroundVars(page.value, resolveAsset.value, '--page'))
+// `image: ''` (fondo `ninguna`) quita el papel del tema y deja solo el color.
+const page = computed<SectionBackground | undefined>(() => {
+  const own = props.event.page?.image
+  if (own === '') return { ...theme.value?.page, image: undefined }
+  return own ? { ...theme.value?.page, image: own } : theme.value?.page
+})
+const pageStyle = computed(() => {
+  const vars: Record<string, string> = backgroundVars(page.value, resolveAsset.value, '--page')
+  // Papel en mosaico (opción de la invitación): se repite a ese ancho en vez de estirarse.
+  const tile = props.event.page?.background_tile
+  if (tile) {
+    vars['--page-tile'] = `${tile}px auto`
+    vars['--page-tile-repeat'] = 'repeat'
+  }
+  return vars
+})
 // Las mariposas que flotan y cruzan (o el confeti): del tema, salvo que la invitación las apague.
 const decorOn = computed(() => props.event.page?.decor !== false)
 // El confeti: el del tema, o el que la invitación enciende o apaga en su página.
@@ -209,6 +221,8 @@ watch(ready, (isReady) => {
   if (isReady) requestAnimationFrame(() => (complete.value = true))
 })
 const shown = computed(() => (complete.value ? sections.value : sections.value.slice(0, 1)))
+// Tramos: pliegos con sus secciones seguidas, o secciones sueltas (sin pliegos, una por tramo).
+const runs = computed(() => groupSheets(shown.value, props.event.page?.sheets))
 
 // Papel de acuarela (textura=acuarela): la loseta de grano (tres feTurbulence) se pinta una vez, en
 // la misma cola de estampas y ya con la portada a la vista, y entra por `--texture-baked`; mientras
@@ -294,15 +308,20 @@ onBeforeUnmount(() => revert?.())
         :seed="event.slug"
       />
       <main class="invitation__grid">
-        <SectionShell
-          v-for="section in shown"
-          :key="section.id"
-          :section="section"
-          :class="`invitation__slot--${section.slot}`"
-        >
-          <component :is="componentFor(section)" v-if="componentFor(section)" :section="section" />
-          <p v-else class="invitation__pending">Sección «{{ section.type }}» en construcción</p>
-        </SectionShell>
+        <template v-for="(run, r) in runs" :key="run.sections[0].id">
+          <PaperSheetGroup v-if="run.sheet" :sheet="run.sheet" :sections="run.sections" :order="r">
+            <template #default="{ section }">
+              <SectionShell :section="section" :class="`invitation__slot--${section.slot}`">
+                <component :is="componentFor(section)" v-if="componentFor(section)" :section="section" />
+                <p v-else class="invitation__pending">Sección «{{ section.type }}» en construcción</p>
+              </SectionShell>
+            </template>
+          </PaperSheetGroup>
+          <SectionShell v-else :section="run.sections[0]" :class="`invitation__slot--${run.sections[0].slot}`">
+            <component :is="componentFor(run.sections[0])" v-if="componentFor(run.sections[0])" :section="run.sections[0]" />
+            <p v-else class="invitation__pending">Sección «{{ run.sections[0].type }}» en construcción</p>
+          </SectionShell>
+        </template>
       </main>
       <DeadlineNotice v-if="ready && !preview" />
       <InvitationFooter v-if="complete" />
@@ -363,7 +382,8 @@ onBeforeUnmount(() => revert?.())
   height: 100lvh;
   z-index: -1;
   background-image: var(--page-bg-image, none);
-  background-size: cover;
+  background-size: var(--page-tile, cover);
+  background-repeat: var(--page-tile-repeat, no-repeat);
   background-position: center top;
   pointer-events: none;
 }

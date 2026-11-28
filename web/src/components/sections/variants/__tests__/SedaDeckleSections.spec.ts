@@ -132,7 +132,7 @@ describe('regalos joyero', () => {
     const w = render(GiftsJewelBox, {})
     const cards = w.findAll('.gj__card')
     expect(cards).toHaveLength(2)
-    expect(w.findAll('.gj__face.paper-deckle')).toHaveLength(4)
+    expect(w.findAll('.gj__face.paper-card')).toHaveLength(4)
     await cards[0].find('.gj__toggle').trigger('click')
     expect(cards[0].classes()).toContain('is-open')
     expect(cards[0].find('.gj__number').text()).toBe('51234')

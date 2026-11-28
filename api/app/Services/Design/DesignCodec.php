@@ -22,6 +22,8 @@ final class DesignCodec
         $design = new Design;
         $warnings = [];
         $blocks = array_fill_keys(Catalog::RESERVED, []);
+        /** @var array<string, array<string, string>> $sheets */
+        $sheets = [];
         /** @var array<string, array{fields: array<string, string>, items: array<int, array<string, string>>, canvas: array<int, array<string, string>>}> $sections */
         $sections = [];
 
@@ -46,6 +48,24 @@ final class DesignCodec
             $block = $isReserved ? $reserved : Normalizer::sectionId($rawBlock);
             if ($block === '') {
                 $warnings[] = "fila {$line}: la sección '{$rawBlock}' no es válida; se ignoró";
+
+                continue;
+            }
+
+            if ($block === 'pliego' && $isReserved) {
+                $id = strtolower($rawItem);
+                if (! preg_match('/^[a-z0-9_-]{1,30}$/', $id)) {
+                    $warnings[] = "fila {$line}: pliego necesita un id en la columna elemento (letras, números, guion); se ignoró";
+
+                    continue;
+                }
+                if ($value === '') {
+                    continue;
+                }
+                if (isset($sheets[$id][$field])) {
+                    $warnings[] = "fila {$line}: pliego {$id} → {$field} está repetido; se usa el último";
+                }
+                $sheets[$id][$field] = $value;
 
                 continue;
             }
@@ -103,8 +123,11 @@ final class DesignCodec
         }
 
         foreach (Catalog::RESERVED as $name) {
-            $design->setBlock($name, $blocks[$name]);
+            if ($name !== 'pliego') {
+                $design->setBlock($name, $blocks[$name]);
+            }
         }
+        $design->sheets = $sheets;
         foreach ($sections as $id => $section) {
             ksort($section['items']);
             ksort($section['canvas']);
@@ -141,6 +164,10 @@ final class DesignCodec
         $add('fuentes', '', $design->fonts, array_keys(Catalog::FONTS));
         $add('textos', '', $design->texts, Catalog::textsOrder());
         $add('pagina', '', $design->page, Catalog::pageOrder());
+
+        foreach ($design->sheets as $id => $values) {
+            $add('pliego', (string) $id, $values, Catalog::sheetOrder());
+        }
 
         foreach ($design->sections as $section) {
             $kind = $section->kind();

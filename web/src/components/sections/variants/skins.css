@@ -1116,7 +1116,9 @@
 .section.section--hotels--deckle .hotels,
 .section.section--dedications--deckle .dedication,
 .section.section--envelope-rain--deckle .rain,
+.invitation[data-card='troquel'] .section.section--weather .weather,
 .invitation[data-card='deckle'] .section.section--weather .weather,
+.invitation[data-card='troquel'] .section.section--spotify .playlist,
 .invitation[data-card='deckle'] .section.section--spotify .playlist {
   position: relative;
 }
@@ -1126,7 +1128,9 @@
 .section.section--hotels--deckle .hotels::after,
 .section.section--dedications--deckle .dedication::after,
 .section.section--envelope-rain--deckle .rain::after,
+.invitation[data-card='troquel'] .section.section--weather .weather::after,
 .invitation[data-card='deckle'] .section.section--weather .weather::after,
+.invitation[data-card='troquel'] .section.section--spotify .playlist::after,
 .invitation[data-card='deckle'] .section.section--spotify .playlist::after {
   content: '';
   position: absolute;
@@ -1143,7 +1147,9 @@
 .section.section--hotels--deckle .hotels__title,
 .section.section--dedications--deckle .dedication__title,
 .section.section--envelope-rain--deckle .rain__title,
+.invitation[data-card='troquel'] .section.section--weather .weather__title,
 .invitation[data-card='deckle'] .section.section--weather .weather__title,
+.invitation[data-card='troquel'] .section.section--spotify .playlist__title,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__title {
   font-family: var(--t-title-font, var(--font-serif));
   font-size: calc(clamp(1.8rem, 8.6cqi, 2.4rem) * var(--t-title-size, 1));
@@ -1158,7 +1164,9 @@
 .section.section--hotels--deckle .hotels__title::after,
 .section.section--dedications--deckle .dedication__title::after,
 .section.section--envelope-rain--deckle .rain__title::after,
+.invitation[data-card='troquel'] .section.section--weather .weather__title::after,
 .invitation[data-card='deckle'] .section.section--weather .weather__title::after,
+.invitation[data-card='troquel'] .section.section--spotify .playlist__title::after,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__title::after {
   content: '';
   display: block;
@@ -1169,7 +1177,9 @@
 }
 .section.section--no-kids--deckle .no-kids__badge,
 .section.section--hotels--deckle .hotels__subtitle,
+.invitation[data-card='troquel'] .section.section--spotify .playlist__subtitle,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__subtitle,
+.invitation[data-card='troquel'] .section.section--weather .weather__place,
 .invitation[data-card='deckle'] .section.section--weather .weather__place {
   font-size: calc(0.7rem * var(--t-subtitle-size, 1));
   letter-spacing: 0.22em;
@@ -1212,15 +1222,18 @@
 }
 
 /* Clima: la tarjeta de los datos es otra hoja, un poco más clara, con su barba. */
+.invitation[data-card='troquel'] .section.section--weather .weather__title,
 .invitation[data-card='deckle'] .section.section--weather .weather__title {
   font-family: var(--t-title-font, var(--font-serif));
 }
+.invitation[data-card='troquel'] .section.section--weather .weather__card,
 .invitation[data-card='deckle'] .section.section--weather .weather__card {
   border: 0;
   border-radius: 0;
   background: var(--color-panel-pearl, var(--color-surface));
   box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.1);
 }
+.invitation[data-card='troquel'] .section.section--weather .weather__kind,
 .invitation[data-card='deckle'] .section.section--weather .weather__kind {
   font-family: var(--font-caps);
   font-size: 0.66rem;
@@ -1228,11 +1241,13 @@
   text-transform: uppercase;
   color: var(--color-oro, var(--color-primary));
 }
+.invitation[data-card='troquel'] .section.section--weather .weather__hours,
 .invitation[data-card='deckle'] .section.section--weather .weather__hours {
   border-top-color: var(--color-oro, var(--color-primary-soft));
 }
 
 /* Playlist: el reproductor de Spotify queda en su caja; el enlace en versalitas. */
+.invitation[data-card='troquel'] .section.section--spotify .playlist__open,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__open {
   font-family: var(--t-button-font, var(--font-caps));
   font-size: calc(0.7rem * var(--t-button-size, 1));

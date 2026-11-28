@@ -288,7 +288,7 @@
 }
 
 /*
- * Estampado de tela (estampado="rayas" | "vichy" | "lunares", en la página o en una sección):
+ * Estampado de tela (estampado="rayas" | "vichy" | "lunares" | "toile", en la página o en una sección):
  * un dibujo quieto sobre el color del panel (y sobre el fondo de la página), en un tono más
  * claro del mismo color: `--pattern-ink` (por defecto, blanco al 45 %; el tema la cambia) y
  * `--pattern-size` (el lado de cada módulo). Cada elemento con estampado calcula sus capas en
@@ -301,6 +301,7 @@
  * - vichy_arriba (gingham-top): el mismo vichy solo arriba del panel, que se desvanece hacia
  *   abajo (`--pattern-fade`, 9rem por defecto).
  * - lunares: tresbolillo (cada fila va a medio módulo de la anterior).
+ * - toile: dibujo de rosas, capullos y hojas a línea (`toile-rosas.svg`, sin costura), muy tenue.
  */
 .invitation[data-pattern='stripes'],
 .invitation[data-pattern='stripes'] .section:not([data-pattern]),
@@ -358,6 +359,23 @@
     radial-gradient(circle calc(var(--pattern-size, 2.4rem) * 0.11) at 75% 75%, var(--pattern-ink, rgb(255 255 255 / 0.45)) 92%, transparent 100%) 0 0 /
       var(--pattern-size, 2.4rem) var(--pattern-size, 2.4rem);
 }
+.invitation[data-pattern='toile'],
+.invitation[data-pattern='toile'] .section:not([data-pattern]),
+.section[data-pattern='toile'] {
+  /* toile (rosas a línea): el mosaico `toile-rosas.svg` (negro con transparencia, ya tenue)
+     sobre el color del panel; es una capa de fondo y no admite `--pattern-ink`, así que el
+     dibujo es siempre un tono más oscuro del papel. `--pattern-size` es el lado del mosaico
+     (16rem). Encima va un velo del color del panel (`--toile-veil`, 0.6 por defecto: el
+     dibujo queda al 40 %) para que no estorbe la lectura; el forro de las portadas usa el
+     mismo dibujo sin velo. */
+  --pattern-layers:
+    linear-gradient(
+        color-mix(in srgb, var(--color-panel, #fff) calc(var(--toile-veil, 0.6) * 100%), transparent),
+        color-mix(in srgb, var(--color-panel, #fff) calc(var(--toile-veil, 0.6) * 100%), transparent)
+      )
+      0 0 / 100% 100%,
+    url('../themes/_shared/assets/toile-rosas.svg') 0 0 / var(--pattern-size, 16rem) var(--pattern-size, 16rem);
+}
 .section[data-pattern='none'] {
   --pattern-layers: none;
 }
@@ -412,8 +430,10 @@
  * una franja. Es una máscara estática (cuatro tiras de orilla que se repiten y un centro
  * sólido; sirve con cualquier fondo, foto o textura): no se anima. La máscara recorta también
  * la sombra de afuera, así que el volumen es una sombra interior suave (--deckle-shade).
- * --deckle-edge cambia el ancho de la barba (0.6rem). .paper-deckle es lo mismo para una
- * pieza interna de una variante, y la piel deckle de la confirmación la pide por su cuenta.
+ * --deckle-edge cambia el ancho de la barba (0.6rem). .paper-card es lo mismo para una pieza
+ * interna de una variante: se ve deckle y, con tarjeta=troquel en la página, troquelada
+ * (.paper-deckle es un alias que siempre se queda deckle); la piel deckle de la confirmación la
+ * pide por su cuenta.
  * Una sección con tarjeta=ninguna se queda recta.
  */
 :is(
@@ -422,7 +442,9 @@
     .invitation .section--rsvp--deckle.section--panel:not([data-card='none']),
     .invitation .section--hotels--deckle .hotels__card,
     .invitation[data-card='deckle'] .section--weather .weather__card,
-    .paper-deckle
+    .paper-card,
+    .paper-deckle,
+    .sheet[data-shape='deckle']
   ) {
   --deckle-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5 L2 3 L4 2.1 L6 2.7 L8 1.7 L10 2.1 L12 1.9 L14 1 L16 1.4 L18 1 L20 1.2 L22 1 L24 1 L26 1.2 L28 2.4 L30 1.5 L32 1 L34 1.7 L36 3.2 L38 3.5 L40 3.2 L42 4.5 L44 3.1 L46 4.1 L48 3.4 L50 2.4 L52 1.5 L54 1.3 L56 2.5 L58 1.8 L60 2.3 L62 2.9 L64 2.6 L66 2.9 L68 1.8 L70 1 L72 1 L74 1.9 L76 1.9 L78 1.6 L80 2.1 L82 2.2 L84 1.9 L86 2.9 L88 3.5 L90 2.8 L92 3.1 L94 3.2 L96 4.3 L98 4.8 L100 4 L102 5.2 L104 3.9 L106 3.6 L108 4.3 L110 3.2 L112 3.2 L114 2 L116 2.7 L118 3.5 L120 3.7 L122 4.7 L124 4 L126 4.5 L128 4.6 L130 4.7 L132 4.4 L134 5.2 L136 6 L138 5.6 L140 5.7 L142 4.2 L144 4.6 L146 4.8 L148 5.9 L150 6 L152 5 L154 4.5 L156 4.8 L158 3.3 L160 3.2 L162 2.3 L164 1.4 L166 1 L168 2.1 L170 1.3 L172 1 L174 1.1 L176 2.5 L178 1.5 L180 1.7 L182 2.1 L184 3.4 L186 4.3 L188 5.2 L190 4.3 L192 3.9 L194 3.5 L196 4.5 L198 5.6 L200 3.5 L200 10 L0 10' fill='black'/%3E%3C/svg%3E");
   --deckle-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.5 L2 7 L4 7.9 L6 7.3 L8 8.3 L10 7.9 L12 8.1 L14 9 L16 8.6 L18 9 L20 8.8 L22 9 L24 9 L26 8.8 L28 7.6 L30 8.5 L32 9 L34 8.3 L36 6.8 L38 6.5 L40 6.8 L42 5.5 L44 6.9 L46 5.9 L48 6.6 L50 7.6 L52 8.5 L54 8.7 L56 7.5 L58 8.2 L60 7.7 L62 7.1 L64 7.4 L66 7.1 L68 8.2 L70 9 L72 9 L74 8.1 L76 8.1 L78 8.4 L80 7.9 L82 7.8 L84 8.1 L86 7.1 L88 6.5 L90 7.2 L92 6.9 L94 6.8 L96 5.7 L98 5.2 L100 6 L102 4.8 L104 6.1 L106 6.4 L108 5.7 L110 6.8 L112 6.8 L114 8 L116 7.3 L118 6.5 L120 6.3 L122 5.3 L124 6 L126 5.5 L128 5.4 L130 5.3 L132 5.6 L134 4.8 L136 4 L138 4.4 L140 4.3 L142 5.8 L144 5.4 L146 5.2 L148 4.1 L150 4 L152 5 L154 5.5 L156 5.2 L158 6.7 L160 6.8 L162 7.7 L164 8.6 L166 9 L168 7.9 L170 8.7 L172 9 L174 8.9 L176 7.5 L178 8.5 L180 8.3 L182 7.9 L184 6.6 L186 5.7 L188 4.8 L190 5.7 L192 6.1 L194 6.5 L196 5.5 L198 4.4 L200 6.5 L200 0 L0 0' fill='black'/%3E%3C/svg%3E");
@@ -442,6 +464,109 @@
   box-shadow: inset 0 0 0.9rem var(--deckle-shade, rgb(60 30 40 / 0.14));
   -webkit-mask: var(--deckle-mask);
   mask: var(--deckle-mask);
+}
+
+/*
+ * Tarjeta troquelada (tarjeta="troquel", en la página o en una sección): una tarjeta de papelería
+ * fina de doble capa, como un troquel, una placa ornamentada: en cada esquina un recorte cóncavo amplio (cuarto de círculo) y, entre el recorte y el lado recto, un hombro convexo chico (`assets/troquel-*.svg`; tamaño de esquina fijo `--troquel-corner`, 3.6rem: no se estira con el alto). La orilla (`--troquel-rim`, 0.55rem, color `--troquel-rim-color`, por defecto `--color-primary-soft`) sigue la misma forma por dentro del papel. El papel es el fondo de la tarjeta (`--color-panel`, textura y
+ * estampado incluidos). La máscara del elemento recorta la forma exterior y ::before pinta la orilla: un relleno con la forma interior (la misma máscara, corrida `--troquel-rim`) restada. La máscara se lleva la sombra de afuera:
+ * el volumen es una sombra interior suave (`--troquel-shade`), como en deckle. Sin filete (su línea recta
+ * cruzaría los recortes). `.paper-card` es la pieza interna de
+ * una variante: con esta opción en la página deja de ser deckle y pasa a ser troquel.
+ */
+:is(
+    .invitation[data-card='troquel'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='troquel'] .section--weather .weather__card,
+    .invitation[data-card='troquel'] .paper-card,
+    .sheet[data-shape='troquel']
+  ) {
+  --_tk: var(--troquel-corner, 3.6rem);
+  --_tr: var(--troquel-rim, 0.55rem);
+  --_tc: var(--troquel-rim-color, var(--color-primary-soft));
+  --fillet-inset: calc(var(--_tk) * 0.45);
+  border-radius: 0;
+  clip-path: none;
+  box-shadow: inset 0 0 0.9rem var(--troquel-shade, rgb(60 30 40 / 0.14));
+  -webkit-mask:
+    url('./assets/troquel-tl.svg') top left / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-tr.svg') top right / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-bl.svg') bottom left / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-br.svg') bottom right / var(--_tk) var(--_tk) no-repeat,
+    linear-gradient(#000,#000) calc(var(--_tk) - 1px) 0 / calc(100% - 2 * var(--_tk) + 2px) 100% no-repeat,
+    linear-gradient(#000,#000) 0 calc(var(--_tk) - 1px) / 100% calc(100% - 2 * var(--_tk) + 2px) no-repeat;
+  mask:
+    url('./assets/troquel-tl.svg') top left / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-tr.svg') top right / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-bl.svg') bottom left / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-br.svg') bottom right / var(--_tk) var(--_tk) no-repeat,
+    linear-gradient(#000,#000) calc(var(--_tk) - 1px) 0 / calc(100% - 2 * var(--_tk) + 2px) 100% no-repeat,
+    linear-gradient(#000,#000) 0 calc(var(--_tk) - 1px) / 100% calc(100% - 2 * var(--_tk) + 2px) no-repeat;
+}
+/* Sin posición propia, el elemento sostiene la orilla (:where no pesa: si la pieza ya es
+   absoluta, sticky o relativa, se queda como está). */
+:where(
+    .invitation[data-card='troquel'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='troquel'] .section--weather .weather__card,
+    .invitation[data-card='troquel'] .paper-card,
+    .sheet[data-shape='troquel']
+  ) {
+  position: relative;
+}
+:is(
+    .invitation[data-card='troquel'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='troquel'] .section--weather .weather__card,
+    .invitation[data-card='troquel'] .paper-card,
+    .sheet[data-shape='troquel']
+  )::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--_tc);
+  -webkit-mask:
+    linear-gradient(#000,#000),
+    url('./assets/troquel-tl.svg') var(--_tr) var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-tr.svg') right var(--_tr) top var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-bl.svg') left var(--_tr) bottom var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-br.svg') right var(--_tr) bottom var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    linear-gradient(#000,#000) calc(var(--_tk) + var(--_tr) - 1px) var(--_tr) / calc(100% - 2 * (var(--_tk) + var(--_tr)) + 2px) calc(100% - 2 * var(--_tr)) no-repeat,
+    linear-gradient(#000,#000) var(--_tr) calc(var(--_tk) + var(--_tr) - 1px) / calc(100% - 2 * var(--_tr)) calc(100% - 2 * (var(--_tk) + var(--_tr)) + 2px) no-repeat;
+  mask:
+    linear-gradient(#000,#000),
+    url('./assets/troquel-tl.svg') var(--_tr) var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-tr.svg') right var(--_tr) top var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-bl.svg') left var(--_tr) bottom var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    url('./assets/troquel-br.svg') right var(--_tr) bottom var(--_tr) / var(--_tk) var(--_tk) no-repeat,
+    linear-gradient(#000,#000) calc(var(--_tk) + var(--_tr) - 1px) var(--_tr) / calc(100% - 2 * (var(--_tk) + var(--_tr)) + 2px) calc(100% - 2 * var(--_tr)) no-repeat,
+    linear-gradient(#000,#000) var(--_tr) calc(var(--_tk) + var(--_tr) - 1px) / calc(100% - 2 * var(--_tr)) calc(100% - 2 * (var(--_tk) + var(--_tr)) + 2px) no-repeat;
+  -webkit-mask-composite: source-out, source-over, source-over, source-over, source-over, source-over, source-over;
+  mask-composite: subtract, add, add, add, add, add, add;
+}
+/* La referencia no lleva filete: el marco recto cruzaría los recortes. */
+:is(
+    .invitation[data-card='troquel'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='troquel'],
+    .invitation[data-card='troquel'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='troquel'] .section--weather .weather__card,
+    .invitation[data-card='troquel'] .paper-card,
+    .sheet[data-shape='troquel']
+  )::after {
+  display: none;
 }
 
 /*

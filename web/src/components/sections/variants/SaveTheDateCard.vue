@@ -11,7 +11,7 @@ import type { ResolvedSection } from '@/types/event'
 
 /**
  * Fecha en tarjeta con cuenta ("tarjeta-cuenta"): una tarjeta de papel de barba
- * (`paper-deckle`) con el rótulo en versalitas (`titulo`: «Te espero el»), una palabra
+ * (`paper-card`) con el rótulo en versalitas (`titulo`: «Te espero el»), una palabra
  * gigante en foil (`subtitulo`: «XV»; sin él, «XV» solo si el evento es de quince años),
  * la fila DÍA · número grande · MES, el año y la hora, la cuenta regresiva compacta (días,
  * horas y minutos, sin segundos que salten) y el botón «Guardar la fecha» (`boton`) que
@@ -53,7 +53,7 @@ const calendarUrl = computed(() =>
 <template>
   <div class="sc">
     <div class="sc__frame">
-      <div class="sc__card paper-deckle">
+      <div class="sc__card paper-card">
         <p class="sc__label" data-text="title">
           <FxText :text="label" :effects="section.effects" />
         </p>

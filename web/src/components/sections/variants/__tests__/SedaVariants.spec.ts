@@ -83,7 +83,7 @@ describe('bendición vellum', () => {
   it('la tarjeta trae rótulo, grupos, mensaje y firma, y la hoja con el lacre encima', () => {
     reduceMotion(false)
     const w = render(BlessingVellum, { subtitle: 'Con la bendición de Dios', text: 'Te invito a mis XV' })
-    expect(w.find('.bv__card').classes()).toContain('paper-deckle')
+    expect(w.find('.bv__card').classes()).toContain('paper-card')
     expect(w.find('[data-text="subtitle"]').text()).toBe('Con la bendición de Dios')
     expect(w.findAll('.bv__group')).toHaveLength(2)
     expect(w.findAll('.bv__group')[1].text()).toContain('Mis padrinos')
@@ -138,7 +138,7 @@ describe('vestimenta cintas', () => {
   it('tarjeta con columnas, rótulo, un listón por color, nota y botón', () => {
     reduceMotion(false)
     const w = render(DressCodeRibbons, section, colors)
-    expect(w.find('.dr__card').classes()).toContain('paper-deckle')
+    expect(w.find('.dr__card').classes()).toContain('paper-card')
     expect(w.findAll('.dr__role').map((r) => r.text())).toEqual(['Damas', 'Caballeros'])
     expect(w.find('.dr__label').text()).toBe('Colores reservados para ella')
     expect(w.findAll('.dr__ribbon')).toHaveLength(3)
@@ -164,7 +164,7 @@ describe('vestimenta cintas', () => {
 describe('fecha tarjeta-cuenta', () => {
   it('rótulo, XV en foil, DÍA · número · MES, año y hora, cuenta y botón del calendario', () => {
     const w = render(SaveTheDateCard, { title: 'Te espero el', button: 'Guardar la fecha' })
-    expect(w.find('.sc__card').classes()).toContain('paper-deckle')
+    expect(w.find('.sc__card').classes()).toContain('paper-card')
     expect(w.find('.sc__label').text()).toBe('Te espero el')
     expect(w.find('.sc__big').text()).toBe('XV')
     expect(w.find('.sc__day').text()).toBe('30')
@@ -245,7 +245,7 @@ describe('galería mazo', () => {
 describe('ubicación bolsillo', () => {
   it('la tarjeta con foto, rótulo, nombre, dirección y «Cómo llegar» al mapa; el bolsillo al frente', () => {
     const w = render(LocationPocket, { title: 'La celebración será en', button: 'Cómo llegar' })
-    expect(w.find('.bp__card').classes()).toContain('paper-deckle')
+    expect(w.find('.bp__card').classes()).toContain('paper-card')
     expect(w.find('.bp__img').attributes('src')).toBe('/salon.webp')
     expect(w.find('.bp__label').text()).toBe('La celebración será en')
     expect(w.find('.bp__name').text()).toBe('Salón de Eventos Centala')

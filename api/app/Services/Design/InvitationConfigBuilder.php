@@ -62,6 +62,9 @@ final class InvitationConfigBuilder
     /** Id de la primera sección de ubicación: sus lugares van también en `locations`. */
     private ?string $firstLocationId = null;
 
+    /** Ids de los pliegos válidos de la invitación en curso. */
+    private array $sheetIds = [];
+
     /** Acomodo de los lugares de una ubicación: valor del CSV → valor del contrato. */
     private const LOCATION_LAYOUTS = [
         'lado_a_lado' => ['value' => 'side'],
@@ -135,6 +138,9 @@ final class InvitationConfigBuilder
         $portrait = $design->first('foto')?->field('imagen') ?? '';
         $dressColors = $design->first('vestimenta')?->field('colores') ?? '';
 
+        $sheets = $this->sheets($design->sheets);
+        $this->sheetIds = array_column($sheets, 'id');
+
         $config = [
             'slug' => $slug,
             'type' => $e['tipo'] ?? 'otro',
@@ -204,6 +210,9 @@ final class InvitationConfigBuilder
             unset($config['envelope']);
         }
         $page = $this->page($design->page, $media);
+        if ($sheets !== []) {
+            $page['sheets'] = $sheets;
+        }
         if ($page !== []) {
             $config['page'] = $page;
         }
@@ -442,6 +451,14 @@ final class InvitationConfigBuilder
         ], fn ($v) => $v !== null);
 
         $entry['key'] = $id;
+        $group = strtolower(trim($f['pliego'] ?? ''));
+        if ($group !== '') {
+            if (in_array($group, $this->sheetIds, true)) {
+                $entry['sheet_group'] = $group;
+            } else {
+                $this->warning($id, null, 'pliego', "'{$group}' no es un pliego del bloque pliego; se ignoró");
+            }
+        }
         $colors = $this->sectionColors($id, $f);
         if ($colors !== []) {
             $entry['colors'] = $colors;
@@ -1109,6 +1126,60 @@ final class InvitationConfigBuilder
     }
 
     /**
+     * Pliegos de la página: `pliego,<id>,forma|tono|giro|ancho|divisor`. Un valor inválido se
+     * ignora con aviso y su clave no viaja; `id` siempre va.
+     *
+     * @param  array<string, array<string, string>>  $sheets
+     * @return list<array<string, mixed>>
+     */
+    private function sheets(array $sheets): array
+    {
+        $out = [];
+        foreach ($sheets as $id => $f) {
+            $id = (string) $id;
+            $this->unknownKeys('pliego '.$id, $f, Catalog::sheetOrder());
+            $entry = ['id' => $id];
+            foreach (['forma' => ['shape', 'forma'], 'tono' => ['tone', 'tono'], 'divisor' => ['divider', 'divisor']] as $field => [$key]) {
+                $options = [];
+                foreach (Catalog::SHEET_FIELDS as $def) {
+                    if ($def['key'] === $field) {
+                        $options = array_column($def['options'], 'to', 'value');
+                    }
+                }
+                $value = Normalizer::key($f[$field] ?? '');
+                if ($value === '') {
+                    continue;
+                }
+                if (! isset($options[$value])) {
+                    $this->warning('pliego '.$id, null, $field, "'{$value}' no existe (usa ".implode(', ', array_keys($options)).'); se ignoró');
+
+                    continue;
+                }
+                $entry[$key] = $options[$value];
+            }
+            $tilt = trim($f['giro'] ?? '');
+            if ($tilt !== '') {
+                if (! is_numeric($tilt) || $tilt < -3 || $tilt > 3) {
+                    $this->warning('pliego '.$id, null, 'giro', "'{$tilt}' debe ir de -3 a 3 grados; se ignoró");
+                } else {
+                    $entry['tilt'] = (float) $tilt;
+                }
+            }
+            $width = trim($f['ancho'] ?? '');
+            if ($width !== '') {
+                if (! ctype_digit($width) || $width < 80 || $width > 100) {
+                    $this->warning('pliego '.$id, null, 'ancho', "'{$width}' debe ser un entero de 80 a 100; se ignoró");
+                } else {
+                    $entry['width'] = (int) $width;
+                }
+            }
+            $out[] = $entry;
+        }
+
+        return $out;
+    }
+
+    /**
      * Zona segura de la lámina de papel (variante `lamina`): zona_arriba/derecha/abajo/izquierda
      * en % de la imagen (0 a 45) y proporcion (ancho / alto). Solo viaja lo que se escribió.
      *
@@ -1338,7 +1409,7 @@ final class InvitationConfigBuilder
     private function page(array $page, array $media): array
     {
         $out = [];
-        $image = $this->media($page['fondo'] ?? '', $media);
+        $image = Normalizer::key($page['fondo'] ?? '') === Catalog::NO_IMAGE ? '' : $this->media($page['fondo'] ?? '', $media);
         if ($image !== null) {
             $out['image'] = $image;
         }
@@ -1347,6 +1418,10 @@ final class InvitationConfigBuilder
         }
         if (Normalizer::yes($page['difuminar'] ?? '')) {
             $out['blend'] = true;
+        }
+        $tile = $this->tileSize($page['fondo_mosaico'] ?? '');
+        if ($tile !== null) {
+            $out['background_tile'] = $tile;
         }
         // Detalles de diseño de toda la invitación; vacíos, los pone el tema.
         $choices = [
@@ -1539,6 +1614,24 @@ final class InvitationConfigBuilder
         }
 
         return $options[$key]['value'];
+    }
+
+    /** Tamaño en px de cada repetición del papel de la página: SI = 320; entero 40-2000; otro valor se ignora. */
+    private function tileSize(string $value): ?int
+    {
+        $v = trim($value);
+        if ($v === '' || Normalizer::key($v) === 'no') {
+            return null;
+        }
+        if (Normalizer::yes($v)) {
+            return 320;
+        }
+        if (ctype_digit($v) && (int) $v >= 40 && (int) $v <= 2000) {
+            return (int) $v;
+        }
+        $this->warning('pagina', null, 'fondo_mosaico', "'{$v}' no es SI ni un tamaño de 40 a 2000 px; se ignoró");
+
+        return null;
     }
 
     /** Tiendas conocidas de la mesa de regalos: clave → nombre que se ve. */

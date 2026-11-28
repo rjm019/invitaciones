@@ -17,7 +17,35 @@ final class Catalog
     public const VERSION = 1;
 
     /** Bloques de invitacion.csv que no son secciones. */
-    public const RESERVED = ['evento', 'colores', 'fuentes', 'textos', 'pagina'];
+    public const RESERVED = ['evento', 'colores', 'fuentes', 'textos', 'pagina', 'pliego'];
+
+    /**
+     * Pliegos: hojas grandes que reúnen varias secciones (`pliego,<id>,<campo>,<valor>`; cada
+     * sección entra a uno con su campo `pliego`). `value` es el del CSV; `to` el del config.
+     */
+    public const SHEET_FIELDS = [
+        ['key' => 'forma', 'label' => 'Forma de la hoja', 'input' => 'select', 'help' => 'Vacío: la hoja lleva la forma de las tarjetas.', 'options' => [
+            ['value' => 'troquel', 'label' => 'Troquelada', 'to' => 'troquel'],
+            ['value' => 'barba', 'label' => 'Papel de barba', 'to' => 'deckle'],
+            ['value' => 'recta', 'label' => 'Recta con filete', 'to' => 'straight'],
+            ['value' => 'sobre', 'label' => 'Sobre (borde de arriba en V)', 'to' => 'envelope'],
+        ]],
+        ['key' => 'tono', 'label' => 'Tono del papel', 'input' => 'select', 'options' => [
+            ['value' => 'papel', 'label' => 'Papel marfil', 'to' => 'paper'],
+            ['value' => 'rosa', 'label' => 'Rosa claro', 'to' => 'rose'],
+            ['value' => 'lino', 'label' => 'Lino', 'to' => 'linen'],
+        ]],
+        ['key' => 'giro', 'label' => 'Giro (grados)', 'input' => 'number', 'min' => -3, 'max' => 3, 'step' => 0.1, 'help' => 'De -3 a 3; vacío, la hoja alterna sola.'],
+        ['key' => 'ancho', 'label' => 'Ancho (%)', 'input' => 'number', 'min' => 80, 'max' => 100, 'step' => 1, 'help' => 'De 80 a 100.'],
+        ['key' => 'divisor', 'label' => 'Divisor entre secciones', 'input' => 'select', 'options' => [
+            ['value' => 'ramita', 'label' => 'Ramita', 'to' => 'sprig'],
+            ['value' => 'filete', 'label' => 'Filete', 'to' => 'rule'],
+            ['value' => 'ninguno', 'label' => 'Ninguno', 'to' => 'none'],
+        ]],
+    ];
+
+    /** Máximo de pliegos por invitación. */
+    public const MAX_SHEETS = 20;
 
     /** Nombres viejos o alternativos de secciones → nombre del formato. */
     public const ALIASES = [
@@ -45,6 +73,7 @@ final class Catalog
         'acento_fuerte' => ['token' => 'accent-strong', 'label' => 'Acento fuerte', 'help' => 'Botones del panel y el QR de la tarjeta.'],
         'superficie' => ['token' => 'surface', 'label' => 'Tarjetas', 'help' => 'Fondo de tarjetas y formularios.'],
         'marco' => ['token' => 'frame', 'label' => 'Marco', 'help' => 'Marcos y fondos de color (el del Dress Code).'],
+        'sobre' => ['token' => 'envelope', 'label' => 'Sobre', 'help' => 'El color del sobre de la portada "Sobre con forro estampado"; vacío, usa el principal claro.'],
         'papel' => ['token' => 'paper', 'label' => 'Papel', 'help' => 'El de las franjas claras: con secciones difuminadas, una sección con este fondo se ve como una hoja que asoma por una rasgadura.'],
     ];
 
@@ -292,6 +321,7 @@ final class Catalog
     /** Forma de la tarjeta de cada sección: papel de barba (deckle) en los cuatro lados. */
     public const CARDS = [
         'deckle' => ['value' => 'deckle', 'label' => 'Papel de barba (orilla irregular)'],
+        'troquel' => ['value' => 'troquel', 'label' => 'Troquelada (esquinas cóncavas y orilla de color)'],
         'ninguna' => ['value' => 'none', 'label' => 'Recta'],
     ];
 
@@ -309,6 +339,7 @@ final class Catalog
         'vichy_arriba' => ['value' => 'gingham-top', 'label' => 'Vichy arriba (se desvanece)'],
         'rayas_arriba' => ['value' => 'stripes-top', 'label' => 'Rayas arriba (se desvanecen)'],
         'lunares' => ['value' => 'dots', 'label' => 'Lunares'],
+        'toile' => ['value' => 'toile', 'label' => 'Toile de rosas (dibujo a línea)'],
         'ninguno' => ['value' => 'none', 'label' => 'Sin estampado'],
     ];
 
@@ -323,6 +354,7 @@ final class Catalog
         ['key' => 'texto', 'label' => 'Texto', 'input' => 'textarea', 'max_length' => 1200],
         ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'max_length' => 60],
         ['key' => 'variante', 'label' => 'Variante', 'input' => 'select'],
+        ['key' => 'pliego', 'label' => 'Pliego', 'input' => 'text', 'max_length' => 30, 'help' => 'El id de un pliego (bloque "pliego"): la sección va plana sobre esa hoja. Vacío: va suelta.'],
         ['key' => 'fondo', 'label' => 'Imagen de fondo', 'input' => 'image'],
         ['key' => 'fondo_ajuste', 'label' => 'Cómo va la imagen', 'input' => 'select', 'options' => [
             ['value' => 'cubrir', 'label' => 'Cubrir la sección'],
@@ -349,6 +381,7 @@ final class Catalog
         ]],
         ['key' => 'tarjeta', 'label' => 'Forma de la tarjeta', 'input' => 'select', 'help' => 'Vacío: la de toda la invitación.', 'options' => [
             ['value' => 'deckle', 'label' => 'Papel de barba (orilla irregular)'],
+            ['value' => 'troquel', 'label' => 'Troquelada (esquinas cóncavas y orilla de color)'],
             ['value' => 'ninguna', 'label' => 'Recta'],
         ]],
         ['key' => 'filete', 'label' => 'Filete interior', 'input' => 'select', 'help' => 'Vacío: el de toda la invitación.', 'options' => [
@@ -362,6 +395,7 @@ final class Catalog
             ['value' => 'vichy_arriba', 'label' => 'Vichy arriba (se desvanece)'],
             ['value' => 'rayas_arriba', 'label' => 'Rayas arriba (se desvanecen)'],
             ['value' => 'lunares', 'label' => 'Lunares'],
+            ['value' => 'toile', 'label' => 'Toile de rosas (dibujo a línea)'],
             ['value' => 'ninguno', 'label' => 'Sin estampado'],
         ]],
         ['key' => 'escritorio', 'label' => 'En computadora', 'input' => 'select', 'options' => [
@@ -439,8 +473,9 @@ final class Catalog
 
     /** Bloque "pagina". */
     private const PAGE = [
-        ['key' => 'fondo', 'label' => 'Papel de la página', 'input' => 'image'],
+        ['key' => 'fondo', 'label' => 'Papel de la página', 'input' => 'image', 'help' => 'Escribe ninguna para quitar el papel que pone el tema y dejar solo el color de fondo.'],
         ['key' => 'decoracion', 'label' => 'Adornos que flotan y vuelan', 'input' => 'toggle'],
+        ['key' => 'fondo_mosaico', 'label' => 'Papel en mosaico (tamaño)', 'input' => 'text', 'help' => 'El papel se repite como tela o estampado en vez de estirarse. SI = 320 px, o escribe el ancho de cada repetición en px (40 a 2000).', 'max_length' => 4],
         ['key' => 'difuminar', 'label' => 'Secciones difuminadas (sin cortes)', 'input' => 'toggle', 'help' => 'Ninguna sección se ve como tarjeta: todas se funden entre sí. Las que tienen color de fondo son franjas.'],
         ['key' => 'orilla', 'label' => 'División entre secciones', 'input' => 'select', 'help' => 'La orilla de las franjas (con secciones difuminadas). Cada sección puede cambiar la suya.', 'options' => [
             ['value' => 'degradado', 'label' => 'Degradado suave'],
@@ -498,6 +533,7 @@ final class Catalog
         ]],
         ['key' => 'tarjeta', 'label' => 'Forma de las tarjetas', 'input' => 'select', 'help' => 'Papel de barba: cada sección es una tarjeta de papel con la orilla irregular en los cuatro lados, no una franja.', 'options' => [
             ['value' => 'deckle', 'label' => 'Papel de barba (orilla irregular)'],
+            ['value' => 'troquel', 'label' => 'Troquelada (esquinas cóncavas y orilla de color)'],
             ['value' => 'ninguna', 'label' => 'Recta'],
         ]],
         ['key' => 'filete', 'label' => 'Filete interior de la tarjeta', 'input' => 'select', 'help' => 'Una línea fina por dentro que sigue la silueta.', 'options' => [
@@ -511,6 +547,7 @@ final class Catalog
             ['value' => 'vichy_arriba', 'label' => 'Vichy arriba (se desvanece)'],
             ['value' => 'rayas_arriba', 'label' => 'Rayas arriba (se desvanecen)'],
             ['value' => 'lunares', 'label' => 'Lunares'],
+            ['value' => 'toile', 'label' => 'Toile de rosas (dibujo a línea)'],
             ['value' => 'ninguno', 'label' => 'Sin estampado'],
         ]],
         ['key' => 'relieve', 'label' => 'Títulos en relieve (letterpress)', 'input' => 'select', 'help' => 'Los títulos se ven impresos en el papel: una luz y una sombra finas, sin movimiento.', 'options' => [
@@ -544,6 +581,7 @@ final class Catalog
                     ['value' => 'sobre-central', 'label' => 'Sobre que abre desde el centro hacia arriba'],
                     ['value' => 'sobre-lacre', 'label' => 'Sobre con lacre y tarjeta de papelería'],
                     ['value' => 'sobre-liston', 'label' => 'Sobre vertical con listón y moño que se desata'],
+                    ['value' => 'sobre-forro', 'label' => 'Sobre con forro estampado y tarjeta troquelada'],
                     ['value' => 'papel-picado', 'label' => 'Collage tapado por papel picado'],
                     ['value' => 'lazo', 'label' => 'Medallón amarrado con un moño'],
                 ]],
@@ -1168,6 +1206,12 @@ final class Catalog
     }
 
     /** @return list<string> */
+    public static function sheetOrder(): array
+    {
+        return array_map(fn ($f) => $f['key'], self::SHEET_FIELDS);
+    }
+
+    /** @return list<string> */
     public static function pageOrder(): array
     {
         return array_map(fn ($f) => $f['key'], self::PAGE);
@@ -1268,6 +1312,7 @@ final class Catalog
                 self::EFFECTS,
             ),
             'page' => self::PAGE,
+            'sheet_fields' => self::SHEET_FIELDS,
             'sections' => $sections,
             'no_image' => self::NO_IMAGE,
             'limits' => self::LIMITS,

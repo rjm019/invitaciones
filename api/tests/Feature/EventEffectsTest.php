@@ -125,6 +125,21 @@ class EventEffectsTest extends TestCase
         $this->assertSame('sobre-liston', $hero['variant']);
     }
 
+    public function test_the_lined_envelope_is_a_cover_design_with_its_own_color_and_no_page_paper(): void
+    {
+        $this->copyEventFixtures();
+        $this->appendLine('nueva', 'invitacion.csv', 'portada,,variante,sobre-forro');
+        $this->appendLine('nueva', 'invitacion.csv', 'colores,,sobre,#C9999C');
+        $this->appendLine('nueva', 'invitacion.csv', 'pagina,,fondo,ninguna');
+
+        $event = $this->getJson('/api/public/events/nueva')->assertOk()->json('event');
+        $hero = collect($event['sections'])->firstWhere('type', 'hero-envelope');
+
+        $this->assertSame('sobre-forro', $hero['variant']);
+        $this->assertSame('#C9999C', $event['palette']['envelope'] ?? null);
+        $this->assertSame('', $event['page']['image']);
+    }
+
     public function test_the_ribbon_closing_carries_its_photo_and_the_jewel_box_is_a_gifts_design(): void
     {
         $this->copyEventFixtures();
@@ -296,5 +311,20 @@ class EventEffectsTest extends TestCase
         // "Secciones difuminadas" en la página: todas se funden (la web les pone el efecto).
         $this->appendLine('nueva', 'invitacion.csv', 'pagina,,difuminar,SI');
         $this->assertTrue($this->getJson('/api/public/events/nueva')->assertOk()->json('event.page.blend'));
+    }
+
+    public function test_page_background_tile_is_optional_and_validated(): void
+    {
+        $this->copyEventFixtures();
+        $this->assertArrayNotHasKey('background_tile', $this->getJson('/api/public/events/nueva')->assertOk()->json('event.page') ?? []);
+
+        $this->appendLine('nueva', 'invitacion.csv', 'pagina,,fondo_mosaico,SI');
+        $this->assertSame(320, $this->getJson('/api/public/events/nueva')->assertOk()->json('event.page.background_tile'));
+
+        $this->appendLine('nueva', 'invitacion.csv', 'pagina,,fondo_mosaico,240');
+        $this->assertSame(240, $this->getJson('/api/public/events/nueva')->assertOk()->json('event.page.background_tile'));
+
+        $this->appendLine('nueva', 'invitacion.csv', 'pagina,,fondo_mosaico,5');
+        $this->assertArrayNotHasKey('background_tile', $this->getJson('/api/public/events/nueva')->assertOk()->json('event.page') ?? []);
     }
 }

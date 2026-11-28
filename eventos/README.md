@@ -124,7 +124,7 @@ frase-2,,visible,NO
 | `colores` | La paleta, en hex: `fondo`, `texto`, `primario`, `primario_fuerte`, `primario_claro`, `acento`, `acento_suave`, `acento_fuerte` (el azul de los botones del panel), `superficie`, `marco` y `papel` (el de las franjas claras de las secciones difuminadas). Puedes inventar otros (`lino`) |
 | `fuentes` | Letras de Google Fonts por rol: `script` (títulos manuscritos), `script_mono` (frases), `serif` (párrafos y datos), `caps` (etiquetas en mayúsculas), `display` (la fecha grande y los números), `button` y `engraved` (las mayúsculas finas de la imagen para WhatsApp) |
 | `textos` | Letra, color y tamaño de **todos** los títulos, subtítulos, textos y botones (ver "Letra, color y tamaño") |
-| `pagina` | `fondo` (la imagen detrás de toda la invitación), `decoracion` (las mariposas o el confeti que cruzan la pantalla: SI/NO), `difuminar` (SI: secciones difuminadas, sin cortes; ver "Fondos, efectos y escritorio") y los detalles de diseño de toda la invitación (tabla de abajo) |
+| `pagina` | `fondo` (la imagen detrás de toda la invitación; `ninguna` quita la del tema), `fondo_mosaico` (repite esa imagen como mosaico en vez de estirarla: `SI` = 320 px o un ancho en px de 40 a 2000; para telas y papeles), `decoracion` (las mariposas o el confeti que cruzan la pantalla: SI/NO), `difuminar` (SI: secciones difuminadas, sin cortes; ver "Fondos, efectos y escritorio") y los detalles de diseño de toda la invitación (tabla de abajo) |
 
 **Detalles de diseño de la página** (`pagina`; vacíos, los pone el tema). Sirven en cualquier tema y toman los colores de la paleta:
 
@@ -487,6 +487,7 @@ Diseños de sección nuevos (`variante`; sirven en cualquier tema):
 |---|---|---|
 | `portada` | `telon` / `encaje` | Telón de terciopelo que se abre sobre un paisaje / sobre marfil con solapa de encaje |
 | `portada` | `sobre-liston` | Sobre vertical (proporción 0.66) con listón de satén y moño, lacre con el monograma (o `XV`) y ramita de nube: al tocar, el moño se afloja y el listón resbala al pie, la solapa abre, la tarjeta con la foto (`imagen`) sube, el sobre baja y el nombre de la festejada se escribe letra a letra con «Mis XV» y la fecha larga. Adornos: `imagen_papel`, `imagen_lacre`, `imagen_flores` (la ramita) e `imagen_tarjeta` (foto si no hay `imagen`). `iniciales` pone las del lacre |
+| `portada` | `sobre-forro` | Sobre del color `colores,,sobre` (o el principal claro) sobre la página: al tocar, la música suena, el lacre se desvanece, la solapa abre y deja ver el forro toile de rosas (ranura `forro`, `imagen_forro`) y la tarjeta troquelada sale delante, ladeada abajo a la derecha, con `titulo`, `subtitulo`, monograma (`iniciales`, por defecto XV), nombre en script, fecha y ciudad. Con «menos movimiento» queda abierta |
 | `portada` | `sobre-central` | Sobre marfil con costura al centro y perla (o lacre): al tocar, la mitad de arriba se levanta sobre la costura y la tarjeta sube desde adentro. Adornos: `imagen_tarjeta`, `imagen_lacre` e `imagen_papel` (textura del papel) |
 | `fecha` | `calendario` | Mes en una tarjeta dentro de un sobre |
 | `foto` | `camafeo` | Óvalo sobre carpeta de encaje |
@@ -609,7 +610,7 @@ Adornos nuevos (`imagen_<adorno>`): `cempasuchil`, `nopal`, `saguaro`, `azulejo`
 
 | Fila | Valores |
 |---|---|
-| `pagina,,estampado` / `<sección>,,estampado` | `rayas` (franjas verticales anchas y suaves), `vichy` (dos familias de franjas cruzadas; donde se cruzan se ve más intenso), `vichy_arriba` (el mismo vichy solo en la parte alta del panel, desvaneciéndose hacia abajo en `--pattern-fade`, 9 rem por defecto; el degradado termina en el color del panel, que debe ser un color liso), `lunares` (en tresbolillo) o `ninguno`: dibujo de tela quieto sobre el color del panel y sobre el fondo de la página, en un tono más claro (`--pattern-ink`, blanco al 45 % por defecto; `--pattern-size`). En la sección, vacío = el de la página y `ninguno` lo quita. Se pinta con cualquier textura. Un valor que no existe se avisa y se ignora |
+| `pagina,,estampado` / `<sección>,,estampado` | `rayas` (franjas verticales anchas y suaves), `vichy` (dos familias de franjas cruzadas; donde se cruzan se ve más intenso), `vichy_arriba` (el mismo vichy solo en la parte alta del panel, desvaneciéndose hacia abajo en `--pattern-fade`, 9 rem por defecto; el degradado termina en el color del panel, que debe ser un color liso), `lunares` (en tresbolillo), `toile` (rosas, capullos y hojas a línea de `themes/_shared/assets/toile-rosas.svg`, mosaico sin costura, muy tenue; es un dibujo negro semitransparente, así que se ve como un tono más oscuro del papel y no admite `--pattern-ink`; `--pattern-size` 16 rem) o `ninguno`: dibujo de tela quieto sobre el color del panel y sobre el fondo de la página, en un tono más claro (`--pattern-ink`, blanco al 45 % por defecto; `--pattern-size`). En la sección, vacío = el de la página y `ninguno` lo quita. Se pinta con cualquier textura. Un valor que no existe se avisa y se ignora |
 | `sectionPattern` (manifest del tema, no es una fila del CSV) | Estampado por defecto de los paneles (las secciones con panel, no la portada ni las difuminadas) cuando la sección no trae el suyo en `<sección>,,estampado`; la sección puede pedir otro o `ninguno`. Un tema que no lo declara no cambia. `arrullo` lo pone en `vichy_arriba`: todas sus secciones llevan el mismo remate (vichy rosa que se desvanece, la guirnalda de moño), el mismo papel crema y los mismos títulos (la manuscrita en `--color-primary-strong`, versalitas doradas en los subtítulos) |
 | `pagina,,orilla` / `<sección>,,orilla` | `holan`: holán fruncido con su pespunte entre las franjas |
 | `pagina,,botones` | `lazo`: píldora con pespunte punteado por dentro (arriba y abajo), como una cinta cosida, con los colores de la paleta (ya no lleva moñito: los botones con brillo recortan lo que sale de su caja) |
@@ -617,6 +618,25 @@ Adornos nuevos (`imagen_<adorno>`): `cempasuchil`, `nopal`, `saguaro`, `azulejo`
 | `pagina,,textura` | `acuarela`: papel de acuarela con grano fino y manchas suaves de pigmento |
 | Dibujos de bebé (`themes/_shared/assets/`, acuarela, sirven en cualquier tema) | `biberon.svg`, `sonaja.svg`, `chupon.svg`, `osito.svg` (de peluche, sentado, con moñito: el protagonista), `zapatitos.svg` (par tejido con listón), `cuna.svg` (con dosel), `patito.svg` (de hule) y `huellitas.svg`; junto con `cubo.svg` y `luna.svg` los usan `juguetes` y `franja_bebe`, y el osito se asoma en la tarjeta de la trivia `juego`. Cada uno con ids propios (`ar-<nombre>-…`) y de 2 a 5 KB |
 
+
+## Pliegos: hojas que se enciman (cualquier tema)
+
+Para que la invitación no se vea como una tarjeta por sección: se definen unas pocas hojas y cada sección dice en cuál va. Secciones seguidas con el mismo pliego van juntas en una sola hoja, planas (sin su tarjeta, fondo ni sombra) y separadas por un divisor; cada pliego sube un poco sobre el anterior, con sombra, y entra al llegar (con «menos movimiento», ya en su lugar). Las secciones sin pliego (portada, mazo de fotos, foto que crece, cierre) quedan sueltas entre hojas.
+
+```
+pliego,1,forma,troquel        # troquel | barba | recta (con filete) | sobre (borde de arriba en V)
+pliego,1,tono,papel           # papel (color panel) | rosa (primario_claro con papel) | lino
+pliego,1,giro,-0.8            # grados, -3 a 3 (sin valor: alterna -0.8 / +0.8)
+pliego,1,ancho,94             # %, 80 a 100
+pliego,1,divisor,ramita       # ramita | filete | ninguno
+bendicion,,pliego,1
+fecha,,pliego,1
+```
+
+- El orden de las secciones sale de su **primera fila** en el CSV: las filas `<sección>,,pliego,<n>` van con la sección o después, nunca antes de la portada.
+- Dentro de un pliego el tono lo pone la hoja: el fondo propio de la sección (turno del tema, `color_fondo`, `fondo`) no se pinta.
+- Config: `page.sheets[]` y `sheet_group` en cada sección (`sheet` es otra cosa: la zona segura de la lámina). Sin pliegos, la config sale igual que antes.
+- Código: `services/sheetService.ts` (`groupSheets`), `components/ui/PaperSheetGroup.vue`, `effects/sheets.css`.
 
 ## Diseños del tema `seda` (sirven en cualquier tema)
 
@@ -634,5 +654,7 @@ Cada uno dibuja su propia tarjeta de papel de barba (`paper-deckle`), así que e
 | `cierre` | `liston` | Foto a sangre (`imagen`, o la de la foto principal) con velo oscuro, `titulo` en serif grande y `texto` en versalitas; un listón de satén baja por la izquierda y se ata un moño |
 | `itinerario` | `hilo` | Hilo vertical con un punto de oro rosa por momento: la hora en serif y la actividad en versalitas |
 | `sin_ninos`, `cuenta_regresiva`, `hospedaje`, `dedicatoria`, `lluvia_sobres` | `deckle` | Piel de papel de barba: ramita de gypsophila en la esquina, título en serif y filete; en hospedaje, cada hotel es una hoja apilada con foto, nota, dirección y botón al mapa; en la lluvia de sobres, el sobre en oro rosa y el texto en serif (la cuenta, si la hay, en una hoja más clara). El clima y la playlist toman la misma piel con `pagina,,tarjeta` = `deckle` |
+
+Opción `tarjeta` (`pagina,,tarjeta` o `<sección>,,tarjeta`): `deckle` (papel de barba), `troquel` o `ninguna`. **`troquel`** es una tarjeta de doble capa: en cada esquina un recorte cóncavo de tamaño fijo (`--troquel-notch`, 1.1 rem), lados rectos y una orilla de color (`--troquel-rim`, 0.55 rem; `--troquel-rim-color`, por defecto `--color-primary-soft`) por dentro del papel; la sombra es interior (`--troquel-shade`) porque la máscara se lleva la de afuera; con `filete` la línea queda dentro de la orilla. Las piezas internas de las variantes llevan la clase `.paper-card` (deckle por defecto, troquel si la página lo pide; `.paper-deckle` es un alias que siempre es deckle).
 
 Piezas del tema: `pagina,,tarjeta` = `deckle` (cada sección es una tarjeta de barba; `<sección>,,tarjeta` = `ninguna` la deja recta) y la plantilla `deploy/plantillas/seda/` que trae todos estos diseños.

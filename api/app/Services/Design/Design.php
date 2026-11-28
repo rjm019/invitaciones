@@ -16,6 +16,7 @@ final class Design
      * @param  array<string, string>  $texts
      * @param  array<string, string>  $page
      * @param  list<DesignSection>  $sections
+     * @param  array<string, array<string, string>>  $sheets  pliegos: id → campos (filas `pliego,<id>,…`)
      */
     public function __construct(
         public array $event = [],
@@ -24,6 +25,7 @@ final class Design
         public array $texts = [],
         public array $page = [],
         public array $sections = [],
+        public array $sheets = [],
     ) {}
 
     /** Valor de "evento", o null si está vacío. */
@@ -93,7 +95,10 @@ final class Design
      */
     public function toArray(): array
     {
+        $sheets = $this->sheets === [] ? [] : ['sheets' => (object) array_map(fn ($fields) => (object) $fields, $this->sheets)];
+
         return [
+            ...$sheets,
             'event' => (object) $this->event,
             'colors' => (object) $this->colors,
             'fonts' => (object) $this->fonts,
@@ -138,6 +143,11 @@ final class Design
             );
         }
 
+        $sheets = [];
+        foreach (is_array($data['sheets'] ?? null) ? $data['sheets'] : [] as $id => $fields) {
+            $sheets[(string) $id] = $values($fields);
+        }
+
         return new self(
             $values($data['event'] ?? []),
             $values($data['colors'] ?? []),
@@ -145,6 +155,7 @@ final class Design
             $values($data['texts'] ?? []),
             $values($data['page'] ?? []),
             $sections,
+            $sheets,
         );
     }
 }

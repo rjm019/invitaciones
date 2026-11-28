@@ -1,0 +1,129 @@
+/*
+ * Pliegos (page.sheets): hojas grandes que se enciman y reúnen secciones seguidas.
+ * Las máscaras de `troquel` y `deckle` son las de las tarjetas (effects/options.css, que ya
+ * incluye `.sheet[data-shape=…]` en sus selectores); aquí van `straight`, `envelope`, los tonos,
+ * el envoltorio con sombra, el divisor, la entrada y lo plano de lo que va dentro.
+ */
+.sheet-wrap {
+  position: relative;
+  grid-column: 1 / -1;
+  filter: drop-shadow(0 0.5rem 0.9rem rgb(60 30 40 / 0.18)) drop-shadow(0 0.1rem 0.25rem rgb(60 30 40 / 0.12));
+}
+/* Cada pliego sube sobre el anterior (y sobre el espacio entre secciones). */
+.sheet-wrap + .sheet-wrap {
+  margin-top: calc(-1 * (var(--section-gap, 0px) + var(--sheet-overlap, 2.5rem)));
+}
+.sheet {
+  --sheet-tilt: 0deg;
+  --sheet-paper: var(--color-panel);
+  --sheet-pad: var(--space-3, 1.5rem);
+  position: relative;
+  width: 94%;
+  margin-inline: auto;
+  padding-block: var(--sheet-pad);
+  background: var(--sheet-paper);
+  color: var(--color-text);
+  transform: rotate(var(--sheet-tilt));
+  transition:
+    transform calc(0.9s * var(--motion-scale, 1)) cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity calc(0.9s * var(--motion-scale, 1)) ease-out;
+}
+.sheet.is-pending {
+  opacity: 0;
+  transform: translateY(3rem) rotate(calc(var(--sheet-tilt) * 2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+  .sheet.is-pending {
+    opacity: 1;
+    transform: rotate(var(--sheet-tilt));
+  }
+}
+
+/* Tonos */
+.sheet[data-tone='rose'] {
+  --sheet-paper: color-mix(in srgb, var(--color-primary-soft) 45%, var(--color-panel));
+}
+.sheet[data-tone='linen'] {
+  background:
+    url('./assets/textura-lino.svg') 0 0 / 200px,
+    var(--sheet-paper);
+  background-blend-mode: soft-light, normal;
+}
+
+/* Formas: straight (rectángulo con filete interior) y envelope (borde de arriba en V de solapa) */
+.sheet[data-shape='straight'] {
+  border-radius: 0.2rem;
+}
+.sheet[data-shape='straight']::after {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--fillet-color, var(--color-filete, var(--color-borgona, var(--color-accent-strong))));
+  pointer-events: none;
+}
+.sheet[data-shape='envelope'] {
+  --flap: 2.75rem;
+  padding-top: calc(var(--sheet-pad) + var(--flap));
+  clip-path: polygon(0 var(--flap), 50% 0, 100% var(--flap), 100% 100%, 0 100%);
+}
+
+/* Divisores entre secciones */
+.sheet__divider {
+  position: relative;
+  height: 2.5rem;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.sheet__divider[data-divider='sprig'] {
+  width: 5rem;
+  background: url('../themes/_shared/assets/gypsophila.svg') center / contain no-repeat;
+}
+.sheet__divider[data-divider='rule'] {
+  width: min(70%, 16rem);
+}
+.sheet__divider[data-divider='rule']::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+.sheet__divider[data-divider='rule']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--sheet-paper);
+  border: 1px solid var(--color-primary);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Dentro de un pliego todo es plano: las tarjetas y paneles pierden forma, fondo, sombra y orilla. */
+.invitation .sheet :is(.section--panel, .paper-card, .paper-deckle, [data-card]) {
+  -webkit-mask: none !important;
+  mask: none !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+/* El tono lo pone la hoja: las secciones de adentro no pintan su fondo (ni el turno de fondos del
+   tema, ni color_fondo, ni imagen, ni velo), así el pliego se lee como una sola hoja. */
+.invitation .sheet :is(.section, .section--panel, .paper-card, .paper-deckle, [data-card]) {
+  background: none !important;
+}
+.invitation .sheet .section :is(.section__fill, .section__bg, .section__overlay, .section__sheet),
+.invitation .sheet .section > .section__tint {
+  display: none !important;
+}
+.invitation .sheet :is(.section--panel, .paper-card, .paper-deckle, [data-card])::before,
+.invitation .sheet :is(.section--panel, .paper-card, .paper-deckle, [data-card])::after {
+  display: none !important;
+}
+/* Mismo ritmo vertical en todas las secciones del pliego (las de fondo a sangre no se tocan). */
+.invitation .sheet .section:not(.section--bare) {
+  padding-block: var(--sheet-pad);
+}

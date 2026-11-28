@@ -7,7 +7,7 @@ import { useReducedMotion } from '@/composables/useReducedMotion'
 import type { ResolvedSection } from '@/types/event'
 
 /**
- * Vestimenta en cintas ("cintas"): una tarjeta de papel de barba (`paper-deckle`) con el título
+ * Vestimenta en cintas ("cintas"): una tarjeta de papel de barba (`paper-card`) con el título
  * (`titulo`, serif) y el tipo de vestimenta (`subtitulo`, caligrafía), dos columnas DAMAS y
  * CABALLEROS con sus listas (`lista_mujer`, `lista_hombre`; si solo hay una, va sola), el rótulo
  * de los colores (las líneas de `restricciones`, p. ej. «Colores reservados para ella» o «Evitar
@@ -45,7 +45,7 @@ const button = computed(() => props.section.button ?? 'Ver detalles')
 <template>
   <div ref="root" class="dr" :class="{ 'is-hung': hung }">
     <div class="dr__frame">
-      <div class="dr__card paper-deckle">
+      <div class="dr__card paper-card">
         <h2 class="dr__title" data-text="title"><FxText :text="title" :effects="section.effects" /></h2>
         <p v-if="section.subtitle" class="dr__kind" data-text="subtitle">{{ section.subtitle }}</p>
 
