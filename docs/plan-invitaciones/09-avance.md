@@ -766,4 +766,4 @@ Verificado:
 - **Ximena:** su postal conserva los mismos colores calculados.
 - **NAT, `boda-isabella-mateo` y `baby-shower-emilia`:** sin cambios de diseño. Las diferencias son de fecha: el 28-nov el clima de NAT ya muestra el pronóstico real. Lo demás son figuras animadas y estampas que se hornean al llegar.
 
-Sin commit ni deploy.
+En `main` (commit `49c498f`) y en Fly, release v53. La máquina corre la imagen nueva. Annie se subió con `subir-evento.sh --forzar`, sin borrador en el servidor y con respaldo. Las 12 configuraciones públicas que no son de Annie quedaron idénticas byte por byte antes y después, NAT incluida. La de Annie es igual a la local, salvo el dominio de la media.
