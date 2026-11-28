@@ -767,3 +767,9 @@ Verificado:
 - **NAT, `boda-isabella-mateo` y `baby-shower-emilia`:** sin cambios de diseño. Las diferencias son de fecha: el 28-nov el clima de NAT ya muestra el pronóstico real. Lo demás son figuras animadas y estampas que se hornean al llegar.
 
 En `main` (commit `49c498f`) y en Fly, release v53. La máquina corre la imagen nueva. Annie se subió con `subir-evento.sh --forzar`, sin borrador en el servidor y con respaldo. Las 12 configuraciones públicas que no son de Annie quedaron idénticas byte por byte antes y después, NAT incluida. La de Annie es igual a la local, salvo el dominio de la media.
+
+### 28-nov · Annie: XV en Safari, música y dependencias (release v54)
+
+- `SaveTheDateCard`: el «XV» va primero y «Te espero el» debajo. Safari no pintaba el degradado recortado a las letras con el brillo de `pan_de_oro` animado adentro; ahora el degradado va en `.fxt__base` (nuevo `span` del texto en `FxText`, efecto `gold-leaf`). Verificado con WebKit (Playwright, iPhone 13).
+- Annie: `musica` visible con variante `lacre`, `musica_fuente=archivo`; la sección aparece cuando el usuario suba el MP3 en el gestor de producción.
+- Dependabot: vitest 4.1, vite 6.4.5, happy-dom 21.0.4, `overrides` de minimatch 11 y glob 14, Laravel 13.44.1. `npm audit`: 0. El lockfile se regenera con `npx npm@11` (npm 10 truena con `edgesOut`); `npm ci` con npm 10 sí lo instala. Laravel nuevo aún no está en Fly (va en el siguiente deploy).
