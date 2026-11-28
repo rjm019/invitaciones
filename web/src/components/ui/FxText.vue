@@ -87,7 +87,7 @@ const style = computed(() =>
     <span class="fxt__wipe"><span class="fxt__ink">{{ text }}</span></span>
   </span>
   <span v-else-if="effect === 'gold-leaf'" class="fxt fxt--gold-leaf" :data-play="play">
-    {{ text }}<span class="fxt__gleam" aria-hidden="true"
+    <span class="fxt__base">{{ text }}</span><span class="fxt__gleam" aria-hidden="true"
       ><span class="fxt__gleam-text">{{ text }}</span></span
     >
   </span>

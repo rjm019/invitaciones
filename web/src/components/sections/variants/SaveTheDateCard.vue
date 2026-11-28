@@ -11,9 +11,9 @@ import type { ResolvedSection } from '@/types/event'
 
 /**
  * Fecha en tarjeta con cuenta ("tarjeta-cuenta"): una tarjeta de papel de barba
- * (`paper-card`) con el rótulo en versalitas (`titulo`: «Te espero el»), una palabra
- * gigante en foil (`subtitulo`: «XV»; sin él, «XV» solo si el evento es de quince años),
- * la fila DÍA · número grande · MES, el año y la hora, la cuenta regresiva compacta (días,
+ * (`paper-card`) con una palabra gigante en foil arriba (`subtitulo`: «XV»; sin él, «XV»
+ * solo si el evento es de quince años), debajo el rótulo en versalitas (`titulo`: «Te
+ * espero el»), la fila DÍA · número grande · MES, el año y la hora, la cuenta regresiva compacta (días,
  * horas y minutos, sin segundos que salten) y el botón «Guardar la fecha» (`boton`) que
  * agrega el evento al calendario. Todo sale del evento. El foil es un degradado de la paleta
  * (`--color-oro`) recortado a las letras; el efecto de texto de la sección (pan de oro, por
@@ -54,10 +54,10 @@ const calendarUrl = computed(() =>
   <div class="sc">
     <div class="sc__frame">
       <div class="sc__card paper-card">
+        <p v-if="big" class="sc__big" data-text="subtitle"><FxText :text="big" :effects="section.effects" /></p>
         <p class="sc__label" data-text="title">
           <FxText :text="label" :effects="section.effects" />
         </p>
-        <p v-if="big" class="sc__big" data-text="subtitle"><FxText :text="big" :effects="section.effects" /></p>
         <template v-if="parts">
           <p class="sc__row" :aria-label="`${parts.weekday} ${parts.day} de ${parts.month} de ${parts.year}`">
             <span class="sc__side" aria-hidden="true">{{ parts.weekday }}</span>
@@ -127,13 +127,17 @@ const calendarUrl = computed(() =>
 /* La palabra gigante en foil: degradado de la paleta recortado a las letras (el relleno da
    lugar a los remates, que si no se cortan). */
 .sc__big {
-  margin: -0.2rem 0 0;
+  margin: 0;
   padding: 0.05em 0.12em 0.12em;
   font-family: var(--t-subtitle-font, var(--font-display));
   font-weight: 500;
   font-size: calc(clamp(6rem, 42cqi, 9rem) * var(--t-subtitle-size, 1));
   line-height: 0.95;
   color: var(--t-subtitle-color, var(--color-oro, var(--color-primary)));
+}
+/* El degradado va en el texto mismo, no en el párrafo: Safari deja de pintar un recorte a
+   las letras que tiene adentro algo animado (el brillo de pan de oro) y el XV desaparecía. */
+.sc__big :is(.fxt:not(.fxt--gold-leaf), .fxt__base) {
   background-image: linear-gradient(
     165deg,
     color-mix(in srgb, currentColor 55%, #fff) 0%,
@@ -145,6 +149,10 @@ const calendarUrl = computed(() =>
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+/* Debajo del XV, la frase («Te espero el») sube un poco hacia él. */
+.sc__big + .sc__label {
+  margin-top: -0.5rem;
 }
 .sc__row {
   display: grid;
