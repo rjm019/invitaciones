@@ -246,6 +246,8 @@ export interface SectionConfig {
   top_ornament?: string
   /** `false` quita la cuenta regresiva de la fecha (tarjeta con cuenta). */
   countdown?: boolean
+  /** `false` quita la hora junto al año de la fecha (tarjeta con cuenta). */
+  show_time?: boolean
   /** Dibuja los íconos grabados de la vestimenta. */
   icons?: boolean
   title?: string

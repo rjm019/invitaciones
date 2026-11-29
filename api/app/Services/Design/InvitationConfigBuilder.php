@@ -481,6 +481,9 @@ final class InvitationConfigBuilder
         if ($kind === 'fecha' && Normalizer::key($f['cuenta'] ?? '') === 'no') {
             $entry['countdown'] = false;
         }
+        if ($kind === 'fecha' && Normalizer::key($f['hora'] ?? '') === 'no') {
+            $entry['show_time'] = false;
+        }
         if ($kind === 'vestimenta' && Normalizer::yes($f['iconos'] ?? '')) {
             $entry['icons'] = true;
         }

@@ -30,7 +30,7 @@ const parts = computed(() =>
   event.value.starts_at ? dateParts(event.value.starts_at, event.value.timezone) : null,
 )
 const time = computed(() =>
-  event.value.starts_at ? time12h(hourMinute(event.value.starts_at, event.value.timezone)) : null,
+  event.value.starts_at && props.section.show_time !== false ? time12h(hourMinute(event.value.starts_at, event.value.timezone)) : null,
 )
 const units = computed(() => [
   { value: String(left.value.days).padStart(3, '0'), label: 'días' },

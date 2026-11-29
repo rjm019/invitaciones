@@ -178,6 +178,11 @@ describe('fecha tarjeta-cuenta', () => {
     expect(button.attributes('href')).toContain('calendar')
   })
 
+  it('con hora NO, solo el año', () => {
+    const w = render(SaveTheDateCard, { show_time: false })
+    expect(w.find('.sc__year').text()).toBe('2099')
+  })
+
   it('la palabra grande sale del subtítulo; sin él, XV solo en eventos de quince años', () => {
     expect(render(SaveTheDateCard, { subtitle: '50' }).find('.sc__big').text()).toBe('50')
     expect(render(SaveTheDateCard, {}, { type: 'boda' }).find('.sc__big').exists()).toBe(false)

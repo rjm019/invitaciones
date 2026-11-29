@@ -786,7 +786,7 @@ class InvitationConfigBuilderTest extends TestCase
     public function test_petals_ornament_countdown_icons_and_stamp_travel_and_are_opt_in(): void
     {
         $design = $this->minimal([
-            new DesignSection('fecha', ['cuenta' => 'NO', 'adorno_arriba' => 'salon.webp']),
+            new DesignSection('fecha', ['cuenta' => 'NO', 'hora' => 'NO', 'adorno_arriba' => 'salon.webp']),
             new DesignSection('vestimenta', ['iconos' => 'SI']),
             new DesignSection('dedicatoria', ['imagen_estampilla' => 'salon.webp']),
             new DesignSection('confirmacion', ['imagen_lacre' => 'salon.webp']),
@@ -797,6 +797,7 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertSame([], $result->errors());
         $this->assertTrue($config['page']['petals']);
         $this->assertFalse($config['sections'][0]['countdown']);
+        $this->assertFalse($config['sections'][0]['show_time']);
         $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][0]['top_ornament']);
         $this->assertTrue($config['sections'][1]['icons']);
         $this->assertSame(self::MEDIA['salon.webp'], $config['sections'][2]['decor']['stamp']);
@@ -807,7 +808,7 @@ class InvitationConfigBuilderTest extends TestCase
         $empty->page = ['petalos' => ''];
         $this->assertSame(json_encode($plain), json_encode($this->build($empty)->config));
         $json = json_encode($plain);
-        foreach (['petals', 'countdown', 'top_ornament', 'icons'] as $word) {
+        foreach (['petals', 'countdown', 'show_time', 'top_ornament', 'icons'] as $word) {
             $this->assertStringNotContainsString($word, $json);
         }
         $yes = $this->minimal([new DesignSection('fecha', ['cuenta' => 'SI'])]);
