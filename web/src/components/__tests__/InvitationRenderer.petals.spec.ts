@@ -7,9 +7,11 @@ const list = [
   { id: 'hero', type: 'hero', slot: 'full' },
   { id: 'a', type: 'x', slot: 'full' },
 ]
+// Lo que cada prueba le agrega al tema.
+const manifest = vi.hoisted(() => ({ extra: {} as Record<string, unknown> }))
 vi.mock('@/themes', () => ({
-  loadTheme: async () => ({ id: 't', fonts: {}, panels: [], edges: [] }),
-  themeAssets: () => ({}),
+  loadTheme: async () => ({ id: 't', fonts: {}, panels: [], edges: [], ...manifest.extra }),
+  themeAssets: () => ({ 'e4.webp': '/a/e4.webp', 'e5.webp': '/a/e5.webp' }),
 }))
 vi.mock('@/services/sectionService', () => ({
   resolveSections: () => list,
@@ -84,9 +86,33 @@ describe('InvitationRenderer: pétalos', () => {
     expect(w.findAll('.petals__fall')).toHaveLength(8)
   })
 
+  it('con page.petals "stars" caen estrellitas en vez de pétalos', async () => {
+    reduceMotion(false)
+    const w = await render({ petals: 'stars' })
+    expect(w.findAll('.petals__star')).toHaveLength(8)
+    expect(w.find('.petals__petal').exists()).toBe(false)
+    const plain = await render({ petals: true })
+    expect(plain.find('.petals__star').exists()).toBe(false)
+    expect(plain.find('.petals').classes()).toEqual(['petals'])
+  })
+
   it('con menos movimiento no pinta nada', async () => {
     reduceMotion(true)
     expect((await render({ petals: true })).find('.petals').exists()).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  it('el tema puede encender las estrellas en foto; la invitación manda', async () => {
+    reduceMotion(false)
+    manifest.extra = { petals: 'stars', fallingStars: ['e4.webp', 'e5.webp'] }
+    const own = await render()
+    const images = own.findAll('.petals__spin img')
+    expect(images).toHaveLength(8)
+    expect(images.slice(0, 2).map((i) => i.attributes('src'))).toEqual(['/a/e4.webp', '/a/e5.webp'])
+    expect((await render({ petals: false })).find('.petals').exists()).toBe(false)
+    reduceMotion(true)
+    expect((await render()).find('.petals').exists()).toBe(false)
+    manifest.extra = {}
     vi.unstubAllGlobals()
   })
 })

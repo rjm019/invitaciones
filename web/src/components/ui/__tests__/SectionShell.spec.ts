@@ -449,6 +449,23 @@ describe('SectionShell: lienzo', () => {
   })
 })
 
+describe('SectionShell: estallido de estrellas', () => {
+  it('se lanza al llegar a la sección; la portada lanza el suyo y sin el efecto no hay nada', async () => {
+    const wrapper = await renderNear({ effects: ['star-burst'], decor: { star: '/a/e4.webp' } })
+    expect(wrapper.findAll('.fx-burst__star')).toHaveLength(20)
+    expect(wrapper.find('.fx-burst').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.findAll('.fx-burst__star')[1]!.attributes('src')).toBe('/a/e4.webp')
+    expect((await renderNear({ effects: ['star-burst'], type: 'hero-envelope' })).find('.fx-burst').exists()).toBe(false)
+    expect((await renderNear({ effects: ['reveal'] })).find('.fx-burst').exists()).toBe(false)
+  })
+
+  it('estrellas fugaces: capa de ambiente con la estrella de la sección', async () => {
+    const wrapper = await renderNear({ effects: ['shooting-stars'], decor: { star: '/a/e4.webp' } })
+    expect(wrapper.findAll('.fab-shoot')).toHaveLength(2)
+    expect(wrapper.find('.fab-shoot__star').attributes('src')).toBe('/a/e4.webp')
+  })
+})
+
 describe('SectionShell marco', () => {
   it('capa solo con frame; peonias o imagen cambian la URL', () => {
     const none = render({})

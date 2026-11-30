@@ -524,3 +524,48 @@ La imagen que el panel manda por WhatsApp («Enviar», `shareCardService` + `use
   - **Corrección L y 170 px** (`QR_LEVEL`, `STATIONERY`): el enlace de producción cabe en la versión 3 (29 × 29) y se lee hasta a 0.30 de escala, donde el de siempre no se leía.
   - Las perlas van a 1.8 módulos del código; sin ellas se leía peor de lejos.
   - Un fondo con grabados (las peonías) no estorba.
+
+## Tema `vino` (XV en borgoña, marfil y oro): papelería con piezas fotorrealistas
+
+Todo global: cualquier tema lo pide por `variante`, opción o ranura; `vino` solo pone los valores en su manifest.
+
+| Sección | `variante` | Componente | Idea |
+|---|---|---|---|
+| portada | `sobre-forro` + `costura`, `adornos`, `forro`, `encabezado`, `foto_tarjeta` | `HeroLinedEnvelope.vue` | Sobre vino en foto (ranuras `sobre_bolsa/solapa/forro/interior`), «Invitación» y fecha arriba; la tarjeta que sale lleva la foto en arco |
+| música | `saxofon` | `MusicSax.vue` | Boleto con saxofón; el botón es un lacre (`lacre_play`, `lacre_pausa`) |
+| bendición | `corona` | `BlessingCrown.vue` | Tarjeta con doble filete coronada por una tiara (`corona`); al pie, estrellas y lacre |
+| fecha | `sobre-celeste` | `SaveTheDateCelestial.vue` | Sobre cerrado (`sobre_cerrado`) con la fecha y estrellas |
+| ubicación | `boleto` | `LocationTicket.vue` | Un boleto perforado por lugar, cuadrícula día y hora |
+| itinerario | `constelacion` | `ItineraryConstellation.vue` | Hilo de puntos, una estrella por momento y una tiara chica al final (`corona`) |
+| vestimenta | `nota-clip` | `DressCodeClipped.vue` | Polaroid con una joya sobre terciopelo (`joya`) y nota prendida con clip |
+| cuenta regresiva | `lacres` | `CountdownSeals.vue` | Los números sobre lacres |
+| foto | `marco-oro` | `PhotoGilded.vue` | Arco con filete doble y un racimo de tres estrellas en volumen |
+| galería | `clip` | `GalleryClip.vue` | Polaroids con clip, fila con imán |
+| regalos | `estuche` | `GiftsCase.vue` | Título en arco sobre un estuche de regalo (`estuche`) con estrellas; tarjetas que giran |
+| cierre | `sobre-marfil` | `ClosingIvoryEnvelope.vue` | Foto de despedida en arco (`imagen`) coronada por una tiara (`corona`) y sobre marfil con lacre |
+| lluvia de sobres, hospedaje, confirmación | `perforado` | `skins.css` | Boletos perforados |
+| dedicatoria | `carta` | `skins.css` | Hoja con lacre |
+
+- **Tarjeta `perforado`** (`tarjeta`, `data-card='perforado'`): boleto con perforaciones, esquinas cóncavas y filete; ajustes `--perforation-*`.
+- **Estrellas que caen** (`pagina,,petalos,estrellas`): `PetalDrift` usa las ranuras `estrella` y `estrella_cinco`; `petalos,NO` apaga las del tema.
+- **Clima sin luna** (`clima,,sin_luna`): de noche, estrella o nube.
+- **Piezas** (`themes/_shared/assets/`): `saxofon.webp` (CC0, `CREDITOS-vino.md`); `sobre-*`, `lacre-oro-*`, `clip-oro`, `estrella*-oro`, `tiara-oro`, `estuche-regalo` y `papel-grabado` se renderizan con `web/scripts/render-vino/` (Blender como librería y NumPy). Pesan de 3 a 55 KB.
+- **Cómo hacer algo realista:** renderizar la pieza (o recortar una foto libre) y exponerla como ranura; el CSS o SVG de antes queda de respaldo sin la ranura.
+
+### Efectos de movimiento (29-nov)
+
+Globales: cualquier sección los pide en `efectos`; `vino` los reparte en su manifest. Solo transform y opacity; con «menos movimiento» todo está en su lugar y quieto, y lejos de la pantalla se pausan (`.is-idle`). Posiciones con semilla (`shootingStars` y `starShower` en `effectsService`). Toman las ranuras `estrella` y `estrella_cinco` (sin ellas, el destello dibujado).
+
+| En el CSV | Id | Qué hace | Dónde vive |
+|---|---|---|---|
+| `estrellas_fugaces` | `shooting-stars` | Cada pocos segundos una estrella cruza en diagonal con su estela, detrás del contenido | `FabricAmbience` + `fabric.css` |
+| `estallido_estrellas` | `star-burst` | Un solo estallido de 20 estrellas: al abrir el sobre (`sobre-forro`) o al llegar a la sección | `HeroLinedEnvelope` / `SectionShell` + `.fx-burst` en `effects.css` |
+| `destello` | `metal-glint` | Un reflejo barre lacres, tiara, estuche y estrellas en foto (capa `.fx-glint` con máscara quieta de la misma imagen) | cada variante + `effects.css` |
+| `lacre_estampado` | `seal-stamp` | El lacre cae grande y rebota (`data-fx-stamp`; en las pieles `perforado` y `carta`, su lacre dibujado) | `effects.css`, `skins.css` |
+| `corona_desciende` | `crown-drop` | La tiara baja y se asienta (`data-fx-crown`) | `effects.css` |
+| `entrada_alterna` | `slide-alternate` | Boletos de ubicación y hoteles entran de un lado y de otro (`data-fx-slide`) | `LocationTicket`, `HotelsSection` |
+| `piezas_caen` | `drop-in` | Las polaroids caen una a una (`data-fx-drop`) | `GalleryClip` |
+| `estrellas_estallan` | `star-pop` | Chispas al encenderse cada momento (`.is-on [data-fx-pop]`) | `ItineraryConstellation` |
+
+Las entradas usan la directiva `v-reveal` en cada pieza: entran cuando la pieza se ve, no cuando asoma la sección. Un diseño nuevo se suma marcando su pieza con el atributo.
+

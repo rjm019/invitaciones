@@ -24,6 +24,7 @@ import sunSvg from '@fortawesome/fontawesome-free/svgs/solid/sun.svg?raw'
 import moonSvg from '@fortawesome/fontawesome-free/svgs/solid/moon.svg?raw'
 import cloudSunSvg from '@fortawesome/fontawesome-free/svgs/solid/cloud-sun.svg?raw'
 import cloudMoonSvg from '@fortawesome/fontawesome-free/svgs/solid/cloud-moon.svg?raw'
+import starSvg from '@fortawesome/fontawesome-free/svgs/solid/star.svg?raw'
 import cloudSvg from '@fortawesome/fontawesome-free/svgs/solid/cloud.svg?raw'
 import xmarkSvg from '@fortawesome/fontawesome-free/svgs/solid/xmark.svg?raw'
 import chevronLeftSvg from '@fortawesome/fontawesome-free/svgs/solid/chevron-left.svg?raw'
@@ -85,6 +86,7 @@ const ICONS: Record<string, string> = {
   moon: moonSvg,
   'cloud-sun': cloudSunSvg,
   'cloud-moon': cloudMoonSvg,
+  star: starSvg,
   cloud: cloudSvg,
   xmark: xmarkSvg,
   'chevron-left': chevronLeftSvg,

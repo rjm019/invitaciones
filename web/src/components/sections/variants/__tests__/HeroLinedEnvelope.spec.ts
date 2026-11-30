@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick } from 'vue'
 import { provideEvent } from '@/composables/useEvent'
 import { providePreview, type PreviewOptions } from '@/composables/usePreview'
+import starLiningUrl from '@/themes/_shared/assets/forro-estrellas.svg?url'
 import type { EventConfig, ResolvedSection } from '@/types/event'
 import HeroLinedEnvelope from '../HeroLinedEnvelope.vue'
 
@@ -17,8 +18,14 @@ function reduceMotion(on: boolean): void {
   }))
 }
 
-function render(preview: PreviewOptions | null, decor: Record<string, string | null> = {}) {
+function render(
+  preview: PreviewOptions | null,
+  decor: Record<string, string | null> = {},
+  options: Partial<ResolvedSection> = {},
+  palette: Record<string, string> = {},
+) {
   const section = {
+    ...options,
     decor,
     button: 'Toca para abrir',
     title: 'Acompáñame a celebrar',
@@ -26,6 +33,7 @@ function render(preview: PreviewOptions | null, decor: Record<string, string | n
     initials: 'AS',
   }
   const event = {
+    palette,
     title: 'XV de Annie',
     starts_at: '2027-01-30T16:30:00-06:00',
     timezone: 'America/Mexico_City',
@@ -83,6 +91,63 @@ describe('portada sobre-forro', () => {
     expect(wrapper.find('.rn__stage').attributes('style') ?? '').not.toContain('--rn-lining')
   })
 
+  it('sin opciones nuevas no hay costura, cielo, estrellas en el forro ni sobre oscuro', () => {
+    reduceMotion(false)
+    const wrapper = render(null, {}, {}, { envelope: '#e9c6d6' })
+    for (const part of ['.rn__stitch', '.rn__sky', '.rn__lining--stars']) {
+      expect(wrapper.find(part).exists(), part).toBe(false)
+    }
+    expect(wrapper.find('.rn').classes()).not.toContain('rn--dark')
+    expect(wrapper.find('.rn__stage').attributes('style')).toContain('toile-rosas')
+  })
+
+  it('costura de puntos, cielo y forro de estrellas', () => {
+    reduceMotion(false)
+    const wrapper = render(
+      null,
+      {},
+      { stitching: 'dots', ornaments: 'celestial', lining_pattern: 'stars' },
+    )
+    // solapa (por fuera y por dentro), solapa de abajo y contorno
+    expect(wrapper.findAll('.rn__stitch')).toHaveLength(4)
+    expect(wrapper.findAll('.rn__spark')).toHaveLength(8)
+    // las estrellas van solo en la solapa: el interior es liso, así no se parten en el doblez
+    expect(wrapper.findAll('.rn__lining--stars')).toHaveLength(1)
+    expect(wrapper.find('.rn__body .rn__lining').exists()).toBe(false)
+    expect(wrapper.find('.rn__stage').attributes('style')).toContain(starLiningUrl)
+  })
+
+  it('una imagen propia de forro (o "ninguna") gana al de estrellas', () => {
+    reduceMotion(false)
+    const own = render(null, { lining: '/media/forro.webp' }, { lining_pattern: 'stars' })
+    expect(own.find('.rn__lining--stars').exists()).toBe(false)
+    expect(own.find('.rn__stage').attributes('style')).toContain('/media/forro.webp')
+    const none = render(null, { lining: null }, { lining_pattern: 'stars' })
+    expect(none.find('.rn__lining').exists()).toBe(false)
+  })
+
+  it('con un sobre oscuro cambia sombras y brillos', () => {
+    reduceMotion(false)
+    const wrapper = render(null, {}, {}, { envelope: '#7a1626' })
+    expect(wrapper.find('.rn').classes()).toContain('rn--dark')
+  })
+
+  it('sin la opción no hay encabezado arriba del sobre', () => {
+    reduceMotion(false)
+    expect(render(null).find('.rn__heading').exists()).toBe(false)
+  })
+
+  it('con encabezado: título, frase y fecha corta sobre el sobre cerrado; abierto ya no están', () => {
+    reduceMotion(false)
+    const closed = render(null, {}, { heading: 'above' })
+    const heading = closed.find('.rn__heading')
+    expect(heading.find('[data-text="title"]').text()).toBe('Acompáñame a celebrar')
+    expect(heading.find('[data-text="subtitle"]').text()).toBe('Mis XV años')
+    expect(heading.find('[data-text="date"]').text()).toBe('30.01.2027')
+    const open = render({ envelopeOpen: true, muted: true }, {}, { heading: 'above' })
+    expect(open.find('.rn__heading').exists()).toBe(false)
+  })
+
   it('al tocar: suena la música y pasa de closed a opening y luego a open', async () => {
     vi.useFakeTimers()
     reduceMotion(false)
@@ -125,5 +190,64 @@ describe('portada sobre-forro', () => {
     await nextTick()
     expect(music.play).toHaveBeenCalledTimes(1)
     expect(wrapper.find('.rn').classes()).toContain('rn--open')
+  })
+
+  it('con las ranuras, cada pieza es su foto y se apagan los dibujos encima', () => {
+    reduceMotion(false)
+    const wrapper = render(
+      null,
+      {
+        envelope_pocket: '/a/bolsa.webp',
+        envelope_flap: '/a/solapa.webp',
+        envelope_flap_lining: '/a/forro.webp',
+        envelope_inside: '/a/interior.webp',
+        star: '/a/e4.webp',
+        star_five: '/a/e5.webp',
+      },
+      { stitching: 'dots', ornaments: 'celestial', lining_pattern: 'stars' },
+    )
+    for (const [part, file] of [
+      ['.rn__pocket', 'bolsa'],
+      ['.rn__face--front', 'solapa'],
+      ['.rn__face--back', 'forro'],
+      ['.rn__body', 'interior'],
+    ]) {
+      expect(wrapper.find(part!).attributes('style'), part).toContain(`/a/${file}.webp`)
+      expect(wrapper.find(part!).classes(), part).toContain('is-photo')
+    }
+    for (const gone of ['.rn__stitch', '.rn__bottom', '.rn__lining']) {
+      expect(wrapper.find(gone).exists(), gone).toBe(false)
+    }
+    expect(wrapper.find('.rn').classes()).toContain('rn--photo')
+    const sparks = wrapper.findAll('.rn__spark').map((s) => s.attributes('src'))
+    expect(new Set(sparks)).toEqual(new Set(['/a/e4.webp', '/a/e5.webp']))
+  })
+
+  it('la foto en la tarjeta es opcional: con `photo_card` y foto reemplaza al monograma', () => {
+    reduceMotion(false)
+    const without = render(null, {}, { image: '/media/retrato.webp' })
+    expect(without.find('.rn__portrait').exists()).toBe(false)
+    expect(without.find('.rn__monogram').exists()).toBe(true)
+    const empty = render(null, {}, { photo_card: true })
+    expect(empty.find('.rn__portrait').exists()).toBe(false)
+    expect(empty.find('.rn__monogram').exists()).toBe(true)
+    const own = render(null, {}, { photo_card: true, image: '/media/retrato.webp' })
+    expect(own.find('.rn__photo').attributes('src')).toBe('/media/retrato.webp')
+    expect(own.find('.rn__card').classes()).toContain('rn__card--photo')
+    expect(own.find('.rn__monogram').exists()).toBe(false)
+    expect(own.find('.rn__name').text()).toBe('Annie Sofía')
+  })
+
+  it('con `star-burst`, el estallido nace al tocar el sobre; sin el efecto no existe', async () => {
+    reduceMotion(false)
+    const wrapper = render(null, {}, { effects: ['star-burst'] })
+    expect(wrapper.find('.fx-burst').exists()).toBe(false)
+    await wrapper.find('.rn__hint').trigger('click')
+    expect(wrapper.findAll('.fx-burst__star')).toHaveLength(20)
+    const plain = render(null)
+    await plain.find('.rn__hint').trigger('click')
+    expect(plain.find('.fx-burst').exists()).toBe(false)
+    wrapper.unmount()
+    plain.unmount()
   })
 })

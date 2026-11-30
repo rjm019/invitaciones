@@ -571,6 +571,7 @@ export const FABRIC_EFFECTS = [
   'stork-flight',
   'baby-icons',
   'baby-strip',
+  'shooting-stars',
 ] as const
 
 export interface LaceDoily {
@@ -1197,6 +1198,82 @@ export function babyShelf(seed: string): BabyShelfToy[] {
       duration: round(3.2 + rand() * 2.6, 1),
       delay: round(-rand() * 5, 1),
       enter: round(i * 0.2 + rand() * 0.1, 2),
+    }
+  })
+}
+
+export interface ShootingStar {
+  /** Punto de salida, en % de la sección. */
+  top: number
+  left: number
+  /** Dirección del vuelo en grados (0 = hacia la derecha; siempre bajando). */
+  angle: number
+  /** Lo que recorre, en cqi (% del ancho de la sección). */
+  travel: number
+  /** Ancho de la estrella en rem. */
+  size: number
+  /** Segundos del ciclo completo (vuela solo al principio) y espera de la primera. */
+  period: number
+  delay: number
+}
+
+/**
+ * Estrellas fugaces: cada tanto una cruza en diagonal con su estela. Alternan el lado por el
+ * que salen y se reparten en alturas distintas; sus ciclos no coinciden.
+ */
+export function shootingStars(seed: string, count = 2): ShootingStar[] {
+  const rand = seededRandom(`${seed}-fugaz`)
+  const first = rand() < 0.5
+  return Array.from({ length: count }, (_, i) => {
+    const toRight = (i % 2 === 0) === first
+    const tilt = 18 + rand() * 16
+    return {
+      top: round(4 + (i * 62) / Math.max(1, count) + rand() * 14, 1),
+      left: round(toRight ? -4 + rand() * 24 : 80 + rand() * 24, 1),
+      angle: round(toRight ? tilt : 180 - tilt, 1),
+      travel: round(62 + rand() * 24, 1),
+      size: round(0.8 + rand() * 0.5, 2),
+      period: round(7.5 + i * 1.7 + rand() * 2, 1),
+      delay: round(0.8 + i * 3.1 + rand() * 1.2, 1),
+    }
+  })
+}
+
+export interface ShowerStar {
+  /** Corrimiento del punto de salida, en % del ancho. */
+  x: number
+  /** A dónde llega, en cqi desde la salida. */
+  dx: number
+  dy: number
+  /** Ancho en rem. */
+  size: number
+  turn: number
+  delay: number
+  duration: number
+  /** De cinco puntas (si no, de cuatro). */
+  five: boolean
+}
+
+/**
+ * Estallido de estrellas, de un solo disparo: salen juntas de un punto, se abren en abanico
+ * (más hacia arriba que hacia abajo), giran y se desvanecen.
+ */
+export function starShower(seed: string, count = 20): ShowerStar[] {
+  const rand = seededRandom(`${seed}-estallido`)
+  return Array.from({ length: count }, (_, i) => {
+    // Un gajo por estrella, así no se amontonan hacia un lado.
+    const angle = ((i + rand() * 0.8) / count) * Math.PI * 2
+    const reach = 22 + rand() * 26
+    const lift = Math.sin(angle) < 0 ? 1.25 : 0.75
+    return {
+      x: round(-6 + rand() * 12, 1),
+      dx: round(Math.cos(angle) * reach, 1),
+      dy: round(Math.sin(angle) * reach * lift, 1),
+      size: round(0.9 + rand() * 1.2, 2),
+      turn: Math.round((rand() < 0.5 ? -1 : 1) * (90 + rand() * 220)),
+      delay: round(rand() * 0.35),
+      duration: round(1.9 + rand() * 1.1),
+      five: i % 3 === 0,
     }
   })
 }

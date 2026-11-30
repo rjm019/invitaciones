@@ -1132,8 +1132,10 @@
 .section.section--hotels--deckle .hotels,
 .section.section--dedications--deckle .dedication,
 .section.section--envelope-rain--deckle .rain,
+.invitation[data-card='perforado'] .section.section--weather .weather,
 .invitation[data-card='troquel'] .section.section--weather .weather,
 .invitation[data-card='deckle'] .section.section--weather .weather,
+.invitation[data-card='perforado'] .section.section--spotify .playlist,
 .invitation[data-card='troquel'] .section.section--spotify .playlist,
 .invitation[data-card='deckle'] .section.section--spotify .playlist {
   position: relative;
@@ -1144,8 +1146,10 @@
 .section.section--hotels--deckle .hotels::after,
 .section.section--dedications--deckle .dedication::after,
 .section.section--envelope-rain--deckle .rain::after,
+.invitation[data-card='perforado'] .section.section--weather .weather::after,
 .invitation[data-card='troquel'] .section.section--weather .weather::after,
 .invitation[data-card='deckle'] .section.section--weather .weather::after,
+.invitation[data-card='perforado'] .section.section--spotify .playlist::after,
 .invitation[data-card='troquel'] .section.section--spotify .playlist::after,
 .invitation[data-card='deckle'] .section.section--spotify .playlist::after {
   content: '';
@@ -1163,8 +1167,10 @@
 .section.section--hotels--deckle .hotels__title,
 .section.section--dedications--deckle .dedication__title,
 .section.section--envelope-rain--deckle .rain__title,
+.invitation[data-card='perforado'] .section.section--weather .weather__title,
 .invitation[data-card='troquel'] .section.section--weather .weather__title,
 .invitation[data-card='deckle'] .section.section--weather .weather__title,
+.invitation[data-card='perforado'] .section.section--spotify .playlist__title,
 .invitation[data-card='troquel'] .section.section--spotify .playlist__title,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__title {
   font-family: var(--t-title-font, var(--font-serif));
@@ -1180,8 +1186,10 @@
 .section.section--hotels--deckle .hotels__title::after,
 .section.section--dedications--deckle .dedication__title::after,
 .section.section--envelope-rain--deckle .rain__title::after,
+.invitation[data-card='perforado'] .section.section--weather .weather__title::after,
 .invitation[data-card='troquel'] .section.section--weather .weather__title::after,
 .invitation[data-card='deckle'] .section.section--weather .weather__title::after,
+.invitation[data-card='perforado'] .section.section--spotify .playlist__title::after,
 .invitation[data-card='troquel'] .section.section--spotify .playlist__title::after,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__title::after {
   content: '';
@@ -1193,8 +1201,10 @@
 }
 .section.section--no-kids--deckle .no-kids__badge,
 .section.section--hotels--deckle .hotels__subtitle,
+.invitation[data-card='perforado'] .section.section--spotify .playlist__subtitle,
 .invitation[data-card='troquel'] .section.section--spotify .playlist__subtitle,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__subtitle,
+.invitation[data-card='perforado'] .section.section--weather .weather__place,
 .invitation[data-card='troquel'] .section.section--weather .weather__place,
 .invitation[data-card='deckle'] .section.section--weather .weather__place {
   font-size: calc(0.7rem * var(--t-subtitle-size, 1));
@@ -1243,10 +1253,12 @@
 }
 
 /* Clima: la tarjeta de los datos es otra hoja, un poco más clara, con su barba. */
+.invitation[data-card='perforado'] .section.section--weather .weather__title,
 .invitation[data-card='troquel'] .section.section--weather .weather__title,
 .invitation[data-card='deckle'] .section.section--weather .weather__title {
   font-family: var(--t-title-font, var(--font-serif));
 }
+.invitation[data-card='perforado'] .section.section--weather .weather__card,
 .invitation[data-card='troquel'] .section.section--weather .weather__card,
 .invitation[data-card='deckle'] .section.section--weather .weather__card {
   border: 0;
@@ -1254,6 +1266,7 @@
   background: var(--color-panel-pearl, var(--color-surface));
   box-shadow: inset 0 0 0.9rem rgb(60 30 40 / 0.1);
 }
+.invitation[data-card='perforado'] .section.section--weather .weather__kind,
 .invitation[data-card='troquel'] .section.section--weather .weather__kind,
 .invitation[data-card='deckle'] .section.section--weather .weather__kind {
   font-family: var(--font-caps);
@@ -1262,12 +1275,14 @@
   text-transform: uppercase;
   color: var(--color-oro, var(--color-primary));
 }
+.invitation[data-card='perforado'] .section.section--weather .weather__hours,
 .invitation[data-card='troquel'] .section.section--weather .weather__hours,
 .invitation[data-card='deckle'] .section.section--weather .weather__hours {
   border-top-color: var(--color-oro, var(--color-primary-soft));
 }
 
 /* Playlist: el reproductor de Spotify queda en su caja; el enlace en versalitas. */
+.invitation[data-card='perforado'] .section.section--spotify .playlist__open,
 .invitation[data-card='troquel'] .section.section--spotify .playlist__open,
 .invitation[data-card='deckle'] .section.section--spotify .playlist__open {
   font-family: var(--t-button-font, var(--font-caps));
@@ -1661,5 +1676,468 @@
   }
   .section.section--gifts--etiqueta .tagf__card.is-open .tagf__face--front {
     opacity: 0;
+  }
+}
+
+/*
+ * Lluvia de sobres "perforado": la sección es un boleto perforado (lo pide por su cuenta, en
+ * options.css) y en vez del ícono lleva un sobrecito del color `sobre` dibujado en CSS: solapa,
+ * puntos dorados por la orilla y un lacre, entre dos estrellas. Quieto.
+ */
+.section.section--envelope-rain--perforado .rain__box {
+  position: relative;
+  gap: 0.7rem;
+  padding-block: 0.8rem;
+}
+.section.section--envelope-rain--perforado .rain__box::before,
+.section.section--envelope-rain--perforado .rain__box::after {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: calc(50% - 6.6rem);
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--color-oro, var(--color-accent));
+  -webkit-mask: url('../../../themes/_shared/assets/estrella.svg') center / contain no-repeat;
+  mask: url('../../../themes/_shared/assets/estrella.svg') center / contain no-repeat;
+}
+.section.section--envelope-rain--perforado .rain__box::after {
+  top: 4.4rem;
+  left: calc(50% + 5.7rem);
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.section.section--envelope-rain--perforado .rain__icon {
+  --rain-env: var(--color-envelope, var(--color-accent-strong, var(--color-primary)));
+  --rain-gold: var(--color-oro-claro, var(--color-oro, var(--color-accent-soft)));
+  position: relative;
+  display: block;
+  width: 9rem;
+  height: 6rem;
+  margin-bottom: 0.6rem;
+  --rain-dot: radial-gradient(circle closest-side, var(--rain-gold) 80%, transparent);
+  box-sizing: border-box;
+  padding: 0.3rem;
+  background:
+    var(--rain-dot) left top / 6px 3px round no-repeat content-box content-box,
+    var(--rain-dot) left bottom / 6px 3px round no-repeat content-box content-box,
+    var(--rain-dot) left top / 3px 6px no-repeat round content-box content-box,
+    var(--rain-dot) right top / 3px 6px no-repeat round content-box content-box,
+    url('../../../themes/_shared/assets/papel-algodon.webp') 0 0 / 12rem repeat border-box border-box,
+    linear-gradient(to top left, transparent 49.4%, rgb(0 0 0 / 0.26) 50%, transparent 58%) right bottom / 50% 62% no-repeat border-box border-box,
+    linear-gradient(to top right, transparent 49.4%, rgb(0 0 0 / 0.26) 50%, transparent 58%) left bottom / 50% 62% no-repeat border-box border-box,
+    var(--rain-env) border-box;
+  background-blend-mode: normal, normal, normal, normal, soft-light, normal, normal, normal;
+  box-shadow:
+    0 1px 2px rgb(20 0 4 / 0.45),
+    0 12px 16px -8px rgb(20 0 4 / 0.6);
+  transform: rotate(calc(-5deg * var(--tilt-scale, 1)));
+}
+.section.section--envelope-rain--perforado .rain__icon svg {
+  display: none;
+}
+.section.section--envelope-rain--perforado .rain__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 42%;
+  background:
+    url('../../../themes/_shared/assets/papel-algodon.webp') 3rem 2rem / 12rem repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--rain-env) 86%, #fff), var(--rain-env));
+  background-blend-mode: soft-light, normal;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.section.section--envelope-rain--perforado .rain__icon::after {
+  content: '';
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  width: 2.1rem;
+  height: 2.1rem;
+  translate: -50% -50%;
+}
+.section.section--envelope-rain--perforado .rain__title {
+  font-size: calc(clamp(2.4rem, 12cqi, 3rem) * var(--t-title-size, 1));
+}
+.section.section--envelope-rain--perforado .rain__text {
+  max-width: 19rem;
+  font-style: normal;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.section.section--envelope-rain--perforado .rain__bank {
+  gap: 0.35rem;
+  border: 1px dashed var(--color-oro, var(--color-accent));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-surface) 60%, #fff);
+  box-shadow: none;
+}
+.section.section--envelope-rain--perforado .rain__copy {
+  min-height: 2.3rem;
+  padding: 0.3rem 1rem;
+  border-color: var(--color-primary);
+  border-radius: 2px;
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/*
+ * Hospedaje "perforado": cada hotel es un boleto perforado (la máscara y el filete, en
+ * options.css), apilados con un giro mínimo: la foto enmarcada, el nombre en caligrafía, una
+ * línea de corte punteada y los botones (uno lleno y los demás con contorno). La sombra es de la
+ * lista (la máscara del boleto recorta la de cada uno) y está quieta.
+ */
+.section.section--hotels--perforado .hotels__title {
+  font-size: calc(clamp(2.6rem, 13cqi, 3.2rem) * var(--t-title-size, 1));
+}
+.section.section--hotels--perforado .hotels__icon {
+  display: none;
+}
+.section.section--hotels--perforado .hotels__subtitle {
+  font-weight: 600;
+  font-size: calc(0.76rem * var(--t-subtitle-size, 1));
+  letter-spacing: 0.26em;
+}
+.section.section--hotels--perforado .hotels__text {
+  text-wrap: balance;
+}
+.section.section--hotels--perforado .hotels__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  max-width: 21rem;
+  margin-top: 1.4rem;
+  filter: drop-shadow(0 12px 14px rgb(20 0 4 / 0.38));
+}
+@container (min-width: 44rem) {
+  .section.section--hotels--perforado .hotels__list {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    max-width: none;
+  }
+}
+.section.section--hotels--perforado .hotels__card {
+  gap: 0.55rem;
+  padding: 1.7rem 1.4rem 1.8rem;
+  background:
+    url('../../../effects/assets/textura-algodon.svg') 0 0 / 320px,
+    var(--color-paper, var(--color-surface));
+  color: var(--color-text);
+  transform: rotate(calc(-0.8deg * var(--tilt-scale, 1)));
+}
+.section.section--hotels--perforado .hotels__card:nth-child(even) {
+  transform: rotate(calc(0.8deg * var(--tilt-scale, 1)));
+}
+.section.section--hotels--perforado .hotels__frame {
+  padding: 0.28rem;
+  border: 1px solid color-mix(in srgb, var(--color-oro, var(--color-accent)) 75%, transparent);
+}
+.section.section--hotels--perforado .hotels__photo {
+  aspect-ratio: 16 / 10;
+}
+.section.section--hotels--perforado .hotels__name {
+  font-family: var(--t-name-font, var(--font-script));
+  font-size: calc(clamp(1.9rem, 10cqi, 2.2rem) * var(--t-name-size, 1));
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--t-name-color, var(--color-primary));
+}
+.section.section--hotels--perforado .hotels__divider {
+  display: none;
+}
+.section.section--hotels--perforado .hotels__note {
+  color: var(--t-note-color, var(--color-text));
+}
+.section.section--hotels--perforado .hotels__actions {
+  justify-self: stretch;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  background: radial-gradient(circle closest-side, var(--color-oro, var(--color-accent)) 85%, transparent)
+    left top / 8px 4px round no-repeat;
+}
+.invitation .section.section--hotels--perforado :is(.hotels__button, .hotels__call) {
+  min-height: 2.6rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--t-button-color, var(--color-primary));
+  font-family: var(--t-button-font, var(--font-button, var(--font-caps)));
+  font-weight: 700;
+  font-size: calc(0.68rem * var(--t-button-size, 1));
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.invitation .section.section--hotels--perforado .hotels__button {
+  background: var(--color-primary);
+  color: var(--t-button-color, var(--color-on-button, var(--color-surface)));
+}
+
+/*
+ * Confirmación "perforado": un boleto de respuesta (la máscara, en options.css). Arriba el talón
+ * (título y fecha límite), una línea de corte punteada con un lacre y su estrella, y abajo el
+ * formulario de siempre, con campos claros y botón lleno.
+ */
+.section.section--rsvp--perforado .rsvp {
+  max-width: 23rem;
+}
+.section.section--rsvp--perforado .rsvp__oval {
+  padding-bottom: 2.6rem;
+}
+.section.section--rsvp--perforado .rsvp__oval::before,
+.section.section--rsvp--perforado .rsvp__oval::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.section.section--rsvp--perforado .rsvp__oval::before {
+  right: 0;
+  bottom: 1.15rem;
+  left: 0;
+  height: 4px;
+  background: radial-gradient(circle closest-side, var(--color-oro, var(--color-accent)) 85%, transparent)
+    center / 9px 4px round no-repeat;
+}
+.section.section--rsvp--perforado .rsvp__oval::after {
+  bottom: 0;
+  left: 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  translate: -50% 0;
+}
+.section.section--rsvp--perforado .rsvp__card {
+  border-radius: 0;
+  background: transparent;
+}
+.section.section--rsvp--perforado .rsvp__card--image {
+  aspect-ratio: auto;
+}
+.section.section--rsvp--perforado :is(.rsvp__card-bg, .rsvp__flowers) {
+  display: none;
+}
+.section.section--rsvp--perforado .rsvp__body {
+  padding: 0.6rem 0.4rem 0;
+}
+.section.section--rsvp--perforado .rsvp__title {
+  font-family: var(--t-title-font, var(--font-script));
+  font-size: calc(clamp(2.5rem, 13cqi, 3.1rem) * var(--t-title-size, 1));
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.section.section--rsvp--perforado :is(.rsvp__subtitle, .rsvp__deadline) {
+  font-family: var(--font-caps);
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+/* Con el enlace general, el botón o el aviso quedan arriba de la línea sin tocar el lacre. */
+.section.section--rsvp--perforado :is(.rsvp__button, .rsvp__closed, .rsvp__hint) {
+  margin-bottom: 0.9rem;
+}
+.section.section--rsvp--perforado .rsvp__form {
+  margin-top: 0.8rem;
+}
+.section.section--rsvp--perforado .guest-form {
+  padding: 0.4rem 0.2rem;
+  background: transparent;
+  box-shadow: none;
+}
+.section.section--rsvp--perforado :is(.guest-form__input, .guest-form__locked) {
+  border: 1px solid color-mix(in srgb, var(--color-text) 45%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-surface) 45%, #fff);
+  color: var(--color-text);
+}
+.section.section--rsvp--perforado .guest-form__locked {
+  border-style: dashed;
+  border-color: var(--color-oro, var(--color-accent));
+}
+.section.section--rsvp--perforado .guest-form__input::placeholder {
+  color: color-mix(in srgb, var(--color-text) 68%, transparent);
+}
+.section.section--rsvp--perforado .guest-form__input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.section.section--rsvp--perforado .guest-form__choice input {
+  accent-color: var(--color-primary);
+}
+.invitation .section.section--rsvp--perforado :is(.guest-form__submit, .rsvp__button) {
+  min-height: 3.1rem;
+  padding: 0.6rem 1.6rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+  background: var(--color-primary);
+  box-shadow: none;
+  color: var(--t-button-color, var(--color-on-button, var(--color-surface)));
+  font-family: var(--t-button-font, var(--font-button, var(--font-caps)));
+  font-weight: 700;
+  font-size: calc(0.8rem * var(--t-button-size, 1));
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.section.section--rsvp--perforado :is(.guest-form__thanks, .guest-form__closed, .rsvp__closed) {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/*
+ * Dedicatoria "carta": una hoja de papel con filete, un lacre dorado con estrella montado arriba,
+ * los campos sobre renglones suaves y botón lleno. El muro, hojitas con el mismo filete.
+ */
+.section.section--dedications--carta .dedication {
+  position: relative;
+  max-width: 23rem;
+  margin-top: 1.9rem;
+  padding: 3rem 1.5rem 1.9rem;
+  background:
+    url('../../../effects/assets/textura-algodon.svg') 0 0 / 320px,
+    url('../../../themes/_shared/assets/papel-algodon.webp') 0 0 / 16rem repeat,
+    var(--color-paper, var(--color-surface));
+  background-blend-mode: normal, soft-light, normal;
+  color: var(--color-text);
+  box-shadow:
+    0 1px 2px rgb(20 0 4 / 0.28),
+    0 18px 26px -14px rgb(20 0 4 / 0.6);
+}
+.section.section--dedications--carta .dedication::before,
+.section.section--dedications--carta .dedication::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.section.section--dedications--carta .dedication::before {
+  inset: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--color-oro, var(--color-accent)) 70%, transparent);
+}
+.section.section--dedications--carta .dedication::after {
+  top: -1.9rem;
+  left: 50%;
+  width: 4rem;
+  height: 4rem;
+  translate: -50% 0;
+}
+.section.section--dedications--carta .dedication > * {
+  position: relative;
+  z-index: 1;
+}
+.section.section--dedications--carta .dedication__divider {
+  display: none;
+}
+.section.section--dedications--carta .dedication__title {
+  font-family: var(--t-title-font, var(--font-script));
+  font-size: calc(clamp(2.5rem, 13cqi, 3.1rem) * var(--t-title-size, 1));
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-transform: none;
+  color: var(--t-title-color, var(--color-primary));
+}
+.section.section--dedications--carta .dedication__text {
+  font-style: normal;
+  text-wrap: balance;
+  color: var(--t-text-color, var(--color-text));
+}
+.section.section--dedications--carta .dedication__field {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-oro, var(--color-accent)) 80%, transparent);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0.2rem;
+}
+.section.section--dedications--carta .dedication__field::placeholder {
+  color: color-mix(in srgb, var(--color-text) 68%, transparent);
+}
+/* Los renglones se mueven con el texto (attachment local). */
+.section.section--dedications--carta .dedication__field--message {
+  min-height: 8rem;
+  padding-block: 0;
+  background: repeating-linear-gradient(
+      transparent 0 calc(2rem - 1px),
+      color-mix(in srgb, var(--color-oro, var(--color-accent)) 55%, transparent) calc(2rem - 1px) 2rem
+    )
+    local;
+  border-bottom: 0;
+  line-height: 2rem;
+}
+.section.section--dedications--carta .dedication__field[aria-invalid='true'] {
+  border-bottom: 2px solid var(--color-error);
+}
+.section.section--dedications--carta .dedication__field:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-primary) 75%, transparent);
+  outline-offset: 3px;
+}
+.invitation .section.section--dedications--carta .dedication__submit {
+  justify-self: center;
+  min-height: 3rem;
+  padding: 0.6rem 2rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+  background: var(--color-primary);
+  box-shadow: none;
+  color: var(--t-button-color, var(--color-on-button, var(--color-surface)));
+  font-family: var(--t-button-font, var(--font-button, var(--font-caps)));
+  font-weight: 700;
+  font-size: calc(0.8rem * var(--t-button-size, 1));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.section.section--dedications--carta .dedication__note-card {
+  border: 1px solid color-mix(in srgb, var(--color-oro, var(--color-accent)) 60%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 55%, #fff);
+}
+
+/*
+ * El lacre dibujado en CSS de las pieles `perforado` y `carta`: orilla apenas irregular, cordón
+ * con luz arriba a la izquierda, hueco con su pared en sombra, una estrella y sombra de contacto.
+ */
+.section.section--envelope-rain--perforado .rain__icon::after,
+.section.section--rsvp--perforado .rsvp__oval::after,
+.section.section--dedications--carta .dedication::after {
+  --wax: var(--color-oro, var(--color-accent));
+  --wax-deep: color-mix(in srgb, var(--wax) 55%, #2b1400);
+  --wax-light: color-mix(in srgb, var(--color-oro-claro, var(--wax)) 60%, #fff);
+  border-radius: 53% 47% 51% 49% / 48% 53% 47% 52%;
+  background:
+    url('../../../themes/_shared/assets/estrella.svg') 50% 51% / 44% no-repeat,
+    radial-gradient(circle closest-side, transparent 60%, color-mix(in srgb, var(--wax-light) 75%, transparent) 66%, transparent 73%),
+    radial-gradient(circle closest-side at 52% 54%, color-mix(in srgb, var(--wax) 82%, var(--wax-deep)) 0 56%, transparent 59%),
+    radial-gradient(circle closest-side at 47% 45%, color-mix(in srgb, var(--wax-deep) 80%, transparent) 60%, transparent 66%),
+    radial-gradient(circle at 34% 28%, var(--wax-light), var(--wax) 48%, var(--wax-deep) 100%);
+  box-shadow:
+    inset 1.5px 2px 2px color-mix(in srgb, var(--wax-light) 70%, transparent),
+    inset -2px -3px 4px color-mix(in srgb, var(--wax-deep) 75%, transparent),
+    0 1px 1.5px rgb(20 0 4 / 0.55),
+    0 6px 10px -3px rgb(20 0 4 / 0.55);
+}
+
+/*
+ * "Lacres que se estampan" en los lacres dibujados por estas pieles: caen cuando la sección se
+ * ve (el keyframe usa transform, así respeta su translate y su scale). La animación es la de
+ * effects.css (fx-stamp).
+ */
+.section.fx-seal-stamp :is(.fx-reveal-target:not(.is-visible)) :is(.rain__icon, .rsvp__oval)::after,
+.section.fx-seal-stamp.section--dedications--carta .fx-reveal-target:not(.is-visible) .dedication::after {
+  opacity: 0;
+}
+.section.fx-seal-stamp.section--envelope-rain--perforado .fx-reveal-target.is-visible .rain__icon::after,
+.section.fx-seal-stamp.section--rsvp--perforado .fx-reveal-target.is-visible .rsvp__oval::after,
+.section.fx-seal-stamp.section--dedications--carta .fx-reveal-target.is-visible .dedication::after {
+  animation: fx-stamp calc(0.75s * var(--motion-scale)) cubic-bezier(0.45, 0.05, 0.4, 1)
+    calc(0.6s * var(--motion-scale)) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section.fx-seal-stamp :is(.rain__icon, .rsvp__oval, .dedication)::after {
+    opacity: 1 !important;
+    animation: none !important;
   }
 }

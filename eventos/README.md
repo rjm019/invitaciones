@@ -668,3 +668,22 @@ Cada uno dibuja su propia tarjeta de papel de barba (`paper-deckle`), así que e
 Opción `tarjeta` (`pagina,,tarjeta` o `<sección>,,tarjeta`): `deckle` (papel de barba), `troquel` o `ninguna`. **`troquel`** es una tarjeta de doble capa: en cada esquina un recorte cóncavo de tamaño fijo (`--troquel-notch`, 1.1 rem), lados rectos y una orilla de color (`--troquel-rim`, 0.55 rem; `--troquel-rim-color`, por defecto `--color-primary-soft`) por dentro del papel; la sombra es interior (`--troquel-shade`) porque la máscara se lleva la de afuera; con `filete` la línea queda dentro de la orilla. Las piezas internas de las variantes llevan la clase `.paper-card` (deckle por defecto, troquel si la página lo pide; `.paper-deckle` es un alias que siempre es deckle).
 
 Piezas del tema: `pagina,,tarjeta` = `deckle` (cada sección es una tarjeta de barba; `<sección>,,tarjeta` = `ninguna` la deja recta) y la plantilla `deploy/plantillas/seda/` que trae todos estos diseños.
+
+## Diseños del tema `vino` (sirven en cualquier tema)
+
+| Fila | Valores | Qué hace |
+|---|---|---|
+| `portada,,costura` | `puntos`, `ninguna` | Puntos dorados en las orillas del sobre (`sobre-forro`) |
+| `portada,,adornos` | `celeste`, `ninguno` | Estrellas alrededor del sobre |
+| `portada,,forro` | `estrellas`, `toile` | Dibujo del forro |
+| `portada,,encabezado` | `arriba`, `ninguno` | Título, subtítulo del evento y fecha arriba del sobre |
+| `portada,,foto_tarjeta` | `SI`/`NO` | La `imagen` de la portada va en la tarjeta que sale del sobre |
+| `<sección>,,tarjeta` / `pagina,,tarjeta` | `perforado` | Boleto con perforaciones |
+| `pagina,,petalos` | `estrellas` | Caen estrellas en lugar de pétalos |
+| `clima,,sin_luna` | `SI`/`NO` | De noche no usa dibujos de luna |
+| `cierre,,imagen` | archivo | Foto de despedida (`sobre-marfil`) |
+| `<sección>,,imagen_lacre` | archivo | Lacre propio (por ejemplo con la inicial) |
+
+Variantes: `saxofon`, `corona`, `sobre-celeste`, `boleto`, `constelacion`, `nota-clip`, `lacres`, `marco-oro`, `clip`, `estuche`, `sobre-marfil`, `perforado` y `carta`. Ranuras nuevas: `imagen_corona` (tiara), `imagen_joya`, `imagen_estuche`, `imagen_estrella` e `imagen_estrella_cinco`.
+
+Efectos de movimiento (`<sección>,,efectos`): `estrellas_fugaces`, `estallido_estrellas`, `destello`, `lacre_estampado`, `corona_desciende`, `entrada_alterna`, `piezas_caen` y `estrellas_estallan`. Detalle y ranuras en `docs/plan-invitaciones/01-analisis-codigo/efectos-reutilizables.md`.

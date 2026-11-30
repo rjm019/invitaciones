@@ -4,6 +4,7 @@ import CanvasLayer from '@/components/ui/CanvasLayer.vue'
 import FabricAmbience from '@/components/ui/FabricAmbience.vue'
 import SectionAmbience from '@/components/ui/SectionAmbience.vue'
 import '@/effects/frames.css'
+import starUrl from '@/themes/_shared/assets/estrella.svg?url'
 import peoniasUrl from '@/themes/_shared/assets/peonias-marco.svg?url'
 import { useEvent } from '@/composables/useEvent'
 import { useIdleMount } from '@/composables/useIdleMount'
@@ -13,7 +14,8 @@ import { useSectionCanvas } from '@/composables/useSectionCanvas'
 import { vReveal } from '@/directives/reveal'
 import { backgroundVars } from '@/services/backgroundService'
 import { freeElements, hasCanvas } from '@/services/canvasService'
-import { FABRIC_EFFECTS, motionTime, seededRandom, sparkles } from '@/services/effectsService'
+import { decorOr } from '@/services/decorService'
+import { FABRIC_EFFECTS, motionTime, seededRandom, sparkles, starShower } from '@/services/effectsService'
 import { TEXT_EFFECTS } from '@/services/textEffectService'
 import { sectionStyleVars } from '@/services/themeService'
 import type { ResolvedSection } from '@/types/event'
@@ -106,6 +108,16 @@ watch(near, (v) => { if (v) nearOnce.value = true }, { immediate: true })
 // Además de al acercarse, se monta por turnos en ratos libres: al llegar, ya está armado.
 const idleTurn = useIdleMount(() => fabric.value)
 const entered = useInView(root, { once: true, threshold: 0.25 })
+// Estallido de estrellas al llegar (star-burst); la portada lanza el suyo al abrir el sobre.
+const burst = computed(() =>
+  props.section.effects.includes('star-burst') && props.section.type !== 'hero-envelope'
+    ? starShower(props.section.id)
+    : [],
+)
+const burstStar = computed(() => decorOr(props.section.decor, 'star', starUrl) ?? starUrl)
+const burstFive = computed(
+  () => decorOr(props.section.decor, 'star_five', burstStar.value) ?? burstStar.value,
+)
 
 // Lienzo: lo que se acomodó a mano. Los elementos que ya existen los mueve el composable; los
 // libres los pinta CanvasLayer. Con lienzo, la sección recorta en su orilla.
@@ -231,6 +243,25 @@ const frameStyle = computed(() => (frameUrl.value ? { '--frame-src': `url("${fra
     >
       <slot />
       <CanvasLayer v-if="canvasFree.length" :elements="canvasFree" />
+    </div>
+    <div v-if="burst.length && entered" class="ambience fx-burst" aria-hidden="true">
+      <img
+        v-for="(s, i) in burst"
+        :key="i"
+        :src="s.five ? burstFive : burstStar"
+        alt=""
+        class="fx-burst__star"
+        draggable="false"
+        :style="{
+          left: `${50 + s.x}%`,
+          width: `${s.size}rem`,
+          '--fx-dx': `${s.dx}cqi`,
+          '--fx-dy': `${s.dy}cqi`,
+          '--fx-turn': `${s.turn}deg`,
+          animationDelay: motionTime(s.delay),
+          animationDuration: motionTime(s.duration),
+        }"
+      />
     </div>
     <!-- luz rasante: una luz baja que cruza despacio y hace notar el relieve (effects/paper.css) -->
     <div v-if="section.effects.includes('raking-light')" class="section__raking" aria-hidden="true" />

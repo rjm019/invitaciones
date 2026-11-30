@@ -79,7 +79,7 @@ export interface CardContext {
   fillRect(x: number, y: number, w: number, h: number): void
   strokeRect(x: number, y: number, w: number, h: number): void
   fillText(text: string, x: number, y: number): void
-  measureText(text: string): { width: number }
+  measureText(text: string): { width: number; actualBoundingBoxDescent?: number }
   beginPath(): void
   moveTo(x: number, y: number): void
   lineTo(x: number, y: number): void
@@ -928,15 +928,19 @@ function drawStationeryCard(
       },
     })
   }
+  // Un nombre con trazos largos hacia abajo (la "z" caligráfica) aparta lo que sigue.
+  ctx.font = script(nameSize)
+  const descent = ctx.measureText(text.name).actualBoundingBoxDescent ?? 0
   items.push({
-    h: nameSize * 0.84,
+    h: nameSize * 0.84 + Math.max(0, descent - nameSize * 0.12),
     gap: 0.7,
     draw: (y) => {
       const base = y + nameSize * 0.74
       const foil = ctx.createLinearGradient(cx - cw / 2, base - nameSize * 0.7, cx + cw / 2, base)
       foil.addColorStop(0, strong)
       foil.addColorStop(0.42, soft)
-      foil.addColorStop(0.5, style.primarySoft)
+      // En paleta oscura el claro del tema no se lee sobre el papel: brilla con el principal.
+      foil.addColorStop(0.5, style.dark ? style.primary : style.primarySoft)
       foil.addColorStop(0.6, soft)
       foil.addColorStop(1, strong)
       ctx.save()

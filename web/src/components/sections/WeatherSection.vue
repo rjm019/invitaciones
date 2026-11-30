@@ -51,7 +51,7 @@ const hours = computed(() =>
   (weather.value?.hours ?? []).map((h) => ({
     ...h,
     label: hourLabel(h.time),
-    icon: describeWeather(h.code, h.is_day).icon,
+    icon: describeWeather(h.code, h.is_day, !!props.section.no_moon).icon,
   })),
 )
 const advice = computed(() => (weather.value ? weatherAdvice(weather.value) : []))

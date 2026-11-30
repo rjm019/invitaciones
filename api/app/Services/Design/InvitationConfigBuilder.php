@@ -518,6 +518,31 @@ final class InvitationConfigBuilder
         if ($kind === 'galeria') {
             $entry['photos'] = $this->gallery($section, $media);
         }
+        // Portada "sobre con forro": costura, adornos, forro y encabezado; sin dato, los pone el tema.
+        if ($kind === 'portada') {
+            $entry = [...$entry, ...array_filter([
+                'stitching' => match (Normalizer::key($f['costura'] ?? '')) {
+                    'puntos' => 'dots', 'ninguna' => 'none', default => null,
+                },
+                'ornaments' => match (Normalizer::key($f['adornos'] ?? '')) {
+                    'celeste' => 'celestial', 'ninguno' => 'none', default => null,
+                },
+                'lining_pattern' => match (Normalizer::key($f['forro'] ?? '')) {
+                    'estrellas' => 'stars', 'toile' => 'toile', default => null,
+                },
+                'heading' => match (Normalizer::key($f['encabezado'] ?? '')) {
+                    'arriba' => 'above', 'ninguno' => 'none', default => null,
+                },
+            ])];
+        }
+        // Portada "sobre con forro": la foto en la tarjeta; sin dato, lo pone el tema.
+        if ($kind === 'portada' && trim($f['foto_tarjeta'] ?? '') !== '') {
+            $entry['photo_card'] = Normalizer::yes($f['foto_tarjeta']);
+        }
+        // Clima: íconos sin luna en las horas de noche; sin dato, lo pone el tema.
+        if ($kind === 'clima' && trim($f['sin_luna'] ?? '') !== '') {
+            $entry['no_moon'] = Normalizer::yes($f['sin_luna']);
+        }
         // Capa de imagen: su foto y las de "Más capas", cada una una capa quieta (SectionShell).
         if ($kind === 'capa') {
             $layers = array_values(array_filter(array_map(
@@ -1509,8 +1534,11 @@ final class InvitationConfigBuilder
         if (Normalizer::yes($page['derecho'] ?? '')) {
             $out['straight'] = true;
         }
-        if (Normalizer::yes($page['petalos'] ?? '')) {
-            $out['petals'] = true;
+        if (Normalizer::key($page['petalos'] ?? '') === 'estrellas') {
+            $out['petals'] = 'stars';
+        } elseif (trim($page['petalos'] ?? '') !== '') {
+            // "NO" también viaja: apaga las estrellas que un tema enciende por su cuenta.
+            $out['petals'] = Normalizer::yes($page['petalos']);
         }
         $sprigKey = Normalizer::key($page['ramita'] ?? '');
         if ($sprigKey === 'ninguna' || $sprigKey === 'ninguno') {

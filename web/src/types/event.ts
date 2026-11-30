@@ -78,6 +78,14 @@ export type EffectName =
   | 'goose-walk'
   | 'garland'
   | 'stork-flight'
+  | 'shooting-stars'
+  | 'star-burst'
+  | 'metal-glint'
+  | 'seal-stamp'
+  | 'crown-drop'
+  | 'slide-alternate'
+  | 'drop-in'
+  | 'star-pop'
 
 /** Forma de las orillas de una franja (sección difuminada con fondo). */
 export type EdgeStyle = 'fade' | 'torn' | 'city' | 'wave' | 'scallop' | 'straight' | 'lace' | 'picado' | 'ruffle'
@@ -116,7 +124,7 @@ export type TextureStyle =
 export type SilhouetteStyle = 'notch' | 'none'
 
 /** Forma de la tarjeta de cada sección: papel de barba (deckle, orilla irregular en los 4 lados) o recta. */
-export type CardStyle = 'deckle' | 'troquel' | 'none'
+export type CardStyle = 'deckle' | 'troquel' | 'perforado' | 'none'
 
 /** Filete fino por dentro de la silueta. */
 export type FilletStyle = 'burgundy' | 'gold' | 'none'
@@ -223,7 +231,7 @@ export interface CanvasElement extends CanvasValues {
 /** Un pliego: hoja grande que reúne secciones seguidas (`page.sheets`; cada sección dice el suyo en `sheet_group`). */
 export interface SheetDef {
   id: string
-  shape?: 'troquel' | 'deckle' | 'straight' | 'envelope'
+  shape?: 'troquel' | 'perforado' | 'deckle' | 'straight' | 'envelope'
   tone?: 'paper' | 'rose' | 'linen'
   /** Giro en grados; sin él se alterna −0.8 / +0.8 según su posición. */
   tilt?: number
@@ -248,6 +256,18 @@ export interface SectionConfig {
   countdown?: boolean
   /** `false` quita la hora junto al año de la fecha (tarjeta con cuenta). */
   show_time?: boolean
+  /** Portada sobre con forro: costura de puntos dorados en las orillas. */
+  stitching?: 'dots' | 'none'
+  /** Portada sobre con forro: estrellas doradas alrededor del sobre. */
+  ornaments?: 'celestial' | 'none'
+  /** Portada sobre con forro: el dibujo del forro (la imagen de `decor.lining` gana). */
+  lining_pattern?: 'stars' | 'toile'
+  /** Portada sobre con forro: encabezado, frase y fecha corta arriba del sobre cerrado. */
+  heading?: 'above' | 'none'
+  /** Portada sobre con forro: con foto de portada, la tarjeta la muestra en grande. */
+  photo_card?: boolean
+  /** Clima: las horas de noche usan íconos sin luna. */
+  no_moon?: boolean
   /** Dibuja los íconos grabados de la vestimenta. */
   icons?: boolean
   title?: string
@@ -536,8 +556,8 @@ export interface EventConfig {
     fillet?: FilletStyle
     card?: CardStyle
     pattern?: PatternStyle
-    /** Pétalos sutiles que caen por toda la invitación. */
-    petals?: boolean
+    /** Pétalos sutiles que caen por toda la invitación (`stars`: estrellitas doradas). */
+    petals?: boolean | 'stars'
     /** Títulos en relieve (letterpress estático). */
     relief?: boolean
     /** Ancho en px de cada repetición del papel de la página (mosaico); sin él, cubre. */

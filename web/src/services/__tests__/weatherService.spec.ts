@@ -49,6 +49,10 @@ describe('weatherService', () => {
     expect(describeWeather(81).label).toBe('Chubascos')
     expect(describeWeather(95).icon).toBe('cloud-bolt')
     expect(describeWeather(null, false)).toEqual({ label: '', icon: 'moon' })
+    // sin luna: de noche, estrella o nube; de día nada cambia
+    expect(describeWeather(0, false, true).icon).toBe('star')
+    expect(describeWeather(2, false, true).icon).toBe('cloud')
+    expect(describeWeather(0, true, true).icon).toBe('sun')
   })
 
   it('redondea temperaturas y escribe la hora como en la invitación', () => {

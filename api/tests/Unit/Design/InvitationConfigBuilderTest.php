@@ -814,4 +814,59 @@ class InvitationConfigBuilderTest extends TestCase
         $yes = $this->minimal([new DesignSection('fecha', ['cuenta' => 'SI'])]);
         $this->assertStringNotContainsString('countdown', json_encode($this->build($yes)->config));
     }
+
+    public function test_star_petals_perforated_card_and_envelope_options_travel_and_are_opt_in(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('portada', ['variante' => 'sobre-forro', 'costura' => 'puntos', 'adornos' => 'celeste', 'forro' => 'estrellas', 'encabezado' => 'arriba']),
+            new DesignSection('frase', ['texto' => 'Hola', 'tarjeta' => 'perforado']),
+        ]);
+        $design->page = ['petalos' => 'Estrellas', 'tarjeta' => 'perforado'];
+        $result = $this->build($design);
+        $config = $result->config;
+        $this->assertSame([], $result->errors());
+        $this->assertSame('stars', $config['page']['petals']);
+        $this->assertSame('perforado', $config['page']['card']);
+        $this->assertSame('dots', $config['sections'][0]['stitching']);
+        $this->assertSame('celestial', $config['sections'][0]['ornaments']);
+        $this->assertSame('stars', $config['sections'][0]['lining_pattern']);
+        $this->assertSame('above', $config['sections'][0]['heading']);
+        $this->assertSame('perforado', $config['sections'][1]['card']);
+
+        $off = $this->build($this->minimal([
+            new DesignSection('portada', ['costura' => 'ninguna', 'adornos' => 'ninguno', 'forro' => 'toile', 'encabezado' => 'ninguno']),
+        ]))->config['sections'][0];
+        $this->assertSame(['none', 'none', 'toile', 'none'], [$off['stitching'], $off['ornaments'], $off['lining_pattern'], $off['heading']]);
+
+        $json = json_encode($this->build($this->minimal([new DesignSection('portada', ['costura' => '', 'adornos' => ''])]))->config);
+        foreach (['petals', 'stitching', 'ornaments', 'lining_pattern', 'heading'] as $word) {
+            $this->assertStringNotContainsString($word, $json);
+        }
+    }
+
+    public function test_the_photo_card_the_moonless_weather_and_turning_petals_off_travel_and_are_opt_in(): void
+    {
+        $design = $this->minimal([
+            new DesignSection('portada', ['foto_tarjeta' => 'SI', 'imagen_sobre_bolsa' => 'ninguna', 'imagen_estrella' => 'ninguna']),
+            new DesignSection('clima', ['sin_luna' => 'SI', 'visible' => 'NO']),
+            new DesignSection('cierre', ['imagen_lacre' => 'sello.webp', 'imagen_sobre_cerrado' => 'ninguna']),
+        ]);
+        $design->page = ['petalos' => 'NO'];
+        $result = $this->build($design);
+        $sections = collect($result->config['sections']);
+        $this->assertFalse($result->config['page']['petals']);
+        $this->assertTrue($sections->firstWhere('type', 'hero-envelope')['photo_card']);
+        $this->assertSame(['envelope_pocket' => null, 'star' => null], $sections->firstWhere('type', 'hero-envelope')['decor']);
+        $this->assertArrayHasKey('seal', $sections->firstWhere('type', 'closing')['decor']);
+        foreach ($result->issues as $issue) {
+            $this->assertStringNotContainsString('adorno', $issue['message']);
+        }
+
+        $off = $this->build($this->minimal([new DesignSection('portada', ['foto_tarjeta' => 'NO'])]))->config['sections'][0];
+        $this->assertFalse($off['photo_card']);
+        $json = json_encode($this->build($this->minimal([new DesignSection('portada', ['foto_tarjeta' => ''])]))->config);
+        foreach (['photo_card', 'no_moon', 'petals'] as $word) {
+            $this->assertStringNotContainsString($word, $json);
+        }
+    }
 }

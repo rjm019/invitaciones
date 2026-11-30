@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { petalDrift } from '../petalService'
+import { petalDrift, starDrift } from '../petalService'
 
 describe('petalDrift', () => {
   it('da 8 pétalos por omisión y los mismos con la misma semilla', () => {
@@ -31,5 +31,29 @@ describe('petalDrift', () => {
     const petals = petalDrift('xv')
     expect(new Set(petals.map((p) => p.delay)).size).toBe(8)
     expect(petals.map((p) => p.dir)).toEqual([1, -1, 1, -1, 1, -1, 1, -1])
+  })
+})
+
+describe('starDrift', () => {
+  it('da 8 estrellitas repetibles con la misma semilla', () => {
+    expect(starDrift('xv')).toHaveLength(8)
+    expect(starDrift('xv')).toEqual(starDrift('xv'))
+    expect(starDrift('xv')).not.toEqual(starDrift('otra'))
+    expect(starDrift('xv', 0)).toEqual([])
+  })
+
+  it('son chicas, caen más lento que los pétalos y titilan', () => {
+    for (const s of starDrift('rangos', 40)) {
+      expect(s.size).toBeGreaterThanOrEqual(0.55)
+      expect(s.size).toBeLessThanOrEqual(1)
+      expect(s.duration).toBeGreaterThanOrEqual(24)
+      expect(s.duration).toBeLessThanOrEqual(36)
+      expect(s.twinkle).toBeGreaterThanOrEqual(2.4)
+      expect(s.twinkle).toBeLessThanOrEqual(4.4)
+      expect(s.opacity).toBeGreaterThanOrEqual(0.55)
+      expect(s.opacity).toBeLessThanOrEqual(0.9)
+      expect(s.delay).toBeLessThanOrEqual(0)
+      expect(s.twinkleDelay).toBeLessThanOrEqual(0)
+    }
   })
 })

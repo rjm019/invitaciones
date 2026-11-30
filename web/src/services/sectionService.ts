@@ -70,6 +70,19 @@ export function resolveSections(
         desktop: section.desktop ?? defaults.desktop ?? 'full',
         panel: defaults.panel !== false,
         ...(defaults.panelColor ? { panelColor: defaults.panelColor } : {}),
+        // Las opciones del sobre de la portada que pone el tema (las de la sección ganan).
+        ...(defaults.stitching ? { stitching: section.stitching ?? defaults.stitching } : {}),
+        ...(defaults.ornaments ? { ornaments: section.ornaments ?? defaults.ornaments } : {}),
+        ...(defaults.lining_pattern
+          ? { lining_pattern: section.lining_pattern ?? defaults.lining_pattern }
+          : {}),
+        ...(defaults.heading ? { heading: section.heading ?? defaults.heading } : {}),
+        ...(defaults.photo_card !== undefined
+          ? { photo_card: section.photo_card ?? defaults.photo_card }
+          : {}),
+        ...(defaults.no_moon !== undefined
+          ? { no_moon: section.no_moon ?? defaults.no_moon }
+          : {}),
         background: Object.keys(background).length ? background : undefined,
         effects,
         decor,
@@ -83,7 +96,7 @@ const WEATHER_AFTER_MS = 24 * 60 * 60 * 1000
 
 /**
  * Quita las secciones que no tendrían nada que mostrar: la playlist sin un enlace de
- * Spotify válido, el hospedaje sin hoteles, la mesa de regalos sin tiendas ni sobres, la galería sin fotos, la trivia sin preguntas, la historia sin mensaje ni momentos, la información sin preguntas, el video y la publicación sin enlace válido y el
+ * Spotify válido, el hospedaje sin hoteles, la mesa de regalos sin tiendas ni sobres (salvo la de `estuche` con título o texto), la galería sin fotos, la trivia sin preguntas, la historia sin mensaje ni momentos, la información sin preguntas, el video y la publicación sin enlace válido y el
  * clima cuando el evento ya pasó. Así no queda un hueco en la página.
  */
 export function withContent<T extends SectionConfig>(
@@ -94,7 +107,8 @@ export function withContent<T extends SectionConfig>(
   return sections.filter((s) => {
     if (s.type === 'spotify') return spotifyEmbed(event.music.spotify_url) !== null
     if (s.type === 'hotels') return event.hotels.length > 0
-    if (s.type === 'gifts') return hasGifts(event.gifts)
+    // La mesa con estuche también se sostiene sola con su título o su texto.
+    if (s.type === 'gifts') return hasGifts(event.gifts) || (s.variant === 'estuche' && !!(s.title || s.text))
     if (s.type === 'envelope-rain') return !!event.envelope
     if (s.type === 'gallery') return (s.photos?.length ?? 0) > 0
     if (s.type === 'trivia') return (s.questions?.length ?? 0) > 0

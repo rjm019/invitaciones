@@ -181,3 +181,12 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 79. ~~**Fly:** ¿se sube a Fly como invitación de prueba y como plantilla del gestor?~~ *Hecho el 12-nov por orden del usuario: release v43, `/e/baby-shower-emilia` y `plantilla-arrullo`.*
 80. ~~**La rama:** ¿el tema `arrullo` se une a `main` y se hace push?~~ *Hecho el 12-nov por orden del usuario: unido a `main` y en GitHub.*
 81. **Fallos que no son del tema:** (a) dos pruebas de `DesignFormatTest` fallan desde el 11-nov porque usan la fecha fija `2026-11-10` ("La fecha límite no puede ser antes de hoy"): ¿las arreglo con una fecha relativa a hoy? (b) el botón "Agregar al calendario" de la fecha `loteria` del tema `fiesta` sale sin estilo (enlace azul): ¿lo estilizo con los botones de la página?
+
+### XV de Betzabe (tema `vino`, 29-nov)
+
+82. **Fecha y hora:** ¿qué día son los XV y hasta cuándo se confirma? Hoy dice 15-may-2027 y 1-may (provisionales).
+83. **Misa:** ¿habrá? Faltan parroquia, hora y mapa.
+84. **Canción:** falta el MP3 (se puede subir en el gestor); sin él el botón de música sale apagado.
+85. **Mesa de regalos:** ¿tienda y número de evento? Hoy solo sale el estuche con el mensaje.
+86. **Dress code:** ¿hay colores reservados para ella (rojo, vino)?
+

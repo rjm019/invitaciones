@@ -2,13 +2,15 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useEvent } from '@/composables/useEvent'
+import { vReveal } from '@/directives/reveal'
 import type { ResolvedSection } from '@/types/event'
 
 /**
  * Hospedaje: los hoteles recomendados de la pestaña "hoteles", cada uno en una tarjeta de
  * papel con su nota ("A unos pasos del salón"), dirección y botones a Maps y para llamar.
  * La foto es opcional (columna "foto"). Efectos: con "cascada" las tarjetas entran una tras
- * otra, "brillo" pasa por los botones, "flotar" mueve el ícono y "acercamiento", las fotos.
+ * otra, "brillo" pasa por los botones, "flotar" mueve el ícono y "acercamiento", las fotos. Con
+ * "entrada_alterna" entran una desde cada lado.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event, resolveAsset } = useEvent()
@@ -37,7 +39,14 @@ const cardStyle = computed(() =>
     <p v-if="section.text" class="hotels__text" data-text="text">{{ section.text }}</p>
 
     <div class="hotels__list">
-      <article v-for="hotel in hotels" :key="hotel.name" class="hotels__card" :style="cardStyle">
+      <article
+        v-for="(hotel, i) in hotels"
+        :key="hotel.name"
+        v-reveal="section.effects.includes('slide-alternate')"
+        :data-fx-slide="section.effects.includes('slide-alternate') ? (i % 2 ? 'right' : 'left') : undefined"
+        class="hotels__card"
+        :style="cardStyle"
+      >
         <div v-if="hotel.photo" class="hotels__frame fx-photo">
           <img
             :src="hotel.photo"

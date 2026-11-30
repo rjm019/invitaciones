@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   FABRIC_EFFECTS,
+  shootingStars,
+  starShower,
   laceDoilies,
   laceStrokes,
   lightDust,
@@ -489,6 +491,38 @@ describe('efectos de baby shower', () => {
       expect(s.top).toBeLessThan(2)
       expect(s.duration).toBeGreaterThanOrEqual(80)
       expect(s.wave).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('estrellas del tema de fiesta', () => {
+  it('estrellas fugaces: repetibles, alternan de lado, siempre bajan y no coinciden', () => {
+    const stars = shootingStars('itinerario', 3)
+    expect(stars).toEqual(shootingStars('itinerario', 3))
+    expect(stars).not.toEqual(shootingStars('cierre', 3))
+    expect(stars).toHaveLength(3)
+    expect(new Set(stars.map((s) => s.period)).size).toBe(3)
+    for (const [i, s] of stars.entries()) {
+      expect(Math.sin((s.angle * Math.PI) / 180)).toBeGreaterThan(0)
+      const toRight = Math.cos((s.angle * Math.PI) / 180) > 0
+      expect(toRight ? s.left : 100 - s.left).toBeLessThan(25)
+      if (i) expect(toRight).not.toBe(Math.cos((stars[i - 1]!.angle * Math.PI) / 180) > 0)
+      expect(s.delay).toBeGreaterThan(0)
+    }
+    expect(FABRIC_EFFECTS).toContain('shooting-stars')
+  })
+
+  it('estallido: unas veinte estrellas que se abren hacia todos lados, con semilla', () => {
+    const stars = starShower('portada')
+    expect(stars).toEqual(starShower('portada'))
+    expect(stars).not.toEqual(starShower('cierre'))
+    expect(stars).toHaveLength(20)
+    expect(stars.some((s) => s.dx < 0) && stars.some((s) => s.dx > 0)).toBe(true)
+    expect(stars.some((s) => s.dy < 0) && stars.some((s) => s.dy > 0)).toBe(true)
+    expect(stars.some((s) => s.five) && stars.some((s) => !s.five)).toBe(true)
+    for (const s of stars) {
+      expect(Math.abs(s.dx)).toBeLessThanOrEqual(48)
+      expect(s.delay + s.duration).toBeLessThan(3.5)
     }
   })
 })

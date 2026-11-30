@@ -467,6 +467,128 @@
 }
 
 /*
+ * Boleto de papel (tarjeta="perforado", en la página o en una sección): una hilera de
+ * perforaciones semicirculares arriba y abajo (`--perforation-radius` 0.3rem, una cada
+ * `--perforation-gap` 1.1rem; `round` las ajusta a un número entero a lo ancho), las cuatro
+ * esquinas cóncavas (`--perforation-corner`, 1.1rem) y un filete fino de oro por dentro
+ * (`--perforation-line`) a `--perforation-inset` (0.65rem) que sigue las esquinas. Todo es de
+ * tamaño fijo (no se estira con el alto) y quieto. La máscara es la unión de las dos tiras y el
+ * centro, recortada (intersect) por las cuatro esquinas. Se lleva la sombra de afuera: el
+ * volumen es una sombra interior suave (`--perforation-shade`). `--perforation-a` es hasta
+ * dónde llega cada arco del filete: con otras medidas, sqrt((c + d)² - d²) - d (c = esquina,
+ * d = margen). `.paper-card` la sigue igual que a las demás formas.
+ */
+:is(
+    .invitation[data-card='perforado'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='perforado'] .section--weather .weather__card,
+    .invitation[data-card='perforado'] .paper-card,
+    .invitation .section--hotels--perforado .hotels__card,
+    .invitation .section--rsvp--perforado.section--panel:not([data-card]),
+    .invitation .section--envelope-rain--perforado.section--panel:not([data-card]),
+    .sheet[data-shape='perforado']
+  ) {
+  --_pr: var(--perforation-radius, 0.3rem);
+  --_pg: var(--perforation-gap, 1.1rem);
+  --_pc: var(--perforation-corner, 1.1rem);
+  --_ph: calc(var(--_pr) * 2);
+  border-radius: 0;
+  clip-path: none;
+  box-shadow: inset 0 0 0.9rem var(--perforation-shade, rgb(60 30 40 / 0.14));
+  -webkit-mask:
+    radial-gradient(circle at 0 0, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 50% 0, #0000 var(--_pr), #000 calc(var(--_pr) + 0.75px)) top left / var(--_pg) var(--_ph) round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--_pr), #000 calc(var(--_pr) + 0.75px)) bottom left / var(--_pg) var(--_ph) round no-repeat,
+    linear-gradient(#000,#000) 0 50% / 100% calc(100% - 2 * var(--_ph) + 2px) no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--_pc), #000 calc(var(--_pc) + 1px)) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 50% 0, #0000 var(--_pr), #000 calc(var(--_pr) + 0.75px)) top left / var(--_pg) var(--_ph) round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--_pr), #000 calc(var(--_pr) + 0.75px)) bottom left / var(--_pg) var(--_ph) round no-repeat,
+    linear-gradient(#000,#000) 0 50% / 100% calc(100% - 2 * var(--_ph) + 2px) no-repeat;
+  -webkit-mask-composite: source-in, source-in, source-in, source-in, source-over, source-over, source-over;
+  mask-composite: intersect, intersect, intersect, intersect, add, add, add;
+}
+:where(
+    .invitation[data-card='perforado'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='perforado'] .section--weather .weather__card,
+    .invitation[data-card='perforado'] .paper-card,
+    .invitation .section--hotels--perforado .hotels__card,
+    .invitation .section--rsvp--perforado.section--panel:not([data-card]),
+    .invitation .section--envelope-rain--perforado.section--panel:not([data-card]),
+    .sheet[data-shape='perforado']
+  ) {
+  position: relative;
+}
+/* El filete de oro: cuatro arcos y cuatro rectas, como el de la silueta con muescas. */
+:is(
+    .invitation[data-card='perforado'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='perforado'] .section--weather .weather__card,
+    .invitation[data-card='perforado'] .paper-card,
+    .invitation .section--hotels--perforado .hotels__card,
+    .invitation .section--rsvp--perforado.section--panel:not([data-card]),
+    .invitation .section--envelope-rain--perforado.section--panel:not([data-card]),
+    .sheet[data-shape='perforado']
+  )::before {
+  --d: var(--perforation-inset, 0.65rem);
+  --a: var(--perforation-a, 0.97rem);
+  --r: calc(var(--_pc) + var(--d));
+  --c: var(--perforation-line, var(--color-oro, var(--color-primary-soft)));
+  --arc: #0000 calc(var(--r) - 1.5px), var(--c) calc(var(--r) - 1px), var(--c) var(--r),
+    #0000 calc(var(--r) + 0.5px);
+  content: '';
+  position: absolute;
+  inset: var(--d);
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at calc(var(--d) * -1) calc(var(--d) * -1), var(--arc)) left top /
+      var(--a) var(--a) no-repeat,
+    radial-gradient(circle at calc(var(--a) + var(--d)) calc(var(--d) * -1), var(--arc)) right top /
+      var(--a) var(--a) no-repeat,
+    radial-gradient(circle at calc(var(--d) * -1) calc(var(--a) + var(--d)), var(--arc)) left bottom /
+      var(--a) var(--a) no-repeat,
+    radial-gradient(circle at calc(var(--a) + var(--d)) calc(var(--a) + var(--d)), var(--arc)) right
+      bottom / var(--a) var(--a) no-repeat,
+    linear-gradient(var(--c), var(--c)) var(--a) top / calc(100% - 2 * var(--a)) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) var(--a) bottom / calc(100% - 2 * var(--a)) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) left var(--a) / 1px calc(100% - 2 * var(--a)) no-repeat,
+    linear-gradient(var(--c), var(--c)) right var(--a) / 1px calc(100% - 2 * var(--a)) no-repeat;
+}
+/* Ya trae su filete: el recto de la opción `filete` cruzaría las esquinas. */
+:is(
+    .invitation[data-card='perforado'] .section--panel:not([data-card]),
+    .invitation .section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--rsvp--deckle.section--panel:not([data-card='none']),
+    .invitation .section--rsvp--deckle.section--panel[data-card='perforado'],
+    .invitation[data-card='perforado'] .section--hotels--deckle .hotels__card,
+    .invitation[data-card='perforado'] .section--weather .weather__card,
+    .invitation[data-card='perforado'] .paper-card,
+    .invitation .section--hotels--perforado .hotels__card,
+    .invitation .section--rsvp--perforado.section--panel:not([data-card]),
+    .invitation .section--envelope-rain--perforado.section--panel:not([data-card]),
+    .sheet[data-shape='perforado']
+  )::after {
+  display: none;
+}
+
+/*
  * Tarjeta troquelada (tarjeta="troquel", en la página o en una sección): una tarjeta de papelería
  * fina de doble capa, como un troquel, una placa ornamentada: en cada esquina un recorte cóncavo amplio (cuarto de círculo) y, entre el recorte y el lado recto, un hombro convexo chico (`assets/troquel-*.svg`; tamaño de esquina fijo `--troquel-corner`, 3.6rem: no se estira con el alto). La orilla (`--troquel-rim`, 0.55rem, color `--troquel-rim-color`, por defecto `--color-primary-soft`) sigue la misma forma por dentro del papel. El papel es el fondo de la tarjeta (`--color-panel`, textura y
  * estampado incluidos). La máscara del elemento recorta la forma exterior y ::before pinta la orilla: un relleno con la forma interior (la misma máscara, corrida `--troquel-rim`) restada. La máscara se lleva la sombra de afuera:

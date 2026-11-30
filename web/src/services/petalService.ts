@@ -42,3 +42,41 @@ export function petalDrift(seed: string, count = 8): Petal[] {
     opacity: round(0.35 + rand() * 0.3),
   }))
 }
+
+/** Una estrellita que cae: como un pétalo, pero más lenta y titilando. */
+export interface Star {
+  /** Posición horizontal de salida, en % del ancho. */
+  left: number
+  /** Lado de la estrella en rem (0.55–1). */
+  size: number
+  /** Segundos que tarda en caer (24–36). */
+  duration: number
+  /** Retraso negativo en segundos de la caída. */
+  delay: number
+  /** Vaivén horizontal máximo en px. */
+  sway: number
+  /** Segundos de cada destello (2.4–4.4). */
+  twinkle: number
+  /** Retraso negativo en segundos del destello. */
+  twinkleDelay: number
+  /** Opacidad en su punto más brillante (0.55–0.9). */
+  opacity: number
+}
+
+/** Estrellitas doradas para toda la invitación; con la misma semilla salen siempre las mismas. */
+export function starDrift(seed: string, count = 8): Star[] {
+  const rand = seededRandom(`estrellas:${seed}`)
+  return Array.from({ length: count }, (_, i) => {
+    const twinkle = round(2.4 + rand() * 2, 1)
+    return {
+      left: round(((i + rand() * 0.8) / count) * 96 + 2),
+      size: round(0.55 + rand() * 0.45),
+      duration: round(24 + rand() * 12, 1),
+      delay: round(-((i + rand()) / count) * 36, 1),
+      sway: Math.round(12 + rand() * 24),
+      twinkle,
+      twinkleDelay: round(-rand() * twinkle, 1),
+      opacity: round(0.55 + rand() * 0.35),
+    }
+  })
+}

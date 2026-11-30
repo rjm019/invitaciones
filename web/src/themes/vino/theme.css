@@ -1,0 +1,260 @@
+/*
+ * Vino: papel borgoña (la página), boletos de papel marfil (las tarjetas), oro y tinta
+ * borgoña. Sobre el marfil se escribe en borgoña; sobre la página, en marfil cálido con
+ * títulos en oro claro. La paleta se puede cambiar por invitación (bloque "colores"); fuera
+ * de aquí no hay colores fijos: los diseños leen estos tokens.
+ */
+:root[data-theme='vino'] {
+  --color-bg: #5a0f1b;
+  --color-text: #5a0f1b;
+  --color-primary: #7a1626;
+  --color-primary-strong: #5a0f1b;
+  --color-primary-soft: #e2c98a;
+  --color-accent: #b8924a;
+  --color-accent-soft: #ecdfc4;
+  /* Botones del panel del dueño (letra blanca encima) */
+  --color-accent-strong: #7a1626;
+  --color-surface: #fbf6ec;
+  --color-frame: #d9c399;
+  --color-on-button: #fbf6ec;
+  --color-paper: #fbf6ec;
+  --color-panel: #f6efe3;
+  --color-panel-alt: #efe5d3;
+  --color-panel-warm: #f4ead8;
+  --color-panel-pearl: #fbf6ec;
+  --color-night: #5a0f1b;
+  --color-on-night: #f1e3cf;
+  /* Los materiales de la papelería */
+  --color-borgona: #5a0f1b;
+  --color-vino: #7a1626;
+  --color-marfil: #f6efe3;
+  --color-sobre-borgona: #f1e3cf;
+  --color-oro: #b8924a;
+  --color-oro-claro: #e2c98a;
+  /* El sobre de la portada, vino (`colores,,sobre` lo cambia) */
+  --color-envelope: var(--color-vino);
+  /* El lacre en oro, con letra de imprenta con serif */
+  --seal-gold: #b8924a;
+  --seal-light: #f6e5b4;
+  --seal-tone: gold;
+  --seal-initials: 'XV';
+  --seal-serif: 1;
+  --seal-font: var(--font-serif);
+
+  /* Las piezas en foto: el papel marfil con grabado en seco y el lacre liso */
+  --paper-grain: url('../_shared/assets/papel-grabado.webp');
+  --seal-photo: url('../_shared/assets/lacre-oro-liso.webp');
+
+  --shadow-card: 0 14px 28px -14px rgb(20 0 4 / 0.55);
+  --shadow-button: none;
+  --panel-radius: 0;
+  --panel-shadow: none;
+  --panel-border: none;
+}
+
+/* El papel de algodón borgoña con una viñeta suave, quieto detrás de todo. */
+:root[data-theme='vino'] .invitation__paper {
+  background:
+    radial-gradient(120% 85% at 50% 38%, transparent 45%, rgb(20 0 4 / 0.42) 100%),
+    var(--page-bg-image, none) center / cover no-repeat,
+    url('../_shared/assets/papel-algodon.webp') 0 0 / 16rem repeat,
+    var(--color-bg);
+  background-blend-mode: normal, normal, soft-light, normal;
+}
+
+/* Lo que va directo sobre el borgoña (secciones sin panel, pie y espera): marfil y oro claro. */
+:root[data-theme='vino'] :is(.section--bare, .invitation-footer, .page-loader) {
+  --color-text: var(--color-sobre-borgona);
+  --color-primary: var(--color-oro-claro);
+  --color-primary-strong: var(--color-sobre-borgona);
+  --color-accent: var(--color-oro-claro);
+  color: var(--color-text);
+}
+/* Una pieza de papel sobre el borgoña vuelve a la tinta del marfil. */
+:root[data-theme='vino']
+  .section--bare
+  :is(
+    .paper-card,
+    .bcr__card,
+    .dcl__note,
+    .gc__polaroid,
+    .section--hotels--perforado .hotels__card,
+    .section--dedications--carta .dedication
+  ) {
+  --color-text: var(--color-borgona);
+  --color-primary: var(--color-vino);
+  --color-primary-strong: var(--color-borgona);
+  --color-accent: var(--color-oro);
+  --rn-ink: var(--color-borgona);
+  color: var(--color-text);
+}
+
+/* El brillo de metal es de los títulos sobre el borgoña: en el marfil, tinta lisa. */
+:root[data-theme='vino']
+  .invitation[data-metal]
+  :is(
+    .section--panel,
+    .paper-card,
+    .bcr__card,
+    .dcl__note,
+    .cie__envelope,
+    .section--hotels--perforado .hotels__card,
+    .section--dedications--carta .dedication
+  )
+  :is([data-text='title'], [data-text='name'], [data-text='date'], [data-text='digits']):not(
+    :has(*)
+  ) {
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Botones finos con el filo de oro. */
+:root[data-theme='vino'] .invitation[data-buttons='fine'] .inv-btn {
+  --btn-border: 1px solid var(--color-oro);
+}
+
+/* Los rótulos en versalitas espaciadas. */
+:root[data-theme='vino'] .section--panel [data-text='subtitle'] {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* En el panel del dueño la tinta suave va más cargada: la de siempre se lee poco sobre el marfil. */
+:root[data-theme='vino'] .panel {
+  --p-muted: color-mix(in srgb, var(--color-text) 80%, white);
+}
+
+/* Sin la ramita de flores en las tarjetas de papel (la invitación puede poner la suya). */
+:root[data-theme='vino'] .invitation {
+  --sprig-image: none;
+}
+
+/*
+ * El botón flotante de la música: el mismo lacre en foto que el del reproductor (play o pausa
+ * según suene). La foto trae su relieve y su sombra; el signo dibujado se oculta (el botón
+ * conserva su nombre accesible). Sin ondas ni entrada con movimiento.
+ */
+:root[data-theme='vino'] .mini-player {
+  width: 3.6rem;
+  height: 3.6rem;
+  background: url('../_shared/assets/lacre-oro-play.webp') center / 114% no-repeat;
+  box-shadow: none;
+}
+:root[data-theme='vino'] .mini-player.is-playing {
+  background-image: url('../_shared/assets/lacre-oro-pausa.webp');
+}
+:root[data-theme='vino'] .mini-player .mini-player__icon {
+  opacity: 0;
+}
+:root[data-theme='vino'] .mini-player:focus-visible {
+  outline: 2px solid var(--color-oro-claro);
+  outline-offset: 3px;
+}
+:root[data-theme='vino'] .mini-player::before,
+:root[data-theme='vino'] .mini-player::after {
+  display: none;
+  animation: none;
+}
+:root[data-theme='vino'] .mini-player-enter-active,
+:root[data-theme='vino'] .mini-player-leave-active {
+  transition: opacity calc(0.3s * var(--motion-scale)) ease;
+}
+:root[data-theme='vino'] .mini-player-enter-from,
+:root[data-theme='vino'] .mini-player-leave-to {
+  transform: none;
+}
+
+/*
+ * El papel marfil de todas las piezas (boletos, tarjetas, nota, polaroids, hojas): la foto del
+ * papel con grabado en seco, en mosaico, en lugar de la fibra dibujada.
+ */
+:root[data-theme='vino']
+  .invitation
+  :is(
+    .section.section--panel,
+    .paper-card,
+    .bcr__card,
+    .dcl__note,
+    .dcl__polaroid,
+    .gc__polaroid,
+    .grs__face.grs__face--back,
+    .section.section--hotels--perforado .hotels__card,
+    .section.section--dedications--carta .dedication,
+    .section.section--dedications--carta .dedication__note-card
+  ) {
+  background-image: var(--paper-grain);
+  background-position: 0 0;
+  background-size: 20rem;
+  background-repeat: repeat;
+  background-blend-mode: normal;
+}
+/* La tarjeta de la bendición conserva su orilla tostada encima del papel. */
+:root[data-theme='vino'] .invitation .bcr__card {
+  background-image:
+    radial-gradient(
+      120% 80% at 50% 30%,
+      transparent 55%,
+      color-mix(in srgb, var(--color-oro) 16%, transparent)
+    ),
+    var(--paper-grain);
+  background-size:
+    auto,
+    20rem;
+  background-repeat: no-repeat, repeat;
+}
+
+/*
+ * Los lacres de las pieles `perforado` y `carta`: la foto del lacre (trae su forma y su sombra;
+ * la cera ocupa ~82 % del cuadro).
+ */
+:root[data-theme='vino']
+  .invitation
+  :is(
+    .section.section--envelope-rain--perforado .rain__icon,
+    .section.section--rsvp--perforado .rsvp__oval,
+    .section.section--dedications--carta .dedication
+  )::after {
+  border-radius: 0;
+  background: var(--seal-photo) center / contain no-repeat;
+  box-shadow: none;
+  scale: 1.14;
+}
+
+/* El sobrecito de la lluvia de sobres y sus dos estrellas, en foto. */
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__icon {
+  background: url('../_shared/assets/sobre-vino-cerrado.webp') center / cover no-repeat;
+  padding: 0;
+}
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__icon::before {
+  display: none;
+}
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__icon::after {
+  top: 50%;
+}
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__box::before,
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__box::after {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: url('../_shared/assets/estrella-oro.webp') center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  rotate: -12deg;
+}
+:root[data-theme='vino'] .invitation .section.section--envelope-rain--perforado .rain__box::after {
+  width: 1.15rem;
+  height: 1.1rem;
+  background-image: url('../_shared/assets/estrella5-oro.webp');
+  rotate: 14deg;
+}
+
+/*
+ * Clima: la hoja de los datos va en un marfil más tostado (así se lee su orilla perforada sobre
+ * el boleto) y su rótulo en vino, que en oro no se leía.
+ */
+:root[data-theme='vino'] .invitation .section.section--weather .weather__card {
+  background: var(--paper-grain) 0 0 / 20rem repeat, var(--color-panel-alt);
+  background-blend-mode: multiply;
+}
+:root[data-theme='vino'] .invitation .section.section--weather .weather__kind {
+  color: var(--color-vino);
+}

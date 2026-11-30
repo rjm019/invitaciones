@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="#000">
+  <!-- Forro de estrellas: destellos finos de cuatro puntas y polvo de puntos, regados sin cuadrícula. Mosaico sin costura (240 × 240): nada cruza las orillas. Se usa como máscara. -->
+  <defs>
+    <path id="e" d="M0 -10C.35 -2.4 1.5 -.6 7 0C1.5 .6 .35 2.4 0 10C-.35 2.4 -1.5 .6 -7 0C-1.5 -.6 -.35 -2.4 0 -10Z"/>
+  </defs>
+  <use href="#e" transform="translate(46 38) scale(1.50)"/>
+  <use href="#e" transform="translate(171 74) scale(0.96)"/>
+  <use href="#e" transform="translate(98 128) scale(0.66)"/>
+  <use href="#e" transform="translate(204 172) scale(1.26)"/>
+  <use href="#e" transform="translate(62 196) scale(0.84)"/>
+  <use href="#e" transform="translate(139 214) scale(0.50)"/>
+  <use href="#e" transform="translate(121 22) scale(0.54)"/>
+  <circle cx="17" cy="103" r="1.56"/>
+  <circle cx="85" cy="71" r="1.04"/>
+  <circle cx="142" cy="109" r="1.30"/>
+  <circle cx="213" cy="27" r="1.69"/>
+  <circle cx="227" cy="112" r="1.04"/>
+  <circle cx="167" cy="150" r="0.91"/>
+  <circle cx="35" cy="150" r="1.17"/>
+  <circle cx="108" cy="179" r="1.56"/>
+  <circle cx="186" cy="226" r="1.04"/>
+  <circle cx="17" cy="224" r="0.91"/>
+</svg>

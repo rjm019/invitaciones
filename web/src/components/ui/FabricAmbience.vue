@@ -53,10 +53,13 @@ import {
   pearlStrands,
   petals,
   ribbonCurls,
+  shootingStars,
   soapBubbles,
   storkFlights,
   tulleVeils,
 } from '@/services/effectsService'
+import starUrl from '@/themes/_shared/assets/estrella.svg?url'
+import { decorOr } from '@/services/decorService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -94,6 +97,8 @@ import type { ResolvedSection } from '@/types/event'
  * - juguetes (baby-icons): cosas de bebé (osito, biberón, sonaja…) a los costados, que entran una tras otra y se mecen.
  * - franja_bebe (baby-strip): una hilera de esas cosas al pie, parejas en la base, cada una con su vaivén o saltito.
  * - ciguena (stork-flight): una cigüeña con su bultito cruza la franja de arriba; más tarde, otra al revés.
+ * - estrellas_fugaces (shooting-stars): cada tanto una estrella cruza en diagonal con su estela
+ *   (toma la ranura `estrella`; sin ella, el destello dibujado).
  * Solo se anima transform, opacity y las propiedades individuales translate/rotate/scale
  * (que no repintan); nada de blur ni sombras animadas. `entered` arranca las entradas.
  */
@@ -138,6 +143,8 @@ const daisies = computed(() => (has('daisies') ? daisyRow(seed.value) : []))
 const bubbles = computed(() => (has('bubbles') ? soapBubbles(seed.value) : []))
 const goose = computed(() => has('goose-walk'))
 const garland = computed(() => has('garland'))
+const shooting = computed(() => (has('shooting-stars') ? shootingStars(seed.value) : []))
+const shootingStar = computed(() => decorOr(props.section.decor, 'star', starUrl))
 const storks = computed(() => (has('stork-flight') ? storkFlights(seed.value) : []))
 const babyArt: Record<string, string> = {
   osito: babyOsito,
@@ -160,6 +167,27 @@ const tileArt = [tile1, tile2, tile3, tile4]
 </script>
 
 <template>
+  <div v-if="shooting.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <span
+      v-for="(s, i) in shooting"
+      :key="i"
+      class="fab-shoot"
+      :style="{ top: `${s.top}%`, left: `${s.left}%`, rotate: `${s.angle}deg` }"
+    >
+      <span
+        class="fab-shoot__fly"
+        :style="{
+          '--fab-travel': `${s.travel}cqi`,
+          animationDuration: motionTime(s.period),
+          animationDelay: motionTime(s.delay),
+        }"
+      >
+        <span class="fab-shoot__trail" />
+        <img v-if="shootingStar" :src="shootingStar" alt="" class="fab-shoot__star" :style="{ width: `${s.size}rem` }" draggable="false" />
+      </span>
+    </span>
+  </div>
+
   <div v-if="doilies.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
     <span
       v-for="(d, i) in doilies"

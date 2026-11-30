@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import FxText from '@/components/ui/FxText.vue'
 import MonogramFlourish from '@/components/ui/MonogramFlourish.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
 import { useEvent } from '@/composables/useEvent'
@@ -9,8 +10,15 @@ import { useMusic } from '@/composables/useMusic'
 import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
+import { vReveal } from '@/directives/reveal'
+import { localDate } from '@/services/calendarService'
+import { luminance, normalizeHex } from '@/services/colorService'
+import { pad2 } from '@/services/countdownService'
 import { dateParts } from '@/services/dateFormatService'
 import { decorOr } from '@/services/decorService'
+import { motionTime, starShower } from '@/services/effectsService'
+import starUrl from '@/themes/_shared/assets/estrella.svg?url'
+import starLiningUrl from '@/themes/_shared/assets/forro-estrellas.svg?url'
 import paperUrl from '@/themes/_shared/assets/papel-algodon.webp?url'
 import liningUrl from '@/themes/_shared/assets/toile-rosas.svg?url'
 import type { ResolvedSection } from '@/types/event'
@@ -27,15 +35,37 @@ import type { ResolvedSection } from '@/types/event'
  * rosas); con `imagen_forro,ninguna` no hay forro: por dentro el sobre es el mismo papel, un
  * poco más oscuro.
  *
+ * Opciones (de la sección o del tema): `lining_pattern: 'stars'` (CSV `forro,estrellas`) cambia el
+ * toile por estrellas finas en oro, solo en la solapa y con el interior liso (una imagen en la ranura
+ * `forro` gana); `stitching: 'dots'`
+ * (`costura,puntos`) cose puntitos dorados por las orillas de las solapas y el contorno (SVG
+ * quietos, cada uno viaja con su pieza); `ornaments: 'celestial'` (`adornos,celeste`) pone
+ * estrellas doradas alrededor (ranuras `estrella` y `estrella_cinco`; sin ellas, el destello
+ * dibujado), que titilan solo con opacity. Con un sobre oscuro (`colores,,sobre`)
+ * los brillos y las sombras cambian para que los dobleces se sigan leyendo. `heading: 'above'`
+ * (`encabezado,arriba`) escribe sobre el sobre cerrado el `titulo` (sin él, «Invitación») en
+ * caligrafía, la frase (`subtitulo` o la del evento) en versalitas y la fecha corta (dd.mm.aaaa); al
+ * abrir se desvanece con el rótulo, y las estrellas se corren para dejarle su lugar.
+ *
+ * Fotos: las ranuras `sobre_bolsa`, `sobre_solapa`, `sobre_forro` (la solapa por dentro, punta
+ * arriba) y `sobre_interior` pintan cada pieza con su foto y apagan sus degradados, fibra,
+ * filetes y costuras (misma geometría, misma animación). Con `photo_card` (`foto_tarjeta,SI`)
+ * y foto de portada (`imagen`), la tarjeta la muestra en grande, en arco con filete de oro, en
+ * lugar del monograma.
+ *
  * Al tocar empieza la música y: el lacre, la sombra de la solapa y el rótulo se desvanecen; la
  * solapa gira hacia arriba sobre su bisagra; la tarjeta sube desde dentro de la bolsa y luego
  * pasa al frente, centrada delante del sobre abierto. La tarjeta (`paper-card`) lleva, del
  * config: `titulo`, `subtitulo`, el monograma (`iniciales`; vacío, el del evento), el nombre de la
  * festejada en script, la fecha larga y la ciudad del salón. Solo transform y opacity, sin
  * filtros. Con "menos movimiento" ya aparece abierta.
+ *
+ * Efectos: `estallido_estrellas` (al abrir, un solo estallido de estrellas sale del sobre),
+ * `lacre_estampado` (el lacre cae sobre el sobre), `destello` (reflejo sobre el lacre en foto) y
+ * `pan_de_oro` (el nombre de la tarjeta, ya abierta).
  */
 const props = defineProps<{ section: ResolvedSection }>()
-const { event } = useEvent()
+const { event, resolveAsset } = useEvent()
 const music = useMusic()
 const reduced = useReducedMotion()
 const preview = usePreview()
@@ -51,8 +81,65 @@ const settle = ref<number | null>(null)
 
 const decor = computed(() => props.section.decor)
 const seal = computed(() => decorOr(decor.value, 'seal', null))
-const lining = computed(() => decorOr(decor.value, 'lining', liningUrl))
+const starred = computed(
+  () => props.section.lining_pattern === 'stars' && !('lining' in decor.value),
+)
+const lining = computed(() =>
+  decorOr(decor.value, 'lining', starred.value ? starLiningUrl : liningUrl),
+)
+const stitched = computed(() => props.section.stitching === 'dots')
+const celestial = computed(() => props.section.ornaments === 'celestial')
+// Fotos de las piezas del sobre (sin ranura, cada pieza se dibuja).
+const art = computed(() => ({
+  pocket: decorOr(decor.value, 'envelope_pocket', null),
+  flap: decorOr(decor.value, 'envelope_flap', null),
+  lining: decorOr(decor.value, 'envelope_flap_lining', null),
+  inside: decorOr(decor.value, 'envelope_inside', null),
+}))
+const pictured = computed(() => Object.values(art.value).some(Boolean))
+// Las estrellas: lugar y ancho en % del escenario, ritmo y desfase de su destello (s), giro
+// en grados y si es la de cinco puntas (solo con fotos).
+const sky = [
+  { x: 8, y: 6, size: 10, time: 5.2, delay: 0, turn: -14, five: true },
+  { x: 27, y: 15, size: 4, time: 3.1, delay: -1.2, turn: 12, five: false },
+  { x: 68, y: 6, size: 6.5, time: 3.8, delay: -0.4, turn: -8, five: false },
+  { x: 86, y: 19, size: 3.5, time: 2.8, delay: -2.1, turn: 20, five: true },
+  { x: 5, y: 81, size: 5, time: 4.2, delay: -2.7, turn: 8, five: false },
+  { x: 19, y: 91, size: 3, time: 3.3, delay: -0.9, turn: -22, five: true },
+  { x: 75, y: 89, size: 3, time: 2.9, delay: -1.7, turn: 15, five: false },
+  { x: 88, y: 79, size: 4.5, time: 3.6, delay: -3, turn: -10, five: true },
+]
+// Con encabezado arriba, el cielo se abre: las estrellas quedan a las orillas del texto.
+const skyAround = [
+  { x: 85, y: 2, size: 9, time: 5.2, delay: 0, turn: 14, five: true },
+  { x: 4, y: 4, size: 4.5, time: 3.1, delay: -1.2, turn: -12, five: false },
+  { x: 8, y: 22, size: 4, time: 3.8, delay: -0.4, turn: 18, five: true },
+  { x: 90, y: 24, size: 3.5, time: 2.8, delay: -2.1, turn: -6, five: false },
+  { x: 5, y: 81, size: 5, time: 4.2, delay: -2.7, turn: 8, five: false },
+  { x: 19, y: 91, size: 3, time: 3.3, delay: -0.9, turn: -22, five: true },
+  { x: 75, y: 89, size: 3, time: 2.9, delay: -1.7, turn: 15, five: false },
+  { x: 88, y: 79, size: 4.5, time: 3.6, delay: -3, turn: -10, five: true },
+]
+const headed = computed(() => props.section.heading === 'above')
+const stars = computed(() => {
+  const four = decorOr(decor.value, 'star', null)
+  const five = decorOr(decor.value, 'star_five', four)
+  return (headed.value ? skyAround : sky).map((s) => {
+    const photo = s.five ? five : four
+    // La foto va apenas más grande y girada; sin ranura, el destello dibujado de siempre.
+    return photo
+      ? { ...s, src: photo, size: s.size * 1.2, rotate: `${s.turn}deg` }
+      : { ...s, src: starUrl, rotate: undefined }
+  })
+})
+const has = (effect: string) => !!props.section.effects?.includes(effect)
+const glint = (src: string) => ({ '--fx-glint-mask': `url(${JSON.stringify(src)})` })
+// El estallido es de un solo disparo: nace al tocar el sobre.
+const burst = ref<ReturnType<typeof starShower>>([])
+const burstStar = computed(() => decorOr(decor.value, 'star', starUrl) ?? starUrl)
+const burstFive = computed(() => decorOr(decor.value, 'star_five', burstStar.value) ?? burstStar.value)
 const cssUrl = (u: string) => `url("${u.replace(/"/g, '%22')}")`
+const picture = (u: string | null) => (u ? { backgroundImage: cssUrl(u) } : undefined)
 const stageStyle = computed(() => ({
   '--rn-tex': cssUrl(paperUrl),
   ...(lining.value ? { '--rn-lining': cssUrl(lining.value) } : {}),
@@ -63,11 +150,18 @@ const monogram = useMonogram(() => props.section.initials)
 const themeInitials = ref('')
 const sealTone = ref<'gold' | 'burgundy'>('burgundy')
 const sealPlain = ref(false)
+const themeEnvelope = ref('')
+// El sobre oscuro: el color de la invitación (`colores,,sobre`) o el que ponga el tema.
+const darkEnvelope = computed(() => {
+  const hex = normalizeHex(event.value.palette?.envelope ?? themeEnvelope.value)
+  return !!hex && luminance(hex) < 0.2
+})
 onMounted(() => {
   const css = getComputedStyle(document.documentElement)
   themeInitials.value = css.getPropertyValue('--seal-initials').replace(/["'\s]/g, '')
   sealTone.value = css.getPropertyValue('--seal-tone').trim() === 'gold' ? 'gold' : 'burgundy'
   sealPlain.value = css.getPropertyValue('--seal-serif').trim() !== ''
+  themeEnvelope.value = css.getPropertyValue('--color-envelope').trim()
 })
 const sealInitials = computed(() => {
   const own = (props.section.initials ?? '').trim() !== ''
@@ -85,6 +179,18 @@ const date = computed(() => {
   return [p.weekday, p.day, 'de', p.month, p.year].filter(Boolean).join(' ')
 })
 const city = computed(() => event.value.venue?.city ?? '')
+// La foto de la tarjeta (opción `photo_card` con foto de portada).
+const photo = computed(() =>
+  props.section.photo_card ? resolveAsset.value(props.section.image) : null,
+)
+// El encabezado de arriba del sobre cerrado.
+const headingTitle = computed(() => props.section.title ?? 'Invitación')
+const headingPhrase = computed(() => props.section.subtitle || event.value.subtitle || '')
+const shortDate = computed(() => {
+  if (!event.value.starts_at) return ''
+  const d = localDate(event.value.starts_at, event.value.timezone)
+  return `${pad2(d.day)}.${pad2(d.month)}.${d.year}`
+})
 
 const timers: ReturnType<typeof setTimeout>[] = []
 const later = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms * motionScale()))
@@ -111,6 +217,7 @@ function open() {
     return
   }
   phase.value = 'opening'
+  if (has('star-burst')) burst.value = starShower(props.section.id)
   // por si animationend no llega (todo dura ~4 s a velocidad 1)
   later(4500, () => void finish())
 }
@@ -121,7 +228,10 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
 
 <template>
-  <div class="rn" :class="[`rn--${phase}`, { 'rn--calm': reduced }]">
+  <div
+    class="rn"
+    :class="[`rn--${phase}`, { 'rn--calm': reduced, 'rn--dark': darkEnvelope, 'rn--photo': pictured }]"
+  >
     <div
       ref="stage"
       class="rn__stage"
@@ -130,28 +240,81 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       :data-open="phase === 'closed' ? '' : undefined"
       @click="open"
     >
+      <!-- Estrellas, detrás del sobre y de la tarjeta. -->
+      <span v-if="celestial" class="rn__sky" aria-hidden="true">
+        <img
+          v-for="(s, i) in stars"
+          :key="i"
+          class="rn__spark"
+          :src="s.src"
+          alt=""
+          draggable="false"
+          :style="{
+            left: `${s.x}%`,
+            top: `${s.y}%`,
+            width: `${s.size}%`,
+            rotate: s.rotate,
+            animationDuration: motionTime(s.time),
+            animationDelay: motionTime(s.delay),
+          }"
+        />
+      </span>
+
+      <!-- El encabezado, arriba del sobre cerrado: se va al abrirlo. -->
+      <div v-if="headed && phase !== 'open'" class="rn__heading">
+        <p class="rn__heading-title" data-text="title">{{ headingTitle }}</p>
+        <p v-if="headingPhrase" class="rn__heading-phrase" data-text="subtitle">{{ headingPhrase }}</p>
+        <p v-if="shortDate" class="rn__heading-date" data-text="date">{{ shortDate }}</p>
+      </div>
+
       <!-- El sobre: interior, solapa, tarjeta, bolsa (solapas laterales y de abajo) y lacre. -->
       <div class="rn__env">
-        <span class="rn__body" aria-hidden="true"><span v-if="lining" class="rn__lining" /></span>
+        <span class="rn__body" :class="{ 'is-photo': art.inside }" :style="picture(art.inside)" aria-hidden="true">
+          <span v-if="lining && !starred && !art.inside" class="rn__lining" />
+        </span>
         <div class="rn__flap" aria-hidden="true">
-          <span class="rn__face rn__face--front" />
-          <span class="rn__face rn__face--back"><span v-if="lining" class="rn__lining" /></span>
+          <span class="rn__face rn__face--front" :class="{ 'is-photo': art.flap }" :style="picture(art.flap)">
+            <svg v-if="stitched && !art.flap" class="rn__stitch" viewBox="0 0 150 53" preserveAspectRatio="none">
+              <path d="M5.7 1.7H144.3L75 50.5Z" />
+            </svg>
+          </span>
+          <span class="rn__face rn__face--back" :class="{ 'is-photo': art.lining }" :style="picture(art.lining)">
+            <span v-if="lining && !art.lining" class="rn__lining" :class="{ 'rn__lining--stars': starred }" />
+            <svg v-if="stitched && !art.lining" class="rn__stitch" viewBox="0 0 150 53" preserveAspectRatio="none">
+              <path d="M5.7 51.3L75 2.5L144.3 51.3" />
+            </svg>
+          </span>
         </div>
 
         <!-- La tarjeta: guardada en la bolsa hasta que sube y se pone delante. -->
-        <div class="rn__card paper-card" @animationend="onCardEnd">
+        <div class="rn__card paper-card" :class="{ 'rn__card--photo': photo }" @animationend="onCardEnd">
+          <div v-if="photo" class="rn__portrait">
+            <img class="rn__photo fx-photo" :src="photo" :alt="`Foto de ${name}`" draggable="false" decoding="async" />
+          </div>
           <p v-if="section.title" class="rn__title" data-text="title">{{ section.title }}</p>
           <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
-          <MonogramFlourish class="rn__monogram" :initials="section.initials" size="50%" decorative />
-          <h1 class="rn__name" data-text="name">{{ name }}</h1>
+          <MonogramFlourish v-if="!photo" class="rn__monogram" :initials="section.initials" size="50%" decorative />
+          <h1 class="rn__name" data-text="name">
+            <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
+            <template v-else>{{ name }}</template>
+          </h1>
           <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
           <p v-if="city" class="rn__city" data-text="city">{{ city }}</p>
         </div>
 
-        <span class="rn__pocket" aria-hidden="true">
-          <span class="rn__edge-shade rn__edge-shade--l" />
-          <span class="rn__edge-shade rn__edge-shade--r" />
-          <span class="rn__bottom" />
+        <span class="rn__pocket" :class="{ 'is-photo': art.pocket }" :style="picture(art.pocket)" aria-hidden="true">
+          <template v-if="!art.pocket">
+            <span class="rn__edge-shade rn__edge-shade--l" />
+            <span class="rn__edge-shade rn__edge-shade--r" />
+            <span class="rn__bottom">
+              <svg v-if="stitched" class="rn__stitch" viewBox="0 0 150 100" preserveAspectRatio="none">
+                <path d="M5.5 97.8L54.9 40.8L75 63.7L95.1 40.8L144.5 97.8" />
+              </svg>
+            </span>
+            <svg v-if="stitched" class="rn__stitch" viewBox="0 0 150 100" preserveAspectRatio="none">
+              <path d="M2 3V98H148V3" />
+            </svg>
+          </template>
         </span>
         <!-- La sombra que la solapa cerrada (apenas levantada) deja bajo su orilla. -->
         <span class="rn__flap-shade" aria-hidden="true">
@@ -159,9 +322,33 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           <span class="rn__edge-shade rn__edge-shade--vr" />
         </span>
         <span v-if="phase !== 'open'" class="rn__seal" aria-hidden="true">
-          <img v-if="seal" class="rn__seal-img" :src="seal" alt="" draggable="false" />
-          <WaxSeal v-else :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro" />
+          <span v-reveal="has('seal-stamp')" class="rn__press" data-fx-stamp>
+            <img v-if="seal" class="rn__seal-img" :src="seal" alt="" draggable="false" />
+            <WaxSeal v-else :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro" />
+            <span v-if="seal && has('metal-glint')" class="fx-glint" :style="glint(seal)" />
+          </span>
         </span>
+      </div>
+
+      <!-- El estallido de estrellas que sale del sobre al abrirlo. -->
+      <div v-if="burst.length" class="fx-burst rn__burst" aria-hidden="true">
+        <img
+          v-for="(s, i) in burst"
+          :key="i"
+          :src="s.five ? burstFive : burstStar"
+          alt=""
+          class="fx-burst__star"
+          draggable="false"
+          :style="{
+            left: `${50 + s.x}%`,
+            width: `${s.size}rem`,
+            '--fx-dx': `${s.dx}cqi`,
+            '--fx-dy': `${s.dy}cqi`,
+            '--fx-turn': `${s.turn}deg`,
+            animationDelay: motionTime(s.delay + 0.7),
+            animationDuration: motionTime(s.duration),
+          }"
+        />
       </div>
 
       <button
@@ -216,6 +403,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   --rn-in-lo: color-mix(in srgb, var(--rn-env) 84%, #3a1a20);
   /* el filete de luz de las orillas */
   --rn-glint: color-mix(in srgb, var(--rn-env) 62%, #fff);
+  --rn-gold: var(--color-oro-claro, var(--color-oro, var(--color-accent)));
   --rn-tex-size: 16rem;
   /* un velo del color del papel sobre la textura: fibras visibles pero discretas */
   --rn-veil: linear-gradient(color-mix(in srgb, var(--rn-env) 38%, transparent) 0 0);
@@ -432,7 +620,121 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   clip-path: polygon(0.9cqi 100%, calc(100% - 0.9cqi) 100%, 50% 0.75cqi);
 }
 
+/* Estrellas: solo en la solapa (el interior queda liso) y se desvanecen antes del doblez. */
+.rn__lining--stars {
+  background: var(--rn-gold);
+  opacity: 0.9;
+  -webkit-mask:
+    linear-gradient(0deg, transparent 4%, #000 34%),
+    var(--rn-lining) center top / 56% auto repeat;
+  mask:
+    linear-gradient(0deg, transparent 4%, #000 34%),
+    var(--rn-lining) center top / 56% auto repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* la costura: puntitos dorados (trazo punteado quieto) */
+.rn__stitch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--rn-gold);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 2.6;
+  pointer-events: none;
+}
+
+/* las estrellas: quietas de lugar, solo titilan */
+.rn__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.rn__spark {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  user-select: none;
+  animation: rn-twinkle calc(3.4s * var(--motion-scale)) ease-in-out infinite;
+}
+@keyframes rn-twinkle {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/*
+ * Sobre oscuro: el filo de luz tira al oro en vez de al blanco y las sombras son negras y más
+ * fuertes, para que los dobleces se lean.
+ */
+.rn--dark .rn__stage {
+  --rn-top: color-mix(in srgb, var(--rn-env) 92%, #fff);
+  --rn-low: color-mix(in srgb, var(--rn-env) 74%, #000);
+  --rn-side: color-mix(in srgb, var(--rn-env) 92%, #000);
+  --rn-in: color-mix(in srgb, var(--rn-env) 72%, #000);
+  --rn-in-lo: color-mix(in srgb, var(--rn-env) 56%, #000);
+  --rn-glint: color-mix(in srgb, var(--rn-env) 70%, var(--rn-gold));
+}
+.rn--dark .rn__body {
+  box-shadow:
+    0 0.4cqi 0.8cqi rgb(0 0 0 / 0.3),
+    0 2.6cqi 4.5cqi -1.2cqi rgb(0 0 0 / 0.55);
+}
+.rn--dark .rn__edge-shade--l,
+.rn--dark .rn__edge-shade--r {
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.24), transparent);
+}
+.rn--dark .rn__edge-shade--vl,
+.rn--dark .rn__edge-shade--vr {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.48), rgb(0 0 0 / 0.22) 30%, rgb(0 0 0 / 0.07) 65%, transparent);
+}
+.rn--dark .rn__face--front::before {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0));
+}
+
+/*
+ * Piezas en foto (misma geometría que los recortes de arriba): la foto trae su forma, su luz,
+ * su fibra y sus perlas, así que se apagan los degradados, recortes y filetes dibujados.
+ */
+.rn__body.is-photo,
+.rn__pocket.is-photo,
+.rn__face.is-photo {
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-blend-mode: normal;
+}
+.rn__pocket.is-photo,
+.rn__face.is-photo {
+  clip-path: none;
+}
+.rn__face.is-photo::before,
+.rn__face.is-photo::after {
+  display: none;
+}
+
 /* el lacre, sobre la punta de la solapa */
+/* Sin "lacres que se estampan" el envoltorio no cuenta: la imagen se mide contra .rn__seal. */
+.rn__press {
+  display: contents;
+}
+.rn__press.fx-reveal-target,
+.rn__press:has(.fx-glint) {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rn__burst {
+  --fx-burst-y: 48%;
+}
 .rn__seal {
   position: absolute;
   left: 50%;
@@ -467,6 +769,17 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   user-select: none;
 }
 
+/* Con el sobre en foto, el lacre también: su forma y su sombra ya vienen en la imagen. */
+.rn--photo .rn__seal:has(.rn__seal-img) {
+  width: 22%;
+}
+.rn--photo .rn__seal:has(.rn__seal-img)::before {
+  display: none;
+}
+.rn--photo .rn__seal-img {
+  border-radius: 0;
+}
+
 .rn__hint {
   position: absolute;
   left: 50%;
@@ -497,6 +810,52 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   50% {
     opacity: 0.55;
   }
+}
+
+/* el encabezado: ocupa el aire de arriba (el sobre cerrado empieza a 0.417 W) */
+.rn__heading {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.8cqi;
+  height: 38.5cqi;
+  text-align: center;
+  color: var(--rn-ink);
+}
+.rn__heading p {
+  margin: 0;
+}
+.rn__heading-title {
+  font-family: var(--t-title-font, var(--font-script));
+  font-size: calc(17cqi * var(--t-title-size, 1));
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--t-title-color, var(--color-primary));
+}
+.rn__heading-phrase {
+  max-width: 78cqi;
+  font-family: var(--t-subtitle-font, var(--font-caps));
+  font-weight: 600;
+  font-size: calc(clamp(0.66rem, 3.5cqi, 0.95rem) * var(--t-subtitle-size, 1));
+  line-height: 1.5;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--t-subtitle-color, var(--rn-ink));
+}
+.rn__heading-date {
+  font-family: var(--t-date-font, var(--font-script));
+  font-size: calc(6.4cqi * var(--t-date-size, 1));
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--t-date-color, var(--color-primary));
+}
+.rn--opening .rn__heading {
+  animation: rn-fade calc(0.5s * var(--motion-scale)) ease-in forwards;
 }
 
 /* ------------------------------------------------------------------ la tarjeta */
@@ -575,6 +934,51 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 
 /*
+ * Tarjeta con foto: el arco con filete de oro ocupa lo que dejan libre las letras (así cabe en
+ * la misma tarjeta); la foto se recorta cerca de la cara.
+ */
+.rn__card--photo {
+  gap: 1.8cqi;
+  justify-content: flex-start;
+  padding: 6cqi 6cqi 5cqi;
+}
+.rn__portrait {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  margin: 0 3cqi 1cqi;
+  padding: 1.4cqi;
+  border: 1px solid var(--color-oro, var(--color-accent));
+  border-radius: 50cqi 50cqi 1cqi 1cqi;
+}
+.rn__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: 50cqi 50cqi 0.5cqi 0.5cqi;
+}
+.rn__card--photo .rn__title {
+  font-size: calc(4.4cqi * var(--t-title-size, 1));
+  letter-spacing: 0.2em;
+}
+.rn__card--photo .rn__subtitle {
+  font-size: calc(5.6cqi * var(--t-subtitle-size, 1));
+}
+.rn__card--photo .rn__name {
+  margin-top: 0 !important;
+  font-size: calc(15cqi * var(--t-name-size, 1));
+  line-height: 1.05;
+}
+.rn__card--photo .rn__date {
+  font-size: calc(4.6cqi * var(--t-date-size, 1));
+}
+.rn__card--photo .rn__city {
+  font-size: calc(4.2cqi * var(--t-city-size, 1));
+}
+
+/*
  * Al abrir (a velocidad 1): de 0 a 0.5 s el lacre, la sombra de la solapa y el rótulo se van;
  * de 0.4 a 1.6 s la solapa gira (a la mitad pasa detrás de la tarjeta); de 1.6 a 4 s la tarjeta
  * sube de la bolsa, pasa al frente y se acomoda, mientras el sobre baja a su tamaño de abierto.
@@ -649,7 +1053,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rn__hint {
+  .rn__hint,
+  .rn__spark {
     animation: none;
   }
 }

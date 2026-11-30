@@ -27,6 +27,7 @@ class CatalogTest extends TestCase
         'papel-picado', 'marigold', 'bloom', 'heartbeat', 'music-notes', 'sarape-drift', 'tile-flip', 'mariachi-band',
         'balloons', 'ribbon-curls', 'bow-tie', 'clouds', 'crib-mobile', 'daisies', 'bubbles', 'goose-walk',
         'garland', 'stork-flight', 'baby-icons', 'baby-strip',
+        'shooting-stars', 'star-burst', 'metal-glint', 'seal-stamp', 'crown-drop', 'slide-alternate', 'drop-in', 'star-pop',
     ];
 
     public function test_every_effect_maps_to_an_effect_the_web_paints(): void
@@ -196,6 +197,89 @@ class CatalogTest extends TestCase
         $this->assertSame('jewel_open', Catalog::slots('mesa_regalos')['joyero_abierto']['slot']);
     }
 
+    public function test_the_perforated_card_star_petals_and_envelope_options_are_offered_by_the_editor(): void
+    {
+        $this->assertSame('perforado', Catalog::CARDS['perforado']['value']);
+
+        $page = collect(Catalog::toArray()['page'])->keyBy('key');
+        $section = collect(Catalog::toArray()['common'])->keyBy('key');
+        $this->assertContains('perforado', array_column($page['tarjeta']['options'], 'value'));
+        $this->assertContains('perforado', array_column($section['tarjeta']['options'], 'value'));
+        $this->assertSame(['SI', 'estrellas', 'NO'], array_column($page['petalos']['options'], 'value'));
+
+        $cover = collect(collect(Catalog::toArray()['sections'])->firstWhere('id', 'portada')['fields'])->keyBy('key');
+        $this->assertSame(['puntos', 'ninguna'], array_column($cover['costura']['options'], 'value'));
+        $this->assertSame(['celeste', 'ninguno'], array_column($cover['adornos']['options'], 'value'));
+        $this->assertSame(['toile', 'estrellas'], array_column($cover['forro']['options'], 'value'));
+    }
+
+    public function test_the_vino_designs_are_offered_by_the_editor(): void
+    {
+        $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
+        $options = fn (string $id, string $key = 'variante') => array_column(collect($sections[$id]['fields'])->firstWhere('key', $key)['options'], 'value');
+        $this->assertContains('saxofon', $options('musica'));
+        $this->assertContains('corona', $options('bendicion'));
+        $this->assertContains('sobre-celeste', $options('fecha'));
+        $this->assertContains('boleto', $options('ubicacion'));
+        $this->assertSame(['arriba', 'ninguno'], $options('portada', 'encabezado'));
+        foreach (['musica', 'ubicacion'] as $id) {
+            $this->assertSame('saxophone', Catalog::slots($id)['saxofon']['slot'], $id);
+        }
+        foreach (['itinerario' => 'constelacion', 'vestimenta' => 'nota-clip', 'cuenta_regresiva' => 'lacres', 'foto' => 'marco-oro', 'galeria' => 'clip'] as $id => $variant) {
+            $this->assertContains($variant, $options($id), $id);
+        }
+        $this->assertSame('jewel', Catalog::slots('vestimenta')['joya']['slot']);
+        $this->assertSame('star_five', Catalog::slots('foto')['estrella_cinco']['slot']);
+        foreach (['vestimenta', 'galeria'] as $id) {
+            $this->assertSame('clip', Catalog::slots($id)['clip']['slot'], $id);
+        }
+    }
+
+    public function test_the_vino_gifts_closing_and_perforated_skins_are_offered_by_the_editor(): void
+    {
+        $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
+        $options = fn (string $id) => array_column(collect($sections[$id]['fields'])->firstWhere('key', 'variante')['options'], 'value');
+        foreach (['mesa_regalos' => 'estuche', 'cierre' => 'sobre-marfil', 'lluvia_sobres' => 'perforado', 'hospedaje' => 'perforado', 'confirmacion' => 'perforado', 'dedicatoria' => 'carta'] as $id => $variant) {
+            $this->assertContains($variant, $options($id), $id);
+        }
+        $this->assertSame('gift_case', Catalog::slots('mesa_regalos')['estuche']['slot']);
+        $this->assertSame('crown', Catalog::slots('cierre')['corona']['slot']);
+    }
+
+    public function test_the_star_and_jewel_effects_are_offered_by_their_spanish_name(): void
+    {
+        $effects = [
+            'estrellas_fugaces' => 'shooting-stars', 'estallido_estrellas' => 'star-burst', 'destello' => 'metal-glint',
+            'lacre_estampado' => 'seal-stamp', 'corona_desciende' => 'crown-drop', 'entrada_alterna' => 'slide-alternate',
+            'piezas_caen' => 'drop-in', 'estrellas_estallan' => 'star-pop',
+        ];
+        foreach ($effects as $name => $code) {
+            $this->assertSame($code, Catalog::EFFECTS[$name]['effect'], $name);
+        }
+    }
+
+    public function test_the_photo_pieces_have_slots_in_the_sections_that_use_them(): void
+    {
+        $expected = [
+            'portada' => ['sobre_bolsa', 'sobre_solapa', 'sobre_forro', 'sobre_interior', 'lacre', 'estrella', 'estrella_cinco'],
+            'musica' => ['lacre_play', 'lacre_pausa'],
+            'bendicion' => ['corona', 'lacre', 'estrella', 'estrella_cinco'],
+            'fecha' => ['sobre_cerrado', 'lacre', 'estrella', 'estrella_cinco'],
+            'itinerario' => ['estrella', 'estrella_cinco', 'corona'],
+            'cuenta_regresiva' => ['lacre'],
+            'mesa_regalos' => ['sobre_cerrado', 'lacre', 'estuche', 'estrella'],
+            'cierre' => ['lacre', 'sobre_cerrado', 'corona', 'estrella', 'estrella_cinco'],
+        ];
+        foreach ($expected as $id => $slots) {
+            foreach ($slots as $slot) {
+                $this->assertArrayHasKey($slot, Catalog::slots($id), "{$id} {$slot}");
+            }
+        }
+        $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
+        $this->assertContains('foto_tarjeta', array_column($sections['portada']['fields'], 'key'));
+        $this->assertContains('sin_luna', array_column($sections['clima']['fields'], 'key'));
+    }
+
     public function test_the_editor_gets_the_whole_catalog(): void
     {
         $catalog = Catalog::toArray();
@@ -217,6 +301,6 @@ class CatalogTest extends TestCase
         $this->assertContains('pliego', $catalog['reserved']);
         $this->assertSame(['forma', 'tono', 'giro', 'ancho', 'divisor', 'marco'], array_column($catalog['sheet_fields'], 'key'));
         $this->assertContains('pliego', Catalog::fieldOrder('frase'));
-        $this->assertSame(['troquel', 'deckle', 'straight', 'envelope'], array_column($catalog['sheet_fields'][0]['options'], 'to'));
+        $this->assertSame(['troquel', 'perforado', 'deckle', 'straight', 'envelope'], array_column($catalog['sheet_fields'][0]['options'], 'to'));
     }
 }

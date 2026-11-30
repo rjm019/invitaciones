@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 76" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Clip metálico dorado: un solo alambre en dos vueltas, con su brillo. -->
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="32" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6e5b4"/>
+      <stop offset=".3" stop-color="#b8924a"/>
+      <stop offset=".55" stop-color="#ecd597"/>
+      <stop offset=".8" stop-color="#96722f"/>
+      <stop offset="1" stop-color="#e2c98a"/>
+    </linearGradient>
+  </defs>
+  <path stroke="url(#oro)" stroke-width="3.4" d="M21 22V56A5.5 5.5 0 0 1 10 56V14A9 9 0 0 1 28 14V60A12 12 0 0 1 4 60V24"/>
+  <path stroke="#fff6da" stroke-opacity=".65" stroke-width="0.8" d="M20.4 22V56A5 5 0 0 1 17 60.6M9.4 14A9.6 9.6 0 0 1 19 4.6M3.4 24V60"/>
+</svg>

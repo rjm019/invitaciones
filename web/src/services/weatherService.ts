@@ -23,10 +23,13 @@ export interface WeatherLook {
   icon: string
 }
 
-/** Código WMO (lo que usa Open-Meteo) → texto en español e ícono, de día o de noche. */
-export function describeWeather(code: number | null, isDay = true): WeatherLook {
-  const clear = isDay ? 'sun' : 'moon'
-  const partly = isDay ? 'cloud-sun' : 'cloud-moon'
+/**
+ * Código WMO (lo que usa Open-Meteo) → texto en español e ícono, de día o de noche. Con
+ * `noMoon`, la noche despejada es una estrella y la parcialmente nublada, una nube.
+ */
+export function describeWeather(code: number | null, isDay = true, noMoon = false): WeatherLook {
+  const clear = isDay ? 'sun' : noMoon ? 'star' : 'moon'
+  const partly = isDay ? 'cloud-sun' : noMoon ? 'cloud' : 'cloud-moon'
   if (code === null) return { label: '', icon: clear }
   if (code === 0) return { label: 'Despejado', icon: clear }
   if (code === 1) return { label: 'Mayormente despejado', icon: partly }

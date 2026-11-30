@@ -33,6 +33,11 @@ import {
  * - `icon` (play o pause) cambia el monograma por ese signo, grabado (hundido) en el fondo:
  *   el lacre es el botón de la música; el estado se lee solo en el signo.
  *
+ * `image` (una foto de lacre con fondo transparente, donde la cera ocupa ~82 % del cuadro y
+ * trae su sombra) reemplaza todo el dibujo: se pinta del mismo `size`, apenas agrandada para
+ * que la cera se vea del tamaño del lacre dibujado. Los componentes pasan aquí la ranura de su
+ * lacre; sin ella, el lacre de siempre.
+ *
  * Colores por token, con respaldo: `--seal-gold` (si no, `--color-oro`, #b08d57),
  * `--seal-burgundy` (si no, `--color-borgona`, #5e1a24); `--seal-light` tiñe el brillo.
  * Letras: `--seal-font` (si no, `--font-script`, luego `--font-serif`). Cada lacre tiene sus
@@ -54,6 +59,8 @@ const props = withDefaults(
     shine?: boolean
     /** Las letras en texto (`--seal-font`, p. ej. un serif) en lugar de los glifos caligráficos. */
     plain?: boolean
+    /** Foto del lacre: reemplaza al dibujo. */
+    image?: string | null
   }>(),
   {
     initials: undefined,
@@ -65,6 +72,7 @@ const props = withDefaults(
     icon: undefined,
     shine: false,
     plain: false,
+    image: null,
   },
 )
 
@@ -137,8 +145,18 @@ const region = computed(() => ({ x: -16, y: -16, width: box.value.w + 32, height
 </script>
 
 <template>
+  <img
+    v-if="image"
+    class="seal seal--photo"
+    :src="image"
+    :style="{ width: size }"
+    :alt="decorative ? '' : label"
+    :aria-hidden="decorative ? 'true' : undefined"
+    draggable="false"
+    decoding="async"
+  />
   <svg
-    v-if="chars.length || icon"
+    v-else-if="chars.length || icon"
     ref="root"
     class="seal"
     :class="[`seal--${tone}`, `seal--${detail}`]"
@@ -311,6 +329,12 @@ const region = computed(() => ({ x: -16, y: -16, width: box.value.w + 32, height
   display: block;
   height: auto;
   overflow: visible;
+}
+/* La foto trae su orilla transparente: agrandada, la cera mide como la dibujada. */
+.seal--photo {
+  max-width: none;
+  transform: scale(1.11);
+  user-select: none;
 }
 .seal--burgundy {
   --seal-base: var(--seal-burgundy, var(--color-borgona, #5e1a24));

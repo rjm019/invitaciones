@@ -394,6 +394,23 @@ describe('shareCardService', () => {
     expect(order.indexOf('Celebremos juntos')).toBe(order.indexOf('Nat') + 1)
   })
 
+  it('papelería: un nombre con trazos largos hacia abajo aparta la frase', () => {
+    const phraseY = (descent: number) => {
+      const { ctx } = fakeContext()
+      let y = 0
+      const measure = ctx.measureText.bind(ctx)
+      ctx.measureText = (t) => ({ ...measure(t), actualBoundingBoxDescent: descent })
+      ctx.fillText = (t, _x, at) => {
+        if (t === 'Celebremos juntos') y = at - base
+        if (t === 'Nat') base = at
+      }
+      let base = 0
+      drawShareCard(ctx, { qr, design: 'papeleria' }, shareCardText(brand, invitation), style)
+      return y
+    }
+    expect(phraseY(65)).toBeGreaterThan(phraseY(0) + 20)
+  })
+
   it('papelería: el QR va como medallón, sin halo ni placa', () => {
     const card = fakeContext()
     let halos = 0

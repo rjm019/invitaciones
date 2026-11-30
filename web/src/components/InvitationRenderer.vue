@@ -158,7 +158,13 @@ const decorOn = computed(() => props.event.page?.decor !== false)
 // El confeti: el del tema, o el que la invitación enciende o apaga en su página.
 const confettiOn = computed(() => props.event.page?.confetti ?? !!theme.value?.confetti)
 // Pétalos sutiles que caen por toda la invitación (solo si la página los enciende).
-const petalsOn = computed(() => props.event.page?.petals === true)
+// La invitación manda; sin elección, lo que ponga el tema.
+const petals = computed(() => props.event.page?.petals ?? theme.value?.petals)
+const petalsOn = computed(() => !!petals.value)
+const petalShape = computed(() => (petals.value === 'stars' ? 'stars' : 'petals'))
+const starImages = computed(() =>
+  (theme.value?.fallingStars ?? []).flatMap((file) => resolveAsset.value(file) ?? []),
+)
 /**
  * Detalles de diseño de toda la invitación (lo que elige la página o, si no, lo del tema),
  * como data-* en .invitation: el estilo de los botones (effects/buttons.css), los títulos
@@ -322,7 +328,12 @@ onBeforeUnmount(() => revert?.())
         :count="theme?.confetti?.count"
         :seed="event.slug"
       />
-      <PetalDrift v-if="complete && decorOn && petalsOn && !reduced" :seed="event.slug" />
+      <PetalDrift
+        v-if="complete && decorOn && petalsOn && !reduced"
+        :seed="event.slug"
+        :shape="petalShape"
+        :images="starImages"
+      />
       <main class="invitation__grid" :class="{ 'invitation__grid--thread': threadOn }">
         <RibbonThread v-if="threadOn" :initials="heroInitials" />
         <template v-for="(run, r) in runs" :key="run.sections[0].id">
