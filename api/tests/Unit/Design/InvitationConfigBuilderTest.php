@@ -844,6 +844,14 @@ class InvitationConfigBuilderTest extends TestCase
         }
     }
 
+    public function test_the_full_photo_option_travels_and_is_opt_in(): void
+    {
+        $hero = fn (string $value) => $this->build($this->minimal([new DesignSection('portada', ['foto_completa' => $value])]))->config['sections'][0];
+        $this->assertTrue($hero('SI')['full_photo']);
+        $this->assertFalse($hero('NO')['full_photo']);
+        $this->assertArrayNotHasKey('full_photo', $hero(''));
+    }
+
     public function test_the_photo_card_the_moonless_weather_and_turning_petals_off_travel_and_are_opt_in(): void
     {
         $design = $this->minimal([

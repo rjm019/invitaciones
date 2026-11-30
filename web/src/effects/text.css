@@ -254,7 +254,10 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(100% / 0.35);
+  /* Un pelo más ancha que el texto (y centrada): si el redondeo la dejara más angosta,
+     partiría la última palabra en otro renglón y se vería doble durante el barrido. */
+  width: calc(100% / 0.35 + 2px);
+  margin-left: -1px;
   color: color-mix(in srgb, var(--color-oro, #b08d57) 45%, #fff6dc);
   transform: translateX(35%);
 }

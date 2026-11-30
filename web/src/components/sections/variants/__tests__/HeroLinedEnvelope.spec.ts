@@ -23,6 +23,8 @@ function render(
   decor: Record<string, string | null> = {},
   options: Partial<ResolvedSection> = {},
   palette: Record<string, string> = {},
+  texts: { title?: string } = {},
+  celebrant = 'Annie Sofía',
 ) {
   const section = {
     ...options,
@@ -31,13 +33,14 @@ function render(
     title: 'Acompáñame a celebrar',
     subtitle: 'Mis XV años',
     initials: 'AS',
+    ...texts,
   }
   const event = {
     palette,
     title: 'XV de Annie',
     starts_at: '2027-01-30T16:30:00-06:00',
     timezone: 'America/Mexico_City',
-    celebrant: { short_name: 'Annie Sofía', full_name: 'Annie Sofía' },
+    celebrant: { short_name: celebrant, full_name: celebrant },
     venue: { name: 'Salón', city: 'Pachuca' },
   }
   return mount(
@@ -236,6 +239,137 @@ describe('portada sobre-forro', () => {
     expect(own.find('.rn__card').classes()).toContain('rn__card--photo')
     expect(own.find('.rn__monogram').exists()).toBe(false)
     expect(own.find('.rn__name').text()).toBe('Annie Sofía')
+  })
+
+  it('sin la ranura `cover` no hay cubierta y la tarjeta conserva su título', () => {
+    reduceMotion(false)
+    const wrapper = render(null, {}, { heading: 'above' })
+    expect(wrapper.find('.rn-cover').exists()).toBe(false)
+    expect(wrapper.find('.rn').classes()).not.toContain('rn--covered')
+    expect(wrapper.find('.rn__heading').exists()).toBe(true)
+    expect(wrapper.find('.rn__title').exists()).toBe(true)
+  })
+
+  it('con cubierta: la imagen con nombre, frase y fecha; sin encabezado, rótulo del sobre ni «Invitación»', () => {
+    reduceMotion(false)
+    const wrapper = render(
+      null,
+      { cover: '/a/cubierta.webp' },
+      { heading: 'above' },
+      {},
+      { title: 'Valentina' },
+      'Valentina',
+    )
+    const cover = wrapper.find('.rn-cover')
+    expect(cover.find('img').attributes('src')).toBe('/a/cubierta.webp')
+    expect(cover.find('.rn-cover__name').text()).toBe('Valentina')
+    expect(cover.find('.rn-cover__label').exists()).toBe(false)
+    expect(cover.find('.rn-cover__phrase').text()).toBe('Mis XV años')
+    expect(cover.find('.rn-cover__date').text()).toBe('30.01.2027')
+    expect(cover.find('.rn-cover__hint').text()).toBe('Toca para abrir')
+    expect(wrapper.find('.rn__heading').exists()).toBe(false)
+    expect(wrapper.find('.rn__hint').exists()).toBe(false)
+    // el título es el nombre: la tarjeta no lo repite
+    expect(wrapper.find('.rn__title').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Invitación')
+    wrapper.unmount()
+  })
+
+  it('con cubierta y sin título, arriba va el nombre', () => {
+    reduceMotion(false)
+    const wrapper = render(null, { cover: '/a/cubierta.webp' }, {}, {}, { title: undefined }, 'Valentina')
+    expect(wrapper.find('.rn-cover__name').text()).toBe('Valentina')
+    expect(wrapper.text()).not.toContain('Invitación')
+    wrapper.unmount()
+  })
+
+  it('con cubierta y rótulo: «Mis XV» arriba del nombre, sin repetir la frase', () => {
+    reduceMotion(false)
+    const wrapper = render(null, { cover: '/a/cubierta.webp' }, {}, {}, { title: 'Mis XV' }, 'Valentina')
+    expect(wrapper.find('.rn-cover__label').text()).toBe('Mis XV')
+    expect(wrapper.find('.rn-cover__name').text()).toBe('Valentina')
+    expect(wrapper.find('.rn-cover__phrase').exists()).toBe(false)
+    expect(wrapper.find('.rn__title').text()).toBe('Mis XV')
+    expect(wrapper.text()).not.toContain('Invitación')
+    wrapper.unmount()
+  })
+
+  it('sin `full_photo` o sin foto no hay foto completa', () => {
+    reduceMotion(false)
+    expect(render(null, {}, { image: '/media/retrato.webp' }).find('.rn-full').exists()).toBe(false)
+    expect(render(null, {}, { full_photo: true }).find('.rn-full').exists()).toBe(false)
+  })
+
+  it('foto completa: la tarjeta sale con la foto, crece y quedan la foto y sus textos', async () => {
+    vi.useFakeTimers()
+    reduceMotion(false)
+    const wrapper = render(
+      null,
+      { cover: '/a/cubierta.webp' },
+      { photo_card: true, full_photo: true, image: '/media/retrato.webp' },
+      {},
+      { title: 'Mis XV' },
+      'Valentina',
+    )
+    expect(wrapper.find('.rn-full').classes()).toContain('is-waiting')
+    expect(wrapper.find('.rn__card--whole .rn__photo').exists()).toBe(true)
+    expect(wrapper.find('.rn__card h1').exists()).toBe(false)
+    await wrapper.find('.rn-cover').trigger('click')
+    vi.advanceTimersByTime(5300)
+    await nextTick()
+    expect(wrapper.find('.rn-full').classes()).toContain('is-growing')
+    expect(wrapper.find('.rn__stage').exists()).toBe(true)
+    vi.advanceTimersByTime(1500)
+    await nextTick()
+    expect(wrapper.find('.rn-full').classes()).toContain('is-open')
+    expect(wrapper.find('.rn__stage').exists()).toBe(false)
+    expect(wrapper.find('.rn-full__photo').attributes('src')).toBe('/media/retrato.webp')
+    expect(wrapper.find('.rn-full__title').text()).toBe('Mis XV')
+    expect(wrapper.find('.rn-full__name').text()).toBe('Valentina')
+    expect(wrapper.find('.rn-full__date').text()).toBe('sábado 30 de enero 2027')
+    expect(wrapper.find('.rn-full__city').text()).toBe('Pachuca')
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('foto completa con "reducir movimiento": ya abierta, sin sobre', () => {
+    reduceMotion(true)
+    const wrapper = render(null, {}, { full_photo: true, image: '/media/retrato.webp' })
+    expect(wrapper.find('.rn-full').classes()).toContain('is-open')
+    expect(wrapper.find('.rn__stage').exists()).toBe(false)
+  })
+
+  it('con cubierta: tocar cualquier parte suena la música, se desvanece y sale del DOM', async () => {
+    vi.useFakeTimers()
+    reduceMotion(false)
+    const wrapper = render(null, { cover: '/a/cubierta.webp' })
+    await wrapper.find('.rn-cover').trigger('click')
+    expect(music.play).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.rn-cover').classes()).toContain('is-leaving')
+    vi.advanceTimersByTime(2000)
+    await nextTick()
+    expect(wrapper.find('.rn-cover').exists()).toBe(false)
+    expect(wrapper.find('.rn').classes()).toContain('rn--opening')
+    vi.advanceTimersByTime(6000)
+    await nextTick()
+    expect(wrapper.find('.rn').classes()).toContain('rn--open')
+    wrapper.unmount()
+  })
+
+  it('con cubierta: el rótulo es un botón que abre una sola vez', async () => {
+    reduceMotion(false)
+    const wrapper = render(null, { cover: '/a/cubierta.webp' })
+    expect(wrapper.find('button.rn-cover__hint').attributes('tabindex')).toBe('0')
+    await wrapper.find('.rn-cover__hint').trigger('click')
+    expect(music.play).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('con cubierta y "reducir movimiento" llega abierta, sin cubierta', () => {
+    reduceMotion(true)
+    const calm = render(null, { cover: '/a/cubierta.webp' })
+    expect(calm.find('.rn').classes()).toContain('rn--open')
+    expect(calm.find('.rn-cover').exists()).toBe(false)
   })
 
   it('con `star-burst`, el estallido nace al tocar el sobre; sin el efecto no existe', async () => {

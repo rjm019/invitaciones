@@ -246,6 +246,12 @@ class CatalogTest extends TestCase
         $this->assertSame('crown', Catalog::slots('cierre')['corona']['slot']);
     }
 
+    public function test_the_cover_image_slot_is_offered_on_the_hero(): void
+    {
+        $this->assertSame('cover', Catalog::slots('portada')['cubierta']['slot']);
+        $this->assertNotSame('', Catalog::slots('portada')['cubierta']['label']);
+    }
+
     public function test_the_star_and_jewel_effects_are_offered_by_their_spanish_name(): void
     {
         $effects = [
@@ -277,6 +283,7 @@ class CatalogTest extends TestCase
         }
         $sections = collect(Catalog::toArray()['sections'])->keyBy('id');
         $this->assertContains('foto_tarjeta', array_column($sections['portada']['fields'], 'key'));
+        $this->assertContains('foto_completa', array_column($sections['portada']['fields'], 'key'));
         $this->assertContains('sin_luna', array_column($sections['clima']['fields'], 'key'));
     }
 

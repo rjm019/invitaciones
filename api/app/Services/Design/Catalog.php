@@ -283,6 +283,7 @@ final class Catalog
         'lacre_pausa' => ['slot' => 'seal_pause', 'label' => 'Lacre de pausa (foto)'],
         'estrella' => ['slot' => 'star', 'label' => 'Estrella de cuatro puntas'],
         'estrella_cinco' => ['slot' => 'star_five', 'label' => 'Estrella de cinco puntas'],
+        'cubierta' => ['slot' => 'cover', 'label' => 'Portada cerrada a pantalla completa (imagen)'],
     ];
 
     /** División entre secciones (la orilla de las franjas): nombre en el CSV → código. */
@@ -638,6 +639,7 @@ final class Catalog
                 ['key' => 'texto', 'label' => 'Frase antes de la fecha', 'input' => 'textarea', 'max_length' => 200, 'help' => 'Lo usa "Sobre con lacre y tarjeta de papelería".'],
                 ['key' => 'imagen', 'label' => 'Foto de la portada', 'input' => 'image', 'help' => 'La usan "Estatua de la Libertad" detrás del nombre y "Sobre vertical con listón" en la tarjeta que sale del sobre; también "Sobre con forro" con "Foto en la tarjeta".'],
                 ['key' => 'foto_tarjeta', 'label' => 'Foto en la tarjeta del sobre', 'input' => 'toggle', 'help' => 'Lo usa "Sobre con forro": con foto de portada, la tarjeta que sale la muestra en grande en lugar del monograma. Sin elegir: lo que ponga el tema.'],
+                ['key' => 'foto_completa', 'label' => 'Foto completa al abrir', 'input' => 'toggle', 'help' => 'Lo usa "Sobre con forro": con foto de portada, la portada abierta la muestra entera, sin recortes ni arco, con los textos debajo. Sin elegir: lo que ponga el tema.'],
                 ['key' => 'iniciales', 'label' => 'Iniciales en el papel picado', 'input' => 'text', 'placeholder' => 'M D', 'max_length' => 8, 'help' => 'Las usa "Collage tapado por papel picado": van caladas al centro de la hoja. Vacío: las del monograma o del nombre corto. Escribe NO para dejar el corazón.'],
                 ['key' => 'variante', 'label' => 'Cómo abre', 'input' => 'select', 'options' => [
                     ['value' => 'sobre', 'label' => 'Sobre'],
@@ -670,7 +672,7 @@ final class Catalog
                 ]],
             ],
             'linked' => ['festejada_corto', 'festejada', 'subtitulo'],
-            'slots' => ['sobre', 'tarjeta', 'flores', 'corona', 'mariposas', 'lacre', 'puerta', 'estatua', 'paisaje', 'cortinaje', 'telon', 'pliegues', 'tela', 'alcatraz', 'papel', 'forro', 'encaje', 'cempasuchil', 'nopal', 'saguaro', 'corazon', 'azulejo', 'sobre_bolsa', 'sobre_solapa', 'sobre_forro', 'sobre_interior', 'estrella', 'estrella_cinco'],
+            'slots' => ['sobre', 'tarjeta', 'flores', 'corona', 'mariposas', 'lacre', 'puerta', 'estatua', 'paisaje', 'cortinaje', 'telon', 'pliegues', 'tela', 'alcatraz', 'papel', 'forro', 'encaje', 'cempasuchil', 'nopal', 'saguaro', 'corazon', 'azulejo', 'sobre_bolsa', 'sobre_solapa', 'sobre_forro', 'sobre_interior', 'estrella', 'estrella_cinco', 'cubierta'],
             'texts' => ['subtitulo' => 'Frase (mis xv años)', 'nombre' => ['block' => 'name', 'label' => 'Nombre grande'], 'lugar' => ['block' => 'place', 'label' => 'Salón y ciudad'], 'para' => ['block' => 'to', 'label' => 'Nombre en el sobre'], 'boton' => 'Texto para abrir', 'titulo' => 'Encabezado de la tarjeta («Con todo el corazón»)', 'texto' => 'Frase antes de la fecha', 'fecha' => ['block' => 'date', 'label' => 'Fecha'], 'rol' => ['block' => 'role', 'label' => 'Quiénes son (papás)'], 'nombres' => ['block' => 'names', 'label' => 'Nombres de los papás']],
         ],
         'musica' => [

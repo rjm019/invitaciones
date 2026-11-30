@@ -539,6 +539,10 @@ final class InvitationConfigBuilder
         if ($kind === 'portada' && trim($f['foto_tarjeta'] ?? '') !== '') {
             $entry['photo_card'] = Normalizer::yes($f['foto_tarjeta']);
         }
+        // Y la foto entera al abrir; sin dato, lo pone el tema.
+        if ($kind === 'portada' && trim($f['foto_completa'] ?? '') !== '') {
+            $entry['full_photo'] = Normalizer::yes($f['foto_completa']);
+        }
         // Clima: íconos sin luna en las horas de noche; sin dato, lo pone el tema.
         if ($kind === 'clima' && trim($f['sin_luna'] ?? '') !== '') {
             $entry['no_moon'] = Normalizer::yes($f['sin_luna']);

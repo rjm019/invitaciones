@@ -6,7 +6,8 @@ import type { ThemeManifest } from '../types'
  * (`card: 'perforado'`). Caligrafía (Pinyon Script) con serif Cormorant Garamond, botones
  * finos en oro y versalitas (Cormorant SC). La portada es el sobre con forro (`sobre-forro`)
  * con estrellas doradas, forro de estrellas, encabezado arriba y la foto en la tarjeta que
- * sale del sobre (`photo_card`). La música es un talón con saxofón (`saxofon`), la bendición una
+ * sale del sobre (`photo_card`), que al final se ve entera con los textos debajo
+ * (`full_photo`). La música es un talón con saxofón (`saxofon`), la bendición una
  * tarjeta coronada con una tiara (`corona`), la fecha un sobre con estrellas (`sobre-celeste`) y
  * cada lugar un boleto (`boleto`); el itinerario es una constelación que remata en tiara
  * (`constelacion`), la vestimenta una polaroid con la tiara sobre terciopelo y nota con clip
@@ -70,6 +71,7 @@ const theme: ThemeManifest = {
       lining_pattern: 'stars',
       heading: 'above',
       photo_card: true,
+      full_photo: true,
       effects: ['shooting-stars', 'star-burst', 'seal-stamp', 'metal-glint', 'gold-leaf'],
       decor: {
         envelope_pocket: 'sobre-vino-bolsa.webp',

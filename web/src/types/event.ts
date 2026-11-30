@@ -266,6 +266,8 @@ export interface SectionConfig {
   heading?: 'above' | 'none'
   /** Portada sobre con forro: con foto de portada, la tarjeta la muestra en grande. */
   photo_card?: boolean
+  /** Portada sobre con forro: abierta, la foto de portada entera con los textos debajo. */
+  full_photo?: boolean
   /** Clima: las horas de noche usan íconos sin luna. */
   no_moon?: boolean
   /** Dibuja los íconos grabados de la vestimenta. */

@@ -53,6 +53,20 @@ import type { ResolvedSection } from '@/types/event'
  * y foto de portada (`imagen`), la tarjeta la muestra en grande, en arco con filete de oro, en
  * lugar del monograma.
  *
+ * Cubierta: con la ranura `cubierta` (`imagen_cubierta` → `decor.cover`) la portada cerrada es
+ * esa imagen a pantalla completa (vertical, con lo importante al centro; en escritorio, una
+ * columna con su proporción sobre el fondo de la página). Arriba van el `titulo` como rótulo
+ * (si no es el nombre), el nombre en caligrafía dorada, la frase (si no repite el rótulo) y la
+ * fecha corta; abajo, «Toca para abrir». El encabezado y el rótulo del sobre no se pintan, y la
+ * tarjeta no repite un `titulo` igual al nombre. Al tocar, la imagen se acerca hacia el lacre y
+ * se desvanece, la apertura del sobre empieza un poco después (`--rn-wait`) y la cubierta sale
+ * del DOM.
+ *
+ * Foto completa: con `full_photo` (`foto_completa,SI`) y foto de portada, la tarjeta que sale
+ * lleva solo la foto entera y, ya al frente, la foto crece desde ahí hasta ocupar todo el ancho
+ * (en pantallas anchas, una columna), con su proporción, fundida abajo con la página; debajo, el
+ * `titulo`, el nombre, la fecha y la ciudad. El sobre se desvanece y sale del DOM.
+ *
  * Al tocar empieza la música y: el lacre, la sombra de la solapa y el rótulo se desvanecen; la
  * solapa gira hacia arriba sobre su bisagra; la tarjeta sube desde dentro de la bolsa y luego
  * pasa al frente, centrada delante del sobre abierto. La tarjeta (`paper-card`) lleva, del
@@ -81,6 +95,15 @@ const settle = ref<number | null>(null)
 
 const decor = computed(() => props.section.decor)
 const seal = computed(() => decorOr(decor.value, 'seal', null))
+// La cubierta: se quita sola cuando termina de desvanecerse.
+const cover = computed(() => decorOr(decor.value, 'cover', null))
+const coverGone = ref(false)
+const covered = computed(() => !!cover.value && !coverGone.value && phase.value !== 'open')
+// Cuánto dura el desvanecido de la cubierta y cuánto espera el sobre de abajo (ms a velocidad 1;
+// los mismos que en el CSS: .rn-cover y --rn-wait).
+const COVER_MS = 1150
+const WAIT_MS = 700
+const wait = computed(() => (cover.value ? WAIT_MS : 0))
 const starred = computed(
   () => props.section.lining_pattern === 'stars' && !('lining' in decor.value),
 )
@@ -172,6 +195,25 @@ const sealInitials = computed(() => {
 const name = computed(
   () => event.value.celebrant.short_name || event.value.celebrant.full_name || event.value.title,
 )
+// La foto entera de la portada abierta (opción `full_photo` con foto de portada).
+const wholePhoto = computed(() =>
+  props.section.full_photo ? resolveAsset.value(props.section.image) : null,
+)
+const plain = (text?: string) => (text ?? '').trim().toLocaleLowerCase('es-MX')
+// Con cubierta o foto completa, un título que es el nombre no se repite.
+const shownTitle = computed(() => {
+  const title = props.section.title
+  if (!title || (!cover.value && !wholePhoto.value)) return title
+  const { short_name, full_name } = event.value.celebrant
+  return [name.value, short_name, full_name].map(plain).includes(plain(title)) ? '' : title
+})
+// La frase de la cubierta, si no repite el rótulo («Mis XV» y «Mis XV años»).
+const coverPhrase = computed(() => {
+  const title = plain(shownTitle.value)
+  const phrase = plain(headingPhrase.value)
+  if (title && (phrase.includes(title) || title.includes(phrase))) return ''
+  return headingPhrase.value
+})
 // «Sábado 30 de enero 2027» (las mayúsculas las pone el CSS)
 const date = computed(() => {
   if (!event.value.starts_at) return ''
@@ -195,8 +237,40 @@ const shortDate = computed(() => {
 const timers: ReturnType<typeof setTimeout>[] = []
 const later = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms * motionScale()))
 
+// La foto entera crece desde la foto de la tarjeta: de dónde sale, medido en ese momento.
+const GROW_MS = 1200
+const whole = ref<HTMLImageElement | null>(null)
+const growing = ref(false)
+const growFrom = ref<Record<string, string>>({})
+function grow() {
+  if (growing.value || phase.value !== 'opening') return
+  const card = stage.value?.querySelector('.rn__card')
+  const from = (card?.querySelector('.rn__photo') ?? card)?.getBoundingClientRect()
+  const to = whole.value?.getBoundingClientRect()
+  if (from && to?.width && to.height) {
+    growFrom.value = {
+      '--rn-from-x': `${from.left + from.width / 2 - (to.left + to.width / 2)}px`,
+      '--rn-from-y': `${from.top + from.height / 2 - (to.top + to.height / 2)}px`,
+      // la foto de la tarjeta va entera dentro de su caja: manda el lado que primero topa
+      '--rn-from-scale': `${Math.min(from.width / to.width, from.height / to.height)}`,
+    }
+  }
+  growing.value = true
+  later(GROW_MS, () => void finish())
+}
+// Terminó de salir la tarjeta: con foto completa, falta que crezca.
+function settled() {
+  if (wholePhoto.value) grow()
+  else void finish()
+}
+
 async function finish() {
   if (phase.value === 'open') return
+  if (wholePhoto.value) {
+    // la foto ya está en su lugar y el sobre sale: no hay nada que deslizar
+    phase.value = 'open'
+    return
+  }
   const before = stage.value?.getBoundingClientRect().top ?? 0
   phase.value = 'open'
   await nextTick()
@@ -218,11 +292,12 @@ function open() {
   }
   phase.value = 'opening'
   if (has('star-burst')) burst.value = starShower(props.section.id)
-  // por si animationend no llega (todo dura ~4 s a velocidad 1)
-  later(4500, () => void finish())
+  if (cover.value) later(COVER_MS, () => (coverGone.value = true))
+  // por si animationend no llega (todo dura ~4 s a velocidad 1, más la espera de la cubierta)
+  later(4500 + wait.value, settled)
 }
 function onCardEnd(e: AnimationEvent) {
-  if (e.animationName.includes('rn-card')) void finish()
+  if (e.animationName.includes('rn-card')) settled()
 }
 onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
@@ -230,9 +305,20 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 <template>
   <div
     class="rn"
-    :class="[`rn--${phase}`, { 'rn--calm': reduced, 'rn--dark': darkEnvelope, 'rn--photo': pictured }]"
+    :class="[
+      `rn--${phase}`,
+      {
+        'rn--calm': reduced,
+        'rn--dark': darkEnvelope,
+        'rn--photo': pictured,
+        'rn--covered': cover,
+        'rn--whole': wholePhoto,
+        'is-growing': growing,
+      },
+    ]"
   >
     <div
+      v-if="!(wholePhoto && phase === 'open')"
       ref="stage"
       class="rn__stage"
       :class="{ 'is-settling': settle !== null }"
@@ -261,7 +347,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       </span>
 
       <!-- El encabezado, arriba del sobre cerrado: se va al abrirlo. -->
-      <div v-if="headed && phase !== 'open'" class="rn__heading">
+      <div v-if="headed && !cover && phase !== 'open'" class="rn__heading">
         <p class="rn__heading-title" data-text="title">{{ headingTitle }}</p>
         <p v-if="headingPhrase" class="rn__heading-phrase" data-text="subtitle">{{ headingPhrase }}</p>
         <p v-if="shortDate" class="rn__heading-date" data-text="date">{{ shortDate }}</p>
@@ -287,19 +373,25 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
         </div>
 
         <!-- La tarjeta: guardada en la bolsa hasta que sube y se pone delante. -->
-        <div class="rn__card paper-card" :class="{ 'rn__card--photo': photo }" @animationend="onCardEnd">
+        <div
+          class="rn__card paper-card"
+          :class="{ 'rn__card--photo': photo, 'rn__card--whole': photo && wholePhoto }"
+          @animationend="onCardEnd"
+        >
           <div v-if="photo" class="rn__portrait">
             <img class="rn__photo fx-photo" :src="photo" :alt="`Foto de ${name}`" draggable="false" decoding="async" />
           </div>
-          <p v-if="section.title" class="rn__title" data-text="title">{{ section.title }}</p>
-          <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
-          <MonogramFlourish v-if="!photo" class="rn__monogram" :initials="section.initials" size="50%" decorative />
-          <h1 class="rn__name" data-text="name">
-            <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
-            <template v-else>{{ name }}</template>
-          </h1>
-          <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
-          <p v-if="city" class="rn__city" data-text="city">{{ city }}</p>
+          <template v-if="!(photo && wholePhoto)">
+            <p v-if="shownTitle" class="rn__title" data-text="title">{{ shownTitle }}</p>
+            <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
+            <MonogramFlourish v-if="!photo" class="rn__monogram" :initials="section.initials" size="50%" decorative />
+            <h1 class="rn__name" data-text="name">
+              <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
+              <template v-else>{{ name }}</template>
+            </h1>
+            <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
+            <p v-if="city" class="rn__city" data-text="city">{{ city }}</p>
+          </template>
         </div>
 
         <span class="rn__pocket" :class="{ 'is-photo': art.pocket }" :style="picture(art.pocket)" aria-hidden="true">
@@ -345,14 +437,14 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
             '--fx-dx': `${s.dx}cqi`,
             '--fx-dy': `${s.dy}cqi`,
             '--fx-turn': `${s.turn}deg`,
-            animationDelay: motionTime(s.delay + 0.7),
+            animationDelay: motionTime(s.delay + 0.7 + wait / 1000),
             animationDuration: motionTime(s.duration),
           }"
         />
       </div>
 
       <button
-        v-if="phase === 'closed' || phase === 'opening'"
+        v-if="!cover && (phase === 'closed' || phase === 'opening')"
         type="button"
         class="rn__hint"
         data-text="button"
@@ -361,6 +453,67 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       >
         {{ section.button ?? 'Toca para abrir' }}
       </button>
+    </div>
+  </div>
+
+  <!--
+    La foto completa va fuera de .rn: mientras se abre el sobre espera fija arriba de la pantalla,
+    en el mismo lugar que ocupa ya abierta.
+  -->
+  <div
+    v-if="wholePhoto"
+    class="rn-full"
+    :class="phase === 'open' ? 'is-open' : growing ? 'is-growing' : 'is-waiting'"
+    :style="growFrom"
+    :aria-hidden="phase === 'open' || growing ? undefined : true"
+  >
+    <img
+      ref="whole"
+      class="rn-full__photo"
+      :src="wholePhoto"
+      :alt="`Foto de ${name}`"
+      draggable="false"
+      decoding="async"
+    />
+    <div class="rn-full__text">
+      <p v-if="shownTitle" class="rn-full__title" data-text="title">{{ shownTitle }}</p>
+      <p v-if="section.subtitle && coverPhrase" class="rn-full__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
+      <h1 class="rn-full__name" data-text="name">
+        <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
+        <template v-else>{{ name }}</template>
+      </h1>
+      <p v-if="date" class="rn-full__date" data-text="date">{{ date }}</p>
+      <p v-if="city" class="rn-full__city" data-text="city">{{ city }}</p>
+    </div>
+  </div>
+
+  <!-- La cubierta va fuera de .rn: así su posición fija es la de la pantalla. -->
+  <div
+    v-if="covered"
+    class="rn-cover"
+    :class="{ 'is-leaving': phase === 'opening' }"
+    :data-open="phase === 'closed' ? '' : undefined"
+    @click="open"
+  >
+    <div class="rn-cover__frame">
+      <img class="rn-cover__img" :src="cover!" alt="" draggable="false" decoding="async" fetchpriority="high" />
+      <div class="rn-cover__top">
+        <p v-if="shownTitle" class="rn-cover__label" data-text="title">{{ shownTitle }}</p>
+        <p class="rn-cover__name" data-text="name">{{ name }}</p>
+        <p v-if="coverPhrase" class="rn-cover__phrase" data-text="subtitle">{{ coverPhrase }}</p>
+        <p v-if="shortDate" class="rn-cover__date" data-text="date">{{ shortDate }}</p>
+      </div>
+      <div class="rn-cover__bottom">
+        <button
+          type="button"
+          class="rn-cover__hint"
+          data-text="button"
+          :tabindex="phase === 'closed' ? 0 : -1"
+          @click.stop="open"
+        >
+          {{ section.button ?? 'Toca para abrir' }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -982,26 +1135,31 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
  * Al abrir (a velocidad 1): de 0 a 0.5 s el lacre, la sombra de la solapa y el rótulo se van;
  * de 0.4 a 1.6 s la solapa gira (a la mitad pasa detrás de la tarjeta); de 1.6 a 4 s la tarjeta
  * sube de la bolsa, pasa al frente y se acomoda, mientras el sobre baja a su tamaño de abierto.
+ * Con cubierta todo empieza `--rn-wait` más tarde.
  */
+.rn--covered {
+  --rn-wait: 0.7s;
+}
 .rn--opening .rn__seal,
 .rn--opening .rn__flap-shade,
 .rn--opening .rn__hint {
-  animation: rn-fade calc(0.5s * var(--motion-scale)) ease-in forwards;
+  animation: rn-fade calc(0.5s * var(--motion-scale)) ease-in
+    calc(var(--rn-wait, 0s) * var(--motion-scale)) forwards;
 }
 .rn--open .rn__flap-shade {
   opacity: 0;
 }
 .rn--opening .rn__flap {
   animation: rn-flap calc(1.2s * var(--motion-scale)) cubic-bezier(0.5, 0, 0.2, 1)
-    calc(0.4s * var(--motion-scale)) forwards;
+    calc((0.4s + var(--rn-wait, 0s)) * var(--motion-scale)) forwards;
 }
 .rn--opening .rn__env {
   animation: rn-env calc(2s * var(--motion-scale)) cubic-bezier(0.3, 0.6, 0.25, 1)
-    calc(2s * var(--motion-scale)) forwards;
+    calc((2s + var(--rn-wait, 0s)) * var(--motion-scale)) forwards;
 }
 .rn--opening .rn__card {
   animation: rn-card calc(2.4s * var(--motion-scale)) cubic-bezier(0.3, 0.6, 0.25, 1)
-    calc(1.6s * var(--motion-scale)) both;
+    calc((1.6s + var(--rn-wait, 0s)) * var(--motion-scale)) both;
 }
 @keyframes rn-fade {
   to {
@@ -1052,9 +1210,317 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     opacity: 1;
   }
 }
+/* ------------------------------------------------------------------ la foto completa */
+/* La tarjeta solo con la foto, entera. */
+.rn__card--whole {
+  padding: 5cqi;
+}
+.rn__card--whole .rn__portrait {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.rn__card--whole .rn__photo {
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+}
+.rn--whole.rn--open {
+  display: none;
+}
+.rn--whole.is-growing .rn__stage {
+  animation: rn-fade calc(0.7s * var(--motion-scale)) ease-in calc(0.2s * var(--motion-scale)) forwards;
+}
+/*
+ * Celular: la foto a todo el ancho, desde arriba de la pantalla (sin el respiro de la página) y
+ * con su proporción. Esperando y creciendo va fija arriba; abierta, en su sitio de la página.
+ */
+.rn-full {
+  --rn-gold: var(--color-oro-claro, var(--color-oro, var(--color-accent)));
+  --rn-ink: var(--color-on-night, var(--color-text));
+  position: relative;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  margin: calc(-1 * var(--section-gap)) calc(50% - 50vw) 0;
+  text-align: center;
+}
+.rn-full.is-waiting,
+.rn-full.is-growing {
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0;
+  pointer-events: none;
+}
+.rn-full.is-waiting {
+  visibility: hidden;
+}
+.rn-full__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* abajo se funde con el fondo de la página, ya sobre el piso de la foto */
+  -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent);
+  mask-image: linear-gradient(180deg, #000 90%, transparent);
+  user-select: none;
+}
+/* Pantallas anchas: una columna que cabe entera, con sitio para los textos. */
+@media (min-aspect-ratio: 3 / 4), (min-width: 40rem) {
+  .rn-full__photo {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100svh - 10rem);
+  }
+}
+.rn-full__text {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 24rem);
+  /* se monta sobre la orilla fundida: en celulares cortos los textos caben en la pantalla */
+  margin-top: calc(-1 * min(9.5vw, 2.4rem));
+}
+.rn-full__text p,
+.rn-full__text h1 {
+  margin: 0;
+}
+.rn-full__title,
+.rn-full__subtitle {
+  font-family: var(--t-title-font, var(--font-caps));
+  font-weight: 600;
+  font-size: calc(clamp(0.8rem, 4.6cqi, 1.15rem) * var(--t-title-size, 1));
+  line-height: 1.4;
+  letter-spacing: 0.38em;
+  text-indent: 0.38em;
+  text-transform: uppercase;
+  color: var(--t-title-color, var(--rn-ink));
+}
+.rn-full__subtitle {
+  font-family: var(--t-subtitle-font, var(--font-caps));
+  font-size: calc(clamp(0.7rem, 3.8cqi, 1rem) * var(--t-subtitle-size, 1));
+  color: var(--t-subtitle-color, var(--rn-ink));
+}
+.rn-full__name {
+  position: relative;
+  font-family: var(--t-name-font, var(--font-script));
+  font-weight: 400;
+  font-size: calc(clamp(2.8rem, 16cqi, 4.4rem) * var(--t-name-size, 1));
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  color: var(--t-name-color, var(--rn-gold));
+}
+.rn-full__name :deep(.fxt__gleam-text) {
+  color: var(--rn-gold);
+}
+/* Con el brillo, el nombre y su copia solo se parten en los espacios. */
+.rn-full__name:has(.fxt--gold-leaf) {
+  overflow-wrap: normal;
+}
+.rn-full__date,
+.rn-full__city {
+  font-family: var(--t-date-font, var(--font-caps));
+  font-size: calc(clamp(0.78rem, 4.2cqi, 1.05rem) * var(--t-date-size, 1));
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-date-color, var(--rn-ink));
+}
+.rn-full__city {
+  font-size: calc(clamp(0.72rem, 3.8cqi, 0.95rem) * var(--t-city-size, 1));
+  color: var(--t-city-color, var(--rn-ink));
+}
+.rn-full.is-growing .rn-full__photo {
+  will-change: transform;
+  animation: rn-grow calc(1.2s * var(--motion-scale)) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.rn-full.is-growing .rn-full__text {
+  animation: rn-appear calc(0.5s * var(--motion-scale)) ease-out calc(0.7s * var(--motion-scale)) both;
+}
+@keyframes rn-grow {
+  0% {
+    transform: translate(var(--rn-from-x, 0), var(--rn-from-y, 0)) scale(var(--rn-from-scale, 0.6));
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes rn-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ la cubierta */
+.rn-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-bg) 72%, #000);
+  cursor: pointer;
+}
+/*
+ * El marco: toda la pantalla; en pantallas anchas, una columna con la proporción de la imagen.
+ * --rn-img-w y --rn-img-h son lo que mide la imagen ya recortada por `cover`; la franja libre de
+ * arriba (28.5 % de la imagen) y la de abajo (25.5 %) son donde va la letra.
+ */
+.rn-cover__frame {
+  --rn-ratio: calc(1056 / 2285);
+  --rn-gold: var(--color-oro-claro, var(--color-oro, var(--color-accent)));
+  --rn-cream: var(--color-sobre-borgona, var(--color-on-night, #f6efe3));
+  container-type: size;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+@media (min-aspect-ratio: 3 / 4), (min-width: 40rem) {
+  .rn-cover__frame {
+    width: min(100%, calc(100svh * 1056 / 2285));
+    box-shadow: 0 0 3rem rgb(0 0 0 / 0.5);
+  }
+}
+.rn-cover__img {
+  --rn-img-w: max(100cqw, 100cqh * var(--rn-ratio));
+  --rn-img-h: max(100cqh, 100cqw / var(--rn-ratio));
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  /* el lacre, al 50.8 % y 51.6 % de la imagen */
+  transform-origin: calc(50% + 0.008 * var(--rn-img-w)) calc(50% + 0.016 * var(--rn-img-h));
+  user-select: none;
+}
+/* Los velos de arriba y abajo, para que la letra se lea sobre el telón. */
+.rn-cover__top,
+.rn-cover__bottom {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.rn-cover__top {
+  top: 0;
+  gap: 1cqh;
+  height: calc((100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.285 * max(100cqh, 100cqw * 2285 / 1056));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: linear-gradient(180deg, rgb(20 0 4 / 0.72), rgb(20 0 4 / 0.5) 62%, transparent);
+}
+.rn-cover__bottom {
+  bottom: 0;
+  height: calc((100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.255 * max(100cqh, 100cqw * 2285 / 1056));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(0deg, rgb(20 0 4 / 0.72), rgb(20 0 4 / 0.45) 55%, transparent);
+}
+.rn-cover p {
+  margin: 0;
+}
+.rn-cover__label {
+  max-width: 90cqw;
+  font-family: var(--t-title-font, var(--font-caps));
+  font-weight: 600;
+  font-size: calc(min(5.6cqw, 2.8cqh) * var(--t-title-size, 1));
+  line-height: 1.4;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-transform: uppercase;
+  color: var(--t-title-color, var(--rn-cream));
+}
+.rn-cover__name {
+  max-width: 94cqw;
+  font-family: var(--t-name-font, var(--font-script));
+  font-size: calc(min(21cqw, 8.4cqh) * var(--t-name-size, 1));
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--t-name-color, var(--rn-gold));
+}
+.rn-cover__phrase {
+  max-width: 86cqw;
+  font-family: var(--t-subtitle-font, var(--font-caps));
+  font-weight: 600;
+  font-size: calc(min(4.4cqw, 2.3cqh) * var(--t-subtitle-size, 1));
+  line-height: 1.4;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: var(--t-subtitle-color, var(--rn-cream));
+}
+.rn-cover__date {
+  font-family: var(--t-date-font, var(--font-script));
+  font-size: calc(min(7cqw, 3.4cqh) * var(--t-date-size, 1));
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--t-date-color, var(--rn-gold));
+}
+.rn-cover__hint {
+  padding: 0.7rem 1rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--t-button-font, var(--font-caps));
+  font-weight: 600;
+  font-size: calc(clamp(0.72rem, 3.8cqw, 0.95rem) * var(--t-button-size, 1));
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-button-color, var(--rn-cream));
+  animation: rn-call calc(2.4s * var(--motion-scale)) ease-in-out infinite;
+}
+.rn-cover__hint:focus-visible {
+  outline: 2px solid var(--rn-gold);
+  outline-offset: 3px;
+}
+/* Al tocar: la letra se va primero, la imagen se acerca al lacre y todo se desvanece. */
+.rn-cover.is-leaving {
+  pointer-events: none;
+  animation: rn-cover-out calc(1.1s * var(--motion-scale)) ease-in-out forwards;
+}
+.rn-cover.is-leaving .rn-cover__img {
+  will-change: transform;
+  animation: rn-cover-zoom calc(1.1s * var(--motion-scale)) cubic-bezier(0.45, 0, 0.75, 0.6) forwards;
+}
+.rn-cover.is-leaving .rn-cover__top,
+.rn-cover.is-leaving .rn-cover__bottom {
+  animation: rn-fade calc(0.35s * var(--motion-scale)) ease-in forwards;
+}
+.rn-cover.is-leaving .rn-cover__hint {
+  animation: none;
+}
+@keyframes rn-cover-out {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rn-cover-zoom {
+  to {
+    transform: scale(2.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rn__hint,
-  .rn__spark {
+  .rn__spark,
+  .rn-cover__hint {
     animation: none;
   }
 }

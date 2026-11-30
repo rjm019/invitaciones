@@ -144,6 +144,7 @@ describe('tema vino', () => {
       lining_pattern: 'stars',
       heading: 'above',
       photo_card: true,
+      full_photo: true,
     })
     const [changed] = resolveSections(
       event([

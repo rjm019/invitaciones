@@ -80,6 +80,9 @@ export function resolveSections(
         ...(defaults.photo_card !== undefined
           ? { photo_card: section.photo_card ?? defaults.photo_card }
           : {}),
+        ...(defaults.full_photo !== undefined
+          ? { full_photo: section.full_photo ?? defaults.full_photo }
+          : {}),
         ...(defaults.no_moon !== undefined
           ? { no_moon: section.no_moon ?? defaults.no_moon }
           : {}),

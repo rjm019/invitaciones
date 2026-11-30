@@ -37,6 +37,7 @@ export interface ThemeSectionDefaults {
   lining_pattern?: SectionConfig['lining_pattern']
   heading?: SectionConfig['heading']
   photo_card?: SectionConfig['photo_card']
+  full_photo?: SectionConfig['full_photo']
   /** Clima: íconos sin luna de noche, si la sección no dice otra cosa. */
   no_moon?: SectionConfig['no_moon']
   /**

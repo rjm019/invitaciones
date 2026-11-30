@@ -678,10 +678,13 @@ Piezas del tema: `pagina,,tarjeta` = `deckle` (cada sección es una tarjeta de b
 | `portada,,forro` | `estrellas`, `toile` | Dibujo del forro |
 | `portada,,encabezado` | `arriba`, `ninguno` | Título, subtítulo del evento y fecha arriba del sobre |
 | `portada,,foto_tarjeta` | `SI`/`NO` | La `imagen` de la portada va en la tarjeta que sale del sobre |
+| `portada,,imagen_cubierta` | archivo | Portada cerrada a pantalla completa (`sobre-forro`). Imagen vertical (~1056×2285) con lo importante al centro, el lacre cerca del 51 % / 52 % y libres el 28 % de arriba y el 26 % de abajo, donde van `titulo` como rótulo («Mis XV»; vacío o igual al nombre, no sale), el nombre corto en caligrafía dorada, el subtítulo del evento (si no repite el rótulo), la fecha corta y el rótulo `boton` («Toca para abrir»). En escritorio, columna centrada. Al tocar: música, la imagen se acerca al lacre, se desvanece y sigue la apertura del sobre. No se ven el encabezado ni «Invitación», y la tarjeta no repite un `titulo` igual al nombre. Con «menos movimiento» llega abierta |
+| `portada,,foto_completa` | `SI`/`NO` | La portada abierta muestra la `imagen` entera, sin recortes ni arco (el tema `vino` lo trae en `SI`): a todo el ancho en celular y en columna en escritorio, fundida abajo con la página, con `titulo`, nombre, fecha y ciudad. La tarjeta sale del sobre con la foto (con `foto_tarjeta`) y crece hasta esa vista |
 | `<sección>,,tarjeta` / `pagina,,tarjeta` | `perforado` | Boleto con perforaciones |
 | `pagina,,petalos` | `estrellas` | Caen estrellas en lugar de pétalos |
 | `clima,,sin_luna` | `SI`/`NO` | De noche no usa dibujos de luna |
 | `cierre,,imagen` | archivo | Foto de despedida (`sobre-marfil`) |
+| `cierre,,titulo` | texto | Opcional en `sobre-marfil`, sobre la solapa; vacío, no sale ningún texto en su lugar |
 | `<sección>,,imagen_lacre` | archivo | Lacre propio (por ejemplo con la inicial) |
 
 Variantes: `saxofon`, `corona`, `sobre-celeste`, `boleto`, `constelacion`, `nota-clip`, `lacres`, `marco-oro`, `clip`, `estuche`, `sobre-marfil`, `perforado` y `carta`. Ranuras nuevas: `imagen_corona` (tiara), `imagen_joya`, `imagen_estuche`, `imagen_estrella` e `imagen_estrella_cinco`.
