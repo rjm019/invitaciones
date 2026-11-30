@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import FxText from '@/components/ui/FxText.vue'
 import MonogramFlourish from '@/components/ui/MonogramFlourish.vue'
 import WaxSeal from '@/components/ui/WaxSeal.vue'
+import { useBrowserTint } from '@/composables/useBrowserTint'
 import { useEvent } from '@/composables/useEvent'
 import { useMonogram } from '@/composables/useMonogram'
 import { motionScale } from '@/composables/useMotionScale'
@@ -99,6 +100,9 @@ const seal = computed(() => decorOr(decor.value, 'seal', null))
 const cover = computed(() => decorOr(decor.value, 'cover', null))
 const coverGone = ref(false)
 const covered = computed(() => !!cover.value && !coverGone.value && phase.value !== 'open')
+// Con la cubierta puesta, las barras del navegador toman el color de sus orillas.
+const coverBox = ref<HTMLElement | null>(null)
+useBrowserTint(coverBox)
 // Cuánto dura el desvanecido de la cubierta y cuánto espera el sobre de abajo (ms a velocidad 1;
 // los mismos que en el CSS: .rn-cover y --rn-wait).
 const COVER_MS = 1150
@@ -160,7 +164,9 @@ const glint = (src: string) => ({ '--fx-glint-mask': `url(${JSON.stringify(src)}
 // El estallido es de un solo disparo: nace al tocar el sobre.
 const burst = ref<ReturnType<typeof starShower>>([])
 const burstStar = computed(() => decorOr(decor.value, 'star', starUrl) ?? starUrl)
-const burstFive = computed(() => decorOr(decor.value, 'star_five', burstStar.value) ?? burstStar.value)
+const burstFive = computed(
+  () => decorOr(decor.value, 'star_five', burstStar.value) ?? burstStar.value,
+)
 const cssUrl = (u: string) => `url("${u.replace(/"/g, '%22')}")`
 const picture = (u: string | null) => (u ? { backgroundImage: cssUrl(u) } : undefined)
 const stageStyle = computed(() => ({
@@ -349,24 +355,53 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       <!-- El encabezado, arriba del sobre cerrado: se va al abrirlo. -->
       <div v-if="headed && !cover && phase !== 'open'" class="rn__heading">
         <p class="rn__heading-title" data-text="title">{{ headingTitle }}</p>
-        <p v-if="headingPhrase" class="rn__heading-phrase" data-text="subtitle">{{ headingPhrase }}</p>
+        <p v-if="headingPhrase" class="rn__heading-phrase" data-text="subtitle">
+          {{ headingPhrase }}
+        </p>
         <p v-if="shortDate" class="rn__heading-date" data-text="date">{{ shortDate }}</p>
       </div>
 
       <!-- El sobre: interior, solapa, tarjeta, bolsa (solapas laterales y de abajo) y lacre. -->
       <div class="rn__env">
-        <span class="rn__body" :class="{ 'is-photo': art.inside }" :style="picture(art.inside)" aria-hidden="true">
+        <span
+          class="rn__body"
+          :class="{ 'is-photo': art.inside }"
+          :style="picture(art.inside)"
+          aria-hidden="true"
+        >
           <span v-if="lining && !starred && !art.inside" class="rn__lining" />
         </span>
         <div class="rn__flap" aria-hidden="true">
-          <span class="rn__face rn__face--front" :class="{ 'is-photo': art.flap }" :style="picture(art.flap)">
-            <svg v-if="stitched && !art.flap" class="rn__stitch" viewBox="0 0 150 53" preserveAspectRatio="none">
+          <span
+            class="rn__face rn__face--front"
+            :class="{ 'is-photo': art.flap }"
+            :style="picture(art.flap)"
+          >
+            <svg
+              v-if="stitched && !art.flap"
+              class="rn__stitch"
+              viewBox="0 0 150 53"
+              preserveAspectRatio="none"
+            >
               <path d="M5.7 1.7H144.3L75 50.5Z" />
             </svg>
           </span>
-          <span class="rn__face rn__face--back" :class="{ 'is-photo': art.lining }" :style="picture(art.lining)">
-            <span v-if="lining && !art.lining" class="rn__lining" :class="{ 'rn__lining--stars': starred }" />
-            <svg v-if="stitched && !art.lining" class="rn__stitch" viewBox="0 0 150 53" preserveAspectRatio="none">
+          <span
+            class="rn__face rn__face--back"
+            :class="{ 'is-photo': art.lining }"
+            :style="picture(art.lining)"
+          >
+            <span
+              v-if="lining && !art.lining"
+              class="rn__lining"
+              :class="{ 'rn__lining--stars': starred }"
+            />
+            <svg
+              v-if="stitched && !art.lining"
+              class="rn__stitch"
+              viewBox="0 0 150 53"
+              preserveAspectRatio="none"
+            >
               <path d="M5.7 51.3L75 2.5L144.3 51.3" />
             </svg>
           </span>
@@ -379,14 +414,34 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           @animationend="onCardEnd"
         >
           <div v-if="photo" class="rn__portrait">
-            <img class="rn__photo fx-photo" :src="photo" :alt="`Foto de ${name}`" draggable="false" decoding="async" />
+            <img
+              class="rn__photo fx-photo"
+              :src="photo"
+              :alt="`Foto de ${name}`"
+              draggable="false"
+              decoding="async"
+            />
           </div>
           <template v-if="!(photo && wholePhoto)">
             <p v-if="shownTitle" class="rn__title" data-text="title">{{ shownTitle }}</p>
-            <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
-            <MonogramFlourish v-if="!photo" class="rn__monogram" :initials="section.initials" size="50%" decorative />
+            <p v-if="section.subtitle" class="rn__subtitle" data-text="subtitle">
+              {{ section.subtitle }}
+            </p>
+            <MonogramFlourish
+              v-if="!photo"
+              class="rn__monogram"
+              :initials="section.initials"
+              size="50%"
+              decorative
+            />
             <h1 class="rn__name" data-text="name">
-              <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
+              <FxText
+                v-if="has('gold-leaf')"
+                :text="name"
+                :effects="section.effects"
+                :allow="['gold-leaf']"
+                :active="phase === 'open'"
+              />
               <template v-else>{{ name }}</template>
             </h1>
             <p v-if="date" class="rn__date" data-text="date">{{ date }}</p>
@@ -394,16 +449,31 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           </template>
         </div>
 
-        <span class="rn__pocket" :class="{ 'is-photo': art.pocket }" :style="picture(art.pocket)" aria-hidden="true">
+        <span
+          class="rn__pocket"
+          :class="{ 'is-photo': art.pocket }"
+          :style="picture(art.pocket)"
+          aria-hidden="true"
+        >
           <template v-if="!art.pocket">
             <span class="rn__edge-shade rn__edge-shade--l" />
             <span class="rn__edge-shade rn__edge-shade--r" />
             <span class="rn__bottom">
-              <svg v-if="stitched" class="rn__stitch" viewBox="0 0 150 100" preserveAspectRatio="none">
+              <svg
+                v-if="stitched"
+                class="rn__stitch"
+                viewBox="0 0 150 100"
+                preserveAspectRatio="none"
+              >
                 <path d="M5.5 97.8L54.9 40.8L75 63.7L95.1 40.8L144.5 97.8" />
               </svg>
             </span>
-            <svg v-if="stitched" class="rn__stitch" viewBox="0 0 150 100" preserveAspectRatio="none">
+            <svg
+              v-if="stitched"
+              class="rn__stitch"
+              viewBox="0 0 150 100"
+              preserveAspectRatio="none"
+            >
               <path d="M2 3V98H148V3" />
             </svg>
           </template>
@@ -416,7 +486,14 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
         <span v-if="phase !== 'open'" class="rn__seal" aria-hidden="true">
           <span v-reveal="has('seal-stamp')" class="rn__press" data-fx-stamp>
             <img v-if="seal" class="rn__seal-img" :src="seal" alt="" draggable="false" />
-            <WaxSeal v-else :tone="sealTone" :plain="sealPlain" size="100%" :initials="sealInitials" seed="sobre-forro" />
+            <WaxSeal
+              v-else
+              :tone="sealTone"
+              :plain="sealPlain"
+              size="100%"
+              :initials="sealInitials"
+              seed="sobre-forro"
+            />
             <span v-if="seal && has('metal-glint')" class="fx-glint" :style="glint(seal)" />
           </span>
         </span>
@@ -477,9 +554,17 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     />
     <div class="rn-full__text">
       <p v-if="shownTitle" class="rn-full__title" data-text="title">{{ shownTitle }}</p>
-      <p v-if="section.subtitle && coverPhrase" class="rn-full__subtitle" data-text="subtitle">{{ section.subtitle }}</p>
+      <p v-if="section.subtitle && coverPhrase" class="rn-full__subtitle" data-text="subtitle">
+        {{ section.subtitle }}
+      </p>
       <h1 class="rn-full__name" data-text="name">
-        <FxText v-if="has('gold-leaf')" :text="name" :effects="section.effects" :allow="['gold-leaf']" :active="phase === 'open'" />
+        <FxText
+          v-if="has('gold-leaf')"
+          :text="name"
+          :effects="section.effects"
+          :allow="['gold-leaf']"
+          :active="phase === 'open'"
+        />
         <template v-else>{{ name }}</template>
       </h1>
       <p v-if="date" class="rn-full__date" data-text="date">{{ date }}</p>
@@ -490,13 +575,21 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   <!-- La cubierta va fuera de .rn: así su posición fija es la de la pantalla. -->
   <div
     v-if="covered"
+    ref="coverBox"
     class="rn-cover"
     :class="{ 'is-leaving': phase === 'opening' }"
     :data-open="phase === 'closed' ? '' : undefined"
     @click="open"
   >
     <div class="rn-cover__frame">
-      <img class="rn-cover__img" :src="cover!" alt="" draggable="false" decoding="async" fetchpriority="high" />
+      <img
+        class="rn-cover__img"
+        :src="cover!"
+        alt=""
+        draggable="false"
+        decoding="async"
+        fetchpriority="high"
+      />
       <div class="rn-cover__top">
         <p v-if="shownTitle" class="rn-cover__label" data-text="title">{{ shownTitle }}</p>
         <p class="rn-cover__name" data-text="name">{{ name }}</p>
@@ -546,7 +639,10 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn__stage {
   --rn-ink: var(--color-text);
-  --rn-env: var(--color-envelope, var(--envelope-color, var(--color-primary-soft, var(--color-primary))));
+  --rn-env: var(
+    --color-envelope,
+    var(--envelope-color, var(--color-primary-soft, var(--color-primary)))
+  );
   /* luz desde arriba: la solapa es lo más claro y la bolsa se oscurece hacia abajo */
   --rn-top: color-mix(in srgb, var(--rn-env) 90%, #fff);
   --rn-low: color-mix(in srgb, var(--rn-env) 88%, #000);
@@ -630,7 +726,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   background:
     var(--rn-veil),
     var(--rn-tex) 9.4rem 2.3rem / var(--rn-tex-size) repeat,
-    linear-gradient(180deg, var(--rn-env) 10%, color-mix(in srgb, var(--rn-side) 50%, var(--rn-low)));
+    linear-gradient(
+      180deg,
+      var(--rn-env) 10%,
+      color-mix(in srgb, var(--rn-side) 50%, var(--rn-low))
+    );
 }
 /* la solapa de abajo: pieza clara detrás y el papel encima, un poco más adentro (filete de luz) */
 .rn__bottom,
@@ -640,11 +740,21 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn__bottom {
   clip-path: polygon(0 100%, 36.5% 36.9%, 50% 60%, 63.5% 36.9%, 100% 100%);
-  background: linear-gradient(180deg, var(--rn-glint), color-mix(in srgb, var(--rn-glint) 70%, var(--rn-env)));
+  background: linear-gradient(
+    180deg,
+    var(--rn-glint),
+    color-mix(in srgb, var(--rn-glint) 70%, var(--rn-env))
+  );
 }
 .rn__bottom::after {
   content: '';
-  clip-path: polygon(0.6cqi 100%, 36.5% calc(36.9% + 0.7cqi), 50% 60%, 63.5% calc(36.9% + 0.7cqi), calc(100% - 0.6cqi) 100%);
+  clip-path: polygon(
+    0.6cqi 100%,
+    36.5% calc(36.9% + 0.7cqi),
+    50% 60%,
+    63.5% calc(36.9% + 0.7cqi),
+    calc(100% - 0.6cqi) 100%
+  );
   background:
     var(--rn-veil),
     var(--rn-tex) 5.6rem 11.2rem / var(--rn-tex-size) repeat,
@@ -686,7 +796,13 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   top: 0;
   width: 61.3cqi;
   height: 5.5cqi;
-  background: linear-gradient(180deg, rgb(70 35 40 / 0.26), rgb(70 35 40 / 0.1) 30%, rgb(70 35 40 / 0.03) 65%, transparent);
+  background: linear-gradient(
+    180deg,
+    rgb(70 35 40 / 0.26),
+    rgb(70 35 40 / 0.1) 30%,
+    rgb(70 35 40 / 0.03) 65%,
+    transparent
+  );
 }
 .rn__edge-shade--vl {
   left: 0;
@@ -845,7 +961,13 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn--dark .rn__edge-shade--vl,
 .rn--dark .rn__edge-shade--vr {
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.48), rgb(0 0 0 / 0.22) 30%, rgb(0 0 0 / 0.07) 65%, transparent);
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.48),
+    rgb(0 0 0 / 0.22) 30%,
+    rgb(0 0 0 / 0.07) 65%,
+    transparent
+  );
 }
 .rn--dark .rn__face--front::before {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0));
@@ -1230,7 +1352,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   display: none;
 }
 .rn--whole.is-growing .rn__stage {
-  animation: rn-fade calc(0.7s * var(--motion-scale)) ease-in calc(0.2s * var(--motion-scale)) forwards;
+  animation: rn-fade calc(0.7s * var(--motion-scale)) ease-in calc(0.2s * var(--motion-scale))
+    forwards;
 }
 /*
  * Celular: la foto a todo el ancho, desde arriba de la pantalla (sin el respiro de la página) y
@@ -1336,7 +1459,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   animation: rn-grow calc(1.2s * var(--motion-scale)) cubic-bezier(0.45, 0, 0.2, 1) both;
 }
 .rn-full.is-growing .rn-full__text {
-  animation: rn-appear calc(0.5s * var(--motion-scale)) ease-out calc(0.7s * var(--motion-scale)) both;
+  animation: rn-appear calc(0.5s * var(--motion-scale)) ease-out calc(0.7s * var(--motion-scale))
+    both;
 }
 @keyframes rn-grow {
   0% {
@@ -1366,8 +1490,13 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   justify-content: center;
   min-height: 100svh;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-bg) 72%, #000);
   cursor: pointer;
+}
+/* Las orillas de arriba y abajo terminan en un solo color liso: el mismo que toman las barras
+   del navegador, para que se vean como parte de la imagen. */
+.rn-cover {
+  --rn-edge: var(--color-cover-edge, #170305);
+  background-color: var(--rn-edge);
 }
 /*
  * El marco: toda la pantalla; en pantallas anchas, una columna con la proporción de la imagen.
@@ -1417,15 +1546,31 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .rn-cover__top {
   top: 0;
   gap: 1cqh;
-  height: calc((100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.285 * max(100cqh, 100cqw * 2285 / 1056));
+  height: calc(
+    (100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.285 * max(100cqh, 100cqw * 2285 / 1056)
+  );
   padding-top: env(safe-area-inset-top, 0px);
-  background: linear-gradient(180deg, rgb(20 0 4 / 0.72), rgb(20 0 4 / 0.5) 62%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--rn-edge) 0,
+    color-mix(in srgb, var(--rn-edge) 74%, transparent) 22%,
+    color-mix(in srgb, var(--rn-edge) 50%, transparent) 62%,
+    transparent
+  );
 }
 .rn-cover__bottom {
   bottom: 0;
-  height: calc((100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.255 * max(100cqh, 100cqw * 2285 / 1056));
+  height: calc(
+    (100cqh - max(100cqh, 100cqw * 2285 / 1056)) / 2 + 0.255 * max(100cqh, 100cqw * 2285 / 1056)
+  );
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: linear-gradient(0deg, rgb(20 0 4 / 0.72), rgb(20 0 4 / 0.45) 55%, transparent);
+  background: linear-gradient(
+    0deg,
+    var(--rn-edge) 0,
+    color-mix(in srgb, var(--rn-edge) 72%, transparent) 20%,
+    color-mix(in srgb, var(--rn-edge) 45%, transparent) 55%,
+    transparent
+  );
 }
 .rn-cover p {
   margin: 0;
@@ -1493,7 +1638,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn-cover.is-leaving .rn-cover__img {
   will-change: transform;
-  animation: rn-cover-zoom calc(1.1s * var(--motion-scale)) cubic-bezier(0.45, 0, 0.75, 0.6) forwards;
+  animation: rn-cover-zoom calc(1.1s * var(--motion-scale)) cubic-bezier(0.45, 0, 0.75, 0.6)
+    forwards;
 }
 .rn-cover.is-leaving .rn-cover__top,
 .rn-cover.is-leaving .rn-cover__bottom {
