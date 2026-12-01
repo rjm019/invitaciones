@@ -840,3 +840,10 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Lo del cliente de Annie no se reutiliza: las peonías (`peonias`, `peonias-tira`, `peonia`) se renderizaron del marco propio del tema `peonias-marco.svg` y el lacre es `lacre-oro-liso.webp`; `papel-crema.webp` es nuestra textura.
 - Sin canción: el usuario sube el MP3 en el gestor de producción. Validada (18 secciones) y revisada con capturas.
 - En producción desde el 30-nov (slug nuevo): `deploy/subir-evento.sh xv-valentina --forzar` y, una sola vez, sus `ajustes.csv` e `invitaciones.csv`. Sin `fly deploy`: no hubo cambios de código.
+
+### 30-nov · XV de ejemplo en `vino` (`xv-bianca`, clon de Betzabe)
+
+- Invitación regular de ejemplo con el diseño de los XV de Betzabe (tomado de su `invitacion.csv` de producción, igual a la local) y datos ficticios: Bianca Morales, sábado 17-abr-2027, Querétaro (Salón Los Virreyes, ficticio). Bloque `VINO` en `deploy/bodas-ejemplo/armar.py`; fotos en `media-vino/`, créditos en `CREDITOS-vino.md`.
+- Fotos de la festejada: una sola sesión de Pexels (vestido rojo, como Betzabe); cinco cuadros de cuatro fotos (la de la orilla va ancha en la galería y alta en el cierre). Hoteles CC0 de las bodas (el vestíbulo también es la foto del salón; el tercer hotel va sin foto).
+- Se reutilizan el lacre con la «B» (`lacre.py lacre-b`, por eso el nombre empieza con B) y el fondo borgoña de la tarjeta, ambos nuestros. No se usa el sobre en manos de la portada (`imagen_cubierta`, era de la clienta): abre con el sobre del tema. Sin canción.
+- En producción desde el 30-nov (slug nuevo): `deploy/subir-evento.sh xv-bianca --forzar` y, una sola vez, sus `ajustes.csv` e `invitaciones.csv`. Sin `fly deploy`.

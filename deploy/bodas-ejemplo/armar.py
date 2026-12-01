@@ -1188,6 +1188,162 @@ SEDA = [
 ]
 
 
+# XV de Bianca (tema `vino`): el mismo diseño de los XV de Betzabe (eventos/xv-betzabe, fuera de
+# git), con datos ficticios. Fotos libres de Pexels (una sola sesión); el lacre con la «B» y el
+# fondo de la tarjeta son nuestros (créditos en CREDITOS-vino.md). Sin la cubierta del sobre en
+# manos (era de la clienta). Sin canción: el MP3 se sube en el gestor (`musica_audio`).
+VINO = [
+    ('evento', 'tipo', 'xv'),
+    ('evento', 'tema', 'vino'),
+    ('evento', 'festejada', 'Bianca Morales'),
+    ('evento', 'festejada_corto', 'Bianca'),
+    ('evento', 'subtitulo', 'Mis XV años'),
+    ('evento', 'titulo', 'Mis XV · Bianca'),
+    ('evento', 'inicia', '2027-04-17 19:00'),
+    ('evento', 'zona_horaria', 'America/Mexico_City'),
+    ('evento', 'salon', 'Salón Los Virreyes'),
+    ('evento', 'salon_nombre_visible', 'Salón de Eventos Los Virreyes'),
+    ('evento', 'salon_ciudad', 'Querétaro, Querétaro'),
+    ('evento', 'salon_maps', 'https://maps.google.com/?q=Queretaro+Queretaro'),
+    ('evento', 'salon_foto', 'hotel-vestibulo.webp'),
+    ('evento', 'rsvp_modo', 'token'),
+    ('evento', 'rsvp_limite', '2027-04-03'),
+    ('evento', 'rsvp_pedir_cancion', 'SI'),
+    ('evento', 'rsvp_pedir_mensaje', 'SI'),
+    ('evento', 'tarjeta_frase', 'Te invito'),
+    ('evento', 'tarjeta_texto', 'Te espero'),
+    ('evento', 'tarjeta_fondo', 'tarjeta-fondo.webp'),
+    ('evento', 'tarjeta_sello', 'sello.webp'),
+
+    ('portada', 'visible', 'SI'),
+    ('portada', 'iniciales', 'B'),
+    ('portada', 'titulo', 'Mis XV'),
+    ('portada', 'imagen_lacre', 'sello.webp'),
+    ('portada', 'imagen', 'xv-camino.webp'),
+
+    ('evento', 'musica_fuente', 'archivo'),
+    ('musica', 'visible', 'SI'),
+    ('musica', 'titulo', 'Mi canción'),
+    ('musica', 'texto', 'Dale play y acompáñame'),
+
+    ('bendicion', 'visible', 'SI'),
+    ('bendicion', 'titulo', 'Bianca'),
+    ('bendicion', 'subtitulo', 'Con la bendición de Dios y el amor de mis padres'),
+    ('bendicion', 'texto', 'Te invito a celebrar conmigo mis XV años, rodeada del cariño de mi familia.'),
+    ('bendicion', '1', 'rol', 'Mis papás'),
+    ('bendicion', '1', 'nombres', 'Javier Morales\nClaudia Ortega'),
+    ('bendicion', '2', 'rol', 'Mis padrinos'),
+    ('bendicion', '2', 'nombres', 'Ricardo Morales\nMónica Salas'),
+
+    ('fecha', 'visible', 'SI'),
+    ('fecha', 'titulo', 'Reserva la fecha'),
+    ('fecha', 'boton', 'Guardar la fecha'),
+    ('fecha', 'cuenta', 'NO'),
+
+    ('galeria', 'visible', 'SI'),
+    ('galeria', 'titulo', 'Mis fotos'),
+    ('galeria', 'subtitulo', 'Desliza para ver más fotos'),
+    ('galeria', '1', 'foto', 'xv-retrato.webp'),
+    ('galeria', '2', 'foto', 'xv-orilla.webp'),
+    ('galeria', '3', 'foto', 'xv-lago.webp'),
+    ('galeria', '4', 'foto', 'xv-camino.webp'),
+    ('galeria', '5', 'foto', 'xv-orilla-alta.webp'),
+
+    ('ubicacion', 'visible', 'SI'),
+    ('ubicacion', 'titulo', 'Te espero en'),
+    ('ubicacion', 'boton', 'Cómo llegar'),
+    ('ubicacion', 'calendario', 'SI'),
+    ('ubicacion', '1', 'tipo', 'recepcion'),
+    ('ubicacion', '1', 'etiqueta', 'Recepción'),
+    ('ubicacion', '1', 'lugar', 'Salón de Eventos Los Virreyes'),
+    ('ubicacion', '1', 'hora', '19:00'),
+    ('ubicacion', '1', 'direccion', 'Querétaro, Querétaro'),
+    ('ubicacion', '1', 'maps', 'https://maps.google.com/?q=Queretaro+Queretaro'),
+    ('ubicacion', '1', 'foto', 'hotel-vestibulo.webp'),
+
+    ('itinerario', 'visible', 'SI'),
+    ('itinerario', 'titulo', 'Programa'),
+    ('itinerario', '1', 'hora', '19:00'), ('itinerario', '1', 'actividad', 'Recepción'),
+    ('itinerario', '1', 'icono', 'champagne-glasses'),
+    ('itinerario', '2', 'hora', '20:00'), ('itinerario', '2', 'actividad', 'Cena'),
+    ('itinerario', '2', 'icono', 'utensils'),
+    ('itinerario', '3', 'hora', '22:00'), ('itinerario', '3', 'actividad', 'Vals'),
+    ('itinerario', '3', 'icono', 'dress'),
+    ('itinerario', '4', 'hora', '23:00'), ('itinerario', '4', 'actividad', 'Fiesta'),
+    ('itinerario', '4', 'icono', 'disco'),
+
+    ('vestimenta', 'visible', 'SI'),
+    ('vestimenta', 'titulo', 'Dress code'),
+    ('vestimenta', 'subtitulo', 'Formal'),
+    ('vestimenta', 'lista_mujer', 'Vestido largo o midi'),
+    ('vestimenta', 'lista_hombre', 'Traje oscuro y corbata'),
+
+    ('sin_ninos', 'visible', 'NO'),
+    ('sin_ninos', 'titulo', 'Sin niños'),
+
+    ('cuenta_regresiva', 'visible', 'SI'),
+    ('cuenta_regresiva', 'titulo', 'Faltan'),
+    ('cuenta_regresiva', 'texto', 'para mis XV'),
+
+    ('foto', 'visible', 'SI'),
+    ('foto', 'imagen', 'xv-retrato.webp'),
+    ('foto', 'texto', 'Quince años, un solo día'),
+
+    ('clima', 'visible', 'SI'),
+    ('clima', 'titulo', 'El clima'),
+
+    ('hospedaje', 'visible', 'SI'),
+    ('hospedaje', 'titulo', 'Recomendación de hospedaje'),
+    ('hospedaje', '1', 'nombre', 'Hotel Casa del Marqués'),
+    ('hospedaje', '1', 'nota', 'A unos pasos del salón'),
+    ('hospedaje', '1', 'direccion', 'Querétaro, Querétaro'),
+    ('hospedaje', '1', 'maps', 'https://maps.google.com/?q=Queretaro+Queretaro'),
+    ('hospedaje', '1', 'telefono', '+52 442 000 0101'),
+    ('hospedaje', '1', 'foto', 'hotel-cuarto.webp'),
+    ('hospedaje', '2', 'nombre', 'Hotel Patio de Santa Rosa'),
+    ('hospedaje', '2', 'nota', 'A unos 10 min en auto del salón'),
+    ('hospedaje', '2', 'direccion', 'Centro Histórico, Querétaro, Querétaro'),
+    ('hospedaje', '2', 'maps', 'https://maps.google.com/?q=Centro+Historico+Queretaro'),
+    ('hospedaje', '2', 'telefono', '+52 442 000 0202'),
+    ('hospedaje', '2', 'foto', 'hotel-patio.webp'),
+    ('hospedaje', '3', 'nombre', 'Posada del Acueducto'),
+    ('hospedaje', '3', 'nota', 'A unos 8 min en auto del salón'),
+    ('hospedaje', '3', 'direccion', 'Querétaro, Querétaro'),
+    ('hospedaje', '3', 'maps', 'https://maps.google.com/?q=Queretaro+Queretaro'),
+    ('hospedaje', '3', 'telefono', '+52 442 000 0303'),
+
+    ('capa', 'visible', 'SI'),
+    ('capa', 'imagen', 'xv-lago.webp'),
+    ('capa', 'variante', 'alta'),
+    ('capa', 'sin_oscurecer', 'SI'),
+
+    ('mesa_regalos', 'visible', 'SI'),
+    ('mesa_regalos', 'titulo', 'Tu presencia es mi mejor regalo'),
+    ('mesa_regalos', 'texto', 'Gracias por acompañarme en un día tan especial.'),
+
+    ('lluvia_sobres', 'visible', 'SI'),
+    ('lluvia_sobres', 'titulo', 'Lluvia de sobres'),
+    ('lluvia_sobres', 'texto', 'Si deseas hacerme un obsequio, habrá un buzón para sobres el día de la fiesta.'),
+
+    ('playlist', 'visible', 'NO'),
+
+    ('confirmacion', 'visible', 'SI'),
+    ('confirmacion', 'titulo', '¿Nos acompañas?'),
+    ('confirmacion', 'subtitulo', 'Confirma tu asistencia'),
+    ('confirmacion', 'boton_enviar', 'Confirmar asistencia'),
+
+    ('dedicatoria', 'visible', 'SI'),
+    ('dedicatoria', 'titulo', 'Dedicatoria'),
+    ('dedicatoria', 'texto', 'Déjame un mensaje bonito: lo guardaré para siempre como recuerdo de mis XV años.'),
+    ('dedicatoria', 'boton', 'Enviar'),
+
+    ('cierre', 'visible', 'SI'),
+    ('cierre', 'texto', 'Con todo mi cariño'),
+    ('cierre', 'imagen_lacre', 'sello.webp'),
+    ('cierre', 'imagen', 'xv-orilla-alta.webp'),
+]
+
+
 # Deseos del muro de baby-shower-emilia: (id del enlace, nombre, mensaje); invitados ficticios.
 ARRULLO_DESEOS = [
     ('1', 'Familia Soto', 'Bienvenida, pequeña Emilia. Ya tienes una casa llena de amor.'),
@@ -1209,5 +1365,7 @@ if __name__ == '__main__':
             'media-arrullo', 'CREDITOS-arrullo.md', ARRULLO_DESEOS)
     install('xv-valentina', SEDA,
             [('Familia Méndez Ruiz', 4), ('Sofía Herrera', 2)], 'media-seda', 'CREDITOS-seda.md')
+    install('xv-bianca', VINO,
+            [('Familia Morales Ortega', 4), ('Sofía Herrera', 2)], 'media-vino', 'CREDITOS-vino.md')
     if '--sin-miniaturas' not in sys.argv:
         print('Si agregas fotos nuevas: docker compose exec -T api php artisan media:miniaturas <slug>')
