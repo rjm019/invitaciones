@@ -832,3 +832,10 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Publicación v61: las 18 configuraciones públicas idénticas tras el código; en `xv-betzabe` se cambiaron en producción solo siete filas de su `invitacion.csv` (subtítulo, fecha, RSVP, título e imagen de portada, cubierta y título del cierre), con respaldo en `respaldos/`, y se subió la imagen de la cubierta. Probada en WebKit: la canción suena al tocar.
 - 30-nov (tercera ronda, en `main`, sin publicar): con cubierta, las barras del navegador toman el color de las orillas de la portada (`--color-cover-edge`, `useBrowserTint`); Safari no permite ocultarlas desde la página. La foto «cortada» de la galería en producción era un desplazamiento guardado en el modo Acomodar (`galeria,lienzo-1`, `imagen:3`), no un error de diseño.
 - 30-nov: a pedido del usuario se quitó en producción el desplazamiento de la segunda foto de la galería (solo las tres filas `galeria,lienzo-1`, con respaldo); el resto de la configuración quedó idéntica.
+
+### 30-nov · XV de ejemplo en `seda` (`xv-valentina`, clon de Annie)
+
+- Invitación regular de ejemplo (con panel y clave, guarda respuestas) con el diseño de los XV de Annie y datos ficticios: Valentina, sábado 13-mar-2027, Puebla (misa en la Parroquia de San José y recepción en la Hacienda Los Arcos, ficticia). Bloque `SEDA` en `deploy/bodas-ejemplo/armar.py`; fotos en `media-seda/`, créditos en `CREDITOS-seda.md`.
+- Fotos: en Wikimedia Commons no hay quinceañeras CC0 (solo CC BY, y de calle), así que las cuatro de la festejada son de Pexels (licencia libre, sin atribución obligatoria). Los hoteles son los CC0 de las bodas (el vestíbulo también es la foto de la recepción; el tercer hotel va sin foto).
+- Lo del cliente de Annie no se reutiliza: las peonías (`peonias`, `peonias-tira`, `peonia`) se renderizaron del marco propio del tema `peonias-marco.svg` y el lacre es `lacre-oro-liso.webp`; `papel-crema.webp` es nuestra textura.
+- Sin canción: el usuario sube el MP3 en el gestor de producción. Validada (18 secciones) y revisada con capturas; sin commit ni deploy.
