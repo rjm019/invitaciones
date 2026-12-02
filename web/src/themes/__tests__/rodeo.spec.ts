@@ -11,6 +11,23 @@ describe('tema rodeo', () => {
     expect(manifest?.sectionPattern).toBe('gingham-top')
     expect(manifest?.buttons).toBe('leather')
     expect(manifest?.panels).toEqual([{ color: 'paper' }])
+    expect(manifest?.fillet).toBe('stitch')
+    expect(manifest?.petals).toBe('stars')
+    expect(manifest?.fallingStars?.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('reparte los efectos de rodeo: banderines, caballito, dibujos, globos y estallido', async () => {
+    const manifest = await loadTheme('rodeo')
+    const effects = (type: string) => manifest!.sections[type]?.effects ?? []
+    expect(effects('hero-envelope')).toEqual(['pennants', 'star-burst', 'shine'])
+    expect(effects('location')).toContain('rocking-horse')
+    expect(effects('itinerary')).toContain('rodeo-strip')
+    expect(effects('music-player')).toContain('rodeo-icons')
+    expect(effects('gallery')).toContain('balloons')
+    const all = new Set(Object.values(manifest!.sections).flatMap((s) => s.effects ?? []))
+    for (const e of ['pennants', 'rocking-horse', 'rodeo-icons', 'rodeo-strip']) {
+      expect(all.has(e as never), e).toBe(true)
+    }
   })
 
   it('cada diseño declarado está registrado y sus dibujos existen', async () => {
@@ -29,6 +46,7 @@ describe('tema rodeo', () => {
       'herradura-rosa.svg',
       'lazo-rosa.svg',
       'estrella-sheriff.svg',
+      'caballito-mecedor.svg',
     ]) {
       expect(assets[file], file).toBeTruthy()
     }

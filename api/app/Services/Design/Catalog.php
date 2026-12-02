@@ -163,12 +163,16 @@ final class Catalog
         'franja_bebe' => ['effect' => 'baby-strip', 'label' => 'Hilera de juguetes', 'help' => 'Una hilera de cosas de bebé al pie de la sección, parejas en la base, como juguetes en una repisa; cada una se mece o da un saltito a su tiempo.'],
         'letterpress' => ['effect' => 'letterpress', 'label' => 'Prensa (letterpress)', 'help' => 'El título se imprime al llegar: baja apenas, como presionado contra el papel, y queda en bajorrelieve.'],
         'estrellas_fugaces' => ['effect' => 'shooting-stars', 'label' => 'Estrellas fugaces', 'help' => 'Cada pocos segundos una estrella de oro cruza en diagonal con su estela, detrás del contenido.'],
-        'estallido_estrellas' => ['effect' => 'star-burst', 'label' => 'Estallido de estrellas', 'help' => 'Un solo estallido de estrellas que giran y se desvanecen: al abrir el sobre en la portada "sobre con forro" y, en las demás secciones, al llegar a ellas.'],
+        'estallido_estrellas' => ['effect' => 'star-burst', 'label' => 'Estallido de estrellas', 'help' => 'Un solo estallido de estrellas que giran y se desvanecen: al abrir el sobre en las portadas "sobre con forro" (estrellas) y "sobre vaquero" (estrellas, moños, sombreros y herraduras) y, en las demás secciones, al llegar a ellas.'],
         'destello' => ['effect' => 'metal-glint', 'label' => 'Destello en metales', 'help' => 'Cada tanto un reflejo barre los lacres, la tiara y el estuche (en los diseños con piezas en foto).'],
         'lacre_estampado' => ['effect' => 'seal-stamp', 'label' => 'Lacres que se estampan', 'help' => 'Cada lacre cae y rebota apenas al llegar a él, como un sello que se estampa.'],
         'corona_desciende' => ['effect' => 'crown-drop', 'label' => 'Joya que desciende', 'help' => 'La tiara (o la joya) baja y se asienta al llegar a ella.'],
         'entrada_alterna' => ['effect' => 'slide-alternate', 'label' => 'Entran de un lado y de otro', 'help' => 'Los boletos de ubicación y hospedaje entran alternando desde la izquierda y la derecha.'],
         'piezas_caen' => ['effect' => 'drop-in', 'label' => 'Piezas que caen una a una', 'help' => 'Las polaroids de la galería caen ladeadas y se acomodan una tras otra.'],
+        'iconos_rodeo' => ['effect' => 'rodeo-icons', 'label' => 'Sombreros y botas a los lados', 'help' => 'Sombrero, botas, herradura, moño, estrella de sheriff y caballito, chicos, a los costados de la sección: entran uno tras otro y se mecen a destiempo.'],
+        'franja_rodeo' => ['effect' => 'rodeo-strip', 'label' => 'Hilera de rodeo', 'help' => 'Una hilera de sombreros, botas, herraduras y moños al pie de la sección; cada uno se mece o da un saltito a su tiempo.'],
+        'banderitas' => ['effect' => 'pennants', 'label' => 'Banderines de feria', 'help' => 'Una guirnalda de banderines (rosa, vichy y cuero) cruza la parte alta de la sección; se despliegan al llegar y se mecen.'],
+        'caballito' => ['effect' => 'rocking-horse', 'label' => 'Caballito mecedor', 'help' => 'Un caballito mecedor rosa con su silla entra por una esquina de abajo y se mece.'],
         'estrellas_estallan' => ['effect' => 'star-pop', 'label' => 'Estrellas que estallan al encenderse', 'help' => 'En el itinerario de constelación, cada estrella suelta chispas cuando se enciende.'],
     ];
 
@@ -368,6 +372,7 @@ final class Catalog
     public const FILLETS = [
         'borgona' => ['value' => 'burgundy', 'label' => 'Borgoña'],
         'oro' => ['value' => 'gold', 'label' => 'Oro'],
+        'pespunte' => ['value' => 'stitch', 'label' => 'Pespunte (costura de cuero)'],
         'ninguno' => ['value' => 'none', 'label' => 'Sin filete'],
     ];
 
@@ -438,6 +443,7 @@ final class Catalog
         ['key' => 'filete', 'label' => 'Filete interior', 'input' => 'select', 'help' => 'Vacío: el de toda la invitación.', 'options' => [
             ['value' => 'borgona', 'label' => 'Borgoña'],
             ['value' => 'oro', 'label' => 'Oro'],
+            ['value' => 'pespunte', 'label' => 'Pespunte (costura de cuero)'],
             ['value' => 'ninguno', 'label' => 'Sin filete'],
         ]],
         ['key' => 'estampado', 'label' => 'Estampado de tela', 'input' => 'select', 'help' => 'Vacío: el de toda la invitación.', 'options' => [
@@ -607,6 +613,7 @@ final class Catalog
         ['key' => 'filete', 'label' => 'Filete interior de la tarjeta', 'input' => 'select', 'help' => 'Una línea fina por dentro que sigue la silueta.', 'options' => [
             ['value' => 'borgona', 'label' => 'Borgoña'],
             ['value' => 'oro', 'label' => 'Oro'],
+            ['value' => 'pespunte', 'label' => 'Pespunte (costura de cuero)'],
             ['value' => 'ninguno', 'label' => 'Sin filete'],
         ]],
         ['key' => 'estampado', 'label' => 'Estampado de tela de los paneles', 'input' => 'select', 'help' => 'Rayas, cuadros vichy o lunares sobre el color de cada panel, en un tono más claro. Quieto.', 'options' => [

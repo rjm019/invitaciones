@@ -31,6 +31,12 @@ import babyCuna from '@/themes/_shared/assets/cuna.svg?url'
 import babyHuellitas from '@/themes/_shared/assets/huellitas.svg?url'
 import babyCubo from '@/themes/_shared/assets/cubo.svg?url'
 import babyLuna from '@/themes/_shared/assets/luna.svg?url'
+import rodeoHat from '@/themes/_shared/assets/sombrero-rosa.svg?url'
+import rodeoBoot from '@/themes/_shared/assets/bota-vaquera.svg?url'
+import rodeoShoe from '@/themes/_shared/assets/herradura-rosa.svg?url'
+import rodeoBow from '@/themes/_shared/assets/lazo-rosa.svg?url'
+import rodeoStar from '@/themes/_shared/assets/estrella-sheriff.svg?url'
+import rodeoHorse from '@/themes/_shared/assets/caballito-mecedor.svg?url'
 import laceBottomUrl from '@/effects/assets/encaje-abajo.svg?url'
 import laceTopUrl from '@/effects/assets/encaje-arriba.svg?url'
 import {
@@ -48,6 +54,10 @@ import {
   lightDust,
   marigoldPetals,
   motionTime,
+  PENNANT_SAG,
+  PENNANT_TOP,
+  pennantRow,
+  RODEO_ICONS,
   musicNotes,
   pearlBeads,
   pearlStrands,
@@ -97,6 +107,10 @@ import type { ResolvedSection } from '@/types/event'
  * - juguetes (baby-icons): cosas de bebé (osito, biberón, sonaja…) a los costados, que entran una tras otra y se mecen.
  * - franja_bebe (baby-strip): una hilera de esas cosas al pie, parejas en la base, cada una con su vaivén o saltito.
  * - ciguena (stork-flight): una cigüeña con su bultito cruza la franja de arriba; más tarde, otra al revés.
+ * - iconos_rodeo (rodeo-icons) y franja_rodeo (rodeo-strip): lo mismo que juguetes y
+ *   franja_bebe, con sombrero, botas, herradura, moño, estrella de sheriff y caballito.
+ * - banderitas (pennants): guirnalda de banderines de feria arriba, que se despliegan y se mecen.
+ * - caballito (rocking-horse): un caballito mecedor entra por la esquina de abajo y se mece.
  * - estrellas_fugaces (shooting-stars): cada tanto una estrella cruza en diagonal con su estela
  *   (toma la ranura `estrella`; sin ella, el destello dibujado).
  * Solo se anima transform, opacity y las propiedades individuales translate/rotate/scale
@@ -158,8 +172,34 @@ const babyArt: Record<string, string> = {
   cubo: babyCubo,
   luna: babyLuna,
 }
-const toys = computed(() => (has('baby-icons') ? babyIcons(seed.value) : []))
-const shelf = computed(() => (has('baby-strip') ? babyShelf(seed.value) : []))
+const rodeoArt: Record<string, string> = {
+  'sombrero-rosa': rodeoHat,
+  'bota-vaquera': rodeoBoot,
+  'herradura-rosa': rodeoShoe,
+  'lazo-rosa': rodeoBow,
+  'estrella-sheriff': rodeoStar,
+  'caballito-mecedor': rodeoHorse,
+}
+const toyArt = (name: string) => babyArt[name] ?? rodeoArt[name]
+// Los de bebé y los de rodeo comparten acomodo y CSS; si una sección pide los dos, ganan los de bebé.
+const toys = computed(() =>
+  has('baby-icons')
+    ? babyIcons(seed.value)
+    : has('rodeo-icons')
+      ? babyIcons(seed.value, 6, RODEO_ICONS)
+      : [],
+)
+const shelf = computed(() =>
+  has('baby-strip')
+    ? babyShelf(seed.value)
+    : has('rodeo-strip')
+      ? babyShelf(seed.value, RODEO_ICONS)
+      : [],
+)
+const pennants = computed(() => (has('pennants') ? pennantRow(seed.value) : []))
+// El cordón: la misma curva con que pennantRow cuelga cada banderín (viewBox en décimas de rem).
+const pennantCord = `M0 ${PENNANT_TOP * 10}Q50 ${(PENNANT_TOP + 2 * PENNANT_SAG) * 10} 100 ${PENNANT_TOP * 10}`
+const horse = computed(() => has('rocking-horse'))
 // Las ocho puntas de cada margarita: el mismo dibujo, girado.
 const DAISY_PETALS = Array.from({ length: 8 }, (_, i) => i * 45)
 const bloomArt = [gerberaPink, gerberaOrange, gerberaRed, gerberaPale, marigoldFlower]
@@ -613,7 +653,7 @@ const tileArt = [tile1, tile2, tile3, tile4]
         '--fab-sway-delay': motionTime(t.delay),
       }"
     >
-      <img class="fab-toy__img" :src="babyArt[t.name]" alt="" />
+      <img class="fab-toy__img" :src="toyArt(t.name)" alt="" />
     </span>
   </div>
 
@@ -632,8 +672,33 @@ const tileArt = [tile1, tile2, tile3, tile4]
           '--fab-sway-delay': motionTime(t.delay),
         }"
       >
-        <img class="fab-shelf__img" :src="babyArt[t.name]" alt="" />
+        <img class="fab-shelf__img" :src="toyArt(t.name)" alt="" />
       </span>
     </div>
+  </div>
+
+  <div v-if="pennants.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <svg class="fab-cord" viewBox="0 0 100 30" preserveAspectRatio="none" focusable="false">
+      <path :d="pennantCord" />
+    </svg>
+    <span
+      v-for="(p, i) in pennants"
+      :key="i"
+      class="fab-pennant"
+      :style="{
+        left: `${p.left}%`,
+        top: `${p.top}rem`,
+        '--fab-sway': `${p.sway}deg`,
+        '--fab-enter-delay': motionTime(p.enter),
+        '--fab-sway-time': motionTime(p.duration),
+        '--fab-sway-delay': motionTime(p.delay),
+      }"
+    >
+      <span class="fab-pennant__flag" :class="`fab-pennant__flag--c${p.color}`" />
+    </span>
+  </div>
+
+  <div v-if="horse" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <span class="fab-horse"><img class="fab-horse__img" :src="rodeoHorse" alt="" /></span>
   </div>
 </template>

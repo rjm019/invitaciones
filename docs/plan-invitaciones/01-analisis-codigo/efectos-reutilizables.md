@@ -569,3 +569,17 @@ Globales: cualquier sección los pide en `efectos`; `vino` los reparte en su man
 
 Las entradas usan la directiva `v-reveal` en cada pieza: entran cuando la pieza se ve, no cuando asoma la sección. Un diseño nuevo se suma marcando su pieza con el atributo.
 
+## Tema `rodeo` (cumple en rosa, 2-dic): efectos y detalles
+
+Globales; `rodeo` los reparte en su manifest. Solo transform y opacity; con «menos movimiento» todo queda quieto y a la vista; lejos de la pantalla se pausan (`.is-idle`).
+
+| En el CSV | Id | Qué hace | Dónde vive |
+|---|---|---|---|
+| `banderitas` | `pennants` | Guirnalda de nueve banderines (rosa, vichy, rosa pálido, cuero, rosa fuerte) de un cordón que se vence al centro; se despliegan al llegar y se mecen. En un panel el contenido baja 3.4 rem | `FabricAmbience` + `pennantRow` + `effects/rodeo.css` |
+| `caballito` | `rocking-horse` | Caballito mecedor (`caballito-mecedor.svg`) entra por la esquina de abajo y se mece | `FabricAmbience` + `effects/rodeo.css` |
+| `iconos_rodeo` · `franja_rodeo` | `rodeo-icons` · `rodeo-strip` | Los acomodos de `juguetes` y `franja_bebe` con sombrero, bota, herradura, moño, estrella y caballito (`RODEO_ICONS`) | `babyIcons(seed, n, names)` / `babyShelf(seed, names)` + CSS de `arrullo.css` |
+
+- **Filete `pespunte`** (`filete=pespunte` → `stitch`): costura de guiones de 2 px que sigue el radio del panel, en `--color-filete` o el rosa de la paleta (`effects/options.css`).
+- **Cosas que caen**: `petals: 'stars'` con `fallingStars` de dibujos (no solo estrellas): sombreros, moños, estrellas y herraduras.
+- **Portada `sobre-vaquero`** con `star-burst`: el estallido reparte estrellas, moños, sombreros, herraduras y botas.
+

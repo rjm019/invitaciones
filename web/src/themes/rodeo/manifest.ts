@@ -12,6 +12,11 @@ import type { ThemeManifest } from '../types'
  * itinerario, sombrero y botas colgando para la vestimenta, carteles de madera para las fotos
  * y banderines de feria para la cuenta regresiva. Todos son diseños globales: cualquier otro
  * tema puede usarlos (los dibujos están en `_shared/assets`).
+ *
+ * Vida: por toda la invitación caen despacio sombreros, moños, estrellas de sheriff y
+ * herraduras (`petals: 'stars'` con `fallingStars`); los paneles llevan pespunte de cuero
+ * (`fillet: 'stitch'`) y cada sección suma un efecto de rodeo: guirnalda de banderines,
+ * caballito mecedor, dibujos a los costados o en hilera, globos, listones y notas.
  */
 const theme: ThemeManifest = {
   id: 'rodeo',
@@ -33,22 +38,49 @@ const theme: ThemeManifest = {
   pattern: 'gingham',
   panels: [{ color: 'paper' }],
   sectionPattern: 'gingham-top',
+  fillet: 'stitch',
+  petals: 'stars',
+  fallingStars: [
+    'sombrero-rosa.svg',
+    'lazo-rosa.svg',
+    'estrella-sheriff.svg',
+    'herradura-rosa.svg',
+    'bota-vaquera.svg',
+  ],
   sections: {
-    'hero-envelope': { panel: false, variant: 'sobre-vaquero', effects: ['shine'] },
-    'music-player': { variant: 'herradura', effects: ['reveal-zoom', 'ink', 'shine'] },
+    'hero-envelope': {
+      panel: false,
+      variant: 'sobre-vaquero',
+      effects: ['pennants', 'star-burst', 'shine'],
+    },
+    'music-player': {
+      variant: 'herradura',
+      effects: ['reveal-zoom', 'ink', 'music-notes', 'rodeo-icons', 'shine'],
+    },
     'save-the-date': {
       desktop: 'half',
       variant: 'calendario',
-      effects: ['reveal-slide', 'ink', 'sparkle', 'shine'],
+      effects: ['reveal-slide', 'ink', 'sparkle', 'pennants', 'shine'],
     },
-    location: { desktop: 'half', variant: 'letrero', effects: ['reveal-slide', 'ink', 'shine'] },
-    itinerary: { desktop: 'half', variant: 'reata', effects: ['cascade', 'ink', 'shine'] },
-    'dress-code': { variant: 'botas', effects: ['reveal-zoom', 'ink', 'shine'] },
-    gallery: { variant: 'cartel', effects: ['reveal-zoom', 'ink', 'shine'] },
-    countdown: { variant: 'banderines', effects: ['reveal-zoom', 'ink', 'shine'] },
-    quote: { effects: ['reveal-tilt', 'ink', 'shine'] },
-    'photo-arch': { effects: ['reveal-slide', 'ink', 'shine'] },
-    closing: { effects: ['reveal-tilt', 'ink', 'shine'] },
+    location: {
+      desktop: 'half',
+      variant: 'letrero',
+      effects: ['reveal-slide', 'ink', 'rocking-horse', 'shine'],
+    },
+    itinerary: {
+      desktop: 'half',
+      variant: 'reata',
+      effects: ['cascade', 'ink', 'sparkle', 'rodeo-strip', 'shine'],
+    },
+    'dress-code': { variant: 'botas', effects: ['reveal-zoom', 'ink', 'pennants', 'shine'] },
+    gallery: { variant: 'cartel', effects: ['reveal-zoom', 'ink', 'balloons', 'shine'] },
+    countdown: {
+      variant: 'banderines',
+      effects: ['reveal-zoom', 'ink', 'sparkle', 'ribbon-curls', 'balloons', 'shine'],
+    },
+    quote: { effects: ['reveal-tilt', 'ink', 'rodeo-icons', 'shine'] },
+    'photo-arch': { effects: ['reveal-slide', 'ink', 'pennants', 'shine'] },
+    closing: { effects: ['reveal-tilt', 'ink', 'rodeo-strip', 'shine'] },
     layer: { panel: false },
   },
 }

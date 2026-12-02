@@ -572,6 +572,10 @@ export const FABRIC_EFFECTS = [
   'baby-icons',
   'baby-strip',
   'shooting-stars',
+  'rodeo-icons',
+  'rodeo-strip',
+  'pennants',
+  'rocking-horse',
 ] as const
 
 export interface LaceDoily {
@@ -1125,8 +1129,24 @@ export const BABY_ICONS = [
   'luna',
 ] as const
 
+/**
+ * Dibujos de rodeo rosa (`_shared/assets/<nombre>.svg`) que usan `rodeo-icons` y
+ * `rodeo-strip`: el mismo acomodo que los de bebé, con sombreros, botas, herraduras y moños.
+ */
+export const RODEO_ICONS = [
+  'sombrero-rosa',
+  'bota-vaquera',
+  'herradura-rosa',
+  'lazo-rosa',
+  'estrella-sheriff',
+  'caballito-mecedor',
+] as const
+
+/** Los dibujos que dan un saltito en la repisa (los demás se mecen). */
+const HOPPERS = new Set(['patito', 'sonaja', 'cubo', 'herradura-rosa', 'estrella-sheriff'])
+
 export interface BabyIcon {
-  name: (typeof BABY_ICONS)[number]
+  name: string
   /** Altura en % de la sección y lado en que asoma. */
   top: number
   side: 'left' | 'right'
@@ -1149,11 +1169,17 @@ export interface BabyIcon {
  * a distintas alturas y medio fuera de la orilla, que entran una tras otra y se mecen a
  * destiempo. Nunca se repite un dibujo ni se meten al centro, donde va el texto.
  */
-export function babyIcons(seed: string, count = 6): BabyIcon[] {
+export function babyIcons(
+  seed: string,
+  count = 6,
+  names: readonly string[] = BABY_ICONS,
+): BabyIcon[] {
   const rand = seededRandom(seed)
-  const start = Math.floor(rand() * BABY_ICONS.length)
-  return Array.from({ length: Math.min(count, BABY_ICONS.length) }, (_, i) => ({
-    name: BABY_ICONS[(start + i * 3) % BABY_ICONS.length],
+  const start = Math.floor(rand() * names.length)
+  // Con pocos dibujos, el paso de 3 repetiría: se recorren de uno en uno.
+  const step = names.length % 3 === 0 ? 1 : 3
+  return Array.from({ length: Math.min(count, names.length) }, (_, i) => ({
+    name: names[(start + i * step) % names.length]!,
     top: round(((i + 0.5) / count) * 90 + (rand() - 0.5) * 6),
     side: i % 2 === 0 ? 'left' : 'right',
     inset: round(-1.2 + rand() * 0.8, 2),
@@ -1167,7 +1193,7 @@ export function babyIcons(seed: string, count = 6): BabyIcon[] {
 }
 
 export interface BabyShelfToy {
-  name: (typeof BABY_ICONS)[number]
+  name: string
   /** Ancho en rem. */
   size: number
   /** Vaivén (mecerse) o saltito. */
@@ -1184,12 +1210,13 @@ export interface BabyShelfToy {
  * Hilera de juguetes sobre una repisa, al pie: siete dibujos parejos en la base, cada uno
  * con su vaivén (o saltito, los que rebotan) a destiempo. Siempre alterna alto y bajo.
  */
-export function babyShelf(seed: string): BabyShelfToy[] {
+export function babyShelf(seed: string, names: readonly string[] = BABY_ICONS): BabyShelfToy[] {
   const rand = seededRandom(seed)
-  const start = Math.floor(rand() * BABY_ICONS.length)
+  const start = Math.floor(rand() * names.length)
+  const step = names.length % 3 === 0 ? 1 : 3
   return Array.from({ length: 7 }, (_, i) => {
-    const name = BABY_ICONS[(start + i * 3) % BABY_ICONS.length]
-    const hops = name === 'patito' || name === 'sonaja' || name === 'cubo'
+    const name = names[(start + i * step) % names.length]!
+    const hops = HOPPERS.has(name)
     return {
       name,
       size: round((i % 2 === 0 ? 3.2 : 2.7) + rand() * 0.4, 2),
@@ -1198,6 +1225,47 @@ export function babyShelf(seed: string): BabyShelfToy[] {
       duration: round(3.2 + rand() * 2.6, 1),
       delay: round(-rand() * 5, 1),
       enter: round(i * 0.2 + rand() * 0.1, 2),
+    }
+  })
+}
+
+export interface Pennant {
+  /** Centro, en % del ancho de la sección. */
+  left: number
+  /** Dónde cuelga del cordón (rem desde arriba): el cordón se vence al centro. */
+  top: number
+  /** Cuál de los 5 acabados (rosa, vichy, rosa pálido, cuero, rosa fuerte). */
+  color: number
+  /** Cuánto se mece (grados), cuánto dura cada vaivén y su retraso (segundos). */
+  sway: number
+  duration: number
+  delay: number
+  /** Retraso con que se despliega al llegar (uno tras otro, de izquierda a derecha). */
+  enter: number
+}
+
+/** Cuánto se vence el cordón de los banderines al centro (rem) y a qué altura se ata. */
+export const PENNANT_SAG = 1.1
+export const PENNANT_TOP = 0.5
+
+/**
+ * Una guirnalda de banderines de feria de lado a lado, arriba de la sección: nueve
+ * banderines colgados de un cordón que se vence al centro (la misma curva que dibuja el
+ * cordón: y = alto + 4·vencida·x·(1 − x)), alternando cinco acabados. Cada uno se mece
+ * desde el cordón a su ritmo.
+ */
+export function pennantRow(seed: string, count = 9): Pennant[] {
+  const rand = seededRandom(`${seed}-banderines`)
+  return Array.from({ length: count }, (_, i) => {
+    const x = (i + 0.5) / count
+    return {
+      left: round(x * 100, 1),
+      top: round(PENNANT_TOP + 4 * PENNANT_SAG * x * (1 - x), 2),
+      color: i % 5,
+      sway: round(3 + rand() * 4, 1),
+      duration: round(2.4 + rand() * 1.8, 1),
+      delay: round(-rand() * 4, 1),
+      enter: round(i * 0.08, 2),
     }
   })
 }

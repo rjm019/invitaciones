@@ -725,6 +725,21 @@
   border-radius: 0;
   pointer-events: none;
 }
+/*
+ * Pespunte (filete="pespunte"): en vez de la línea fina, una costura de cuero (trazo de
+ * guiones) que sigue las esquinas redondeadas del panel. Color: `--color-filete` o el rosa
+ * de la paleta.
+ */
+:is(
+    .invitation[data-fillet='stitch'] .section--panel:not([data-fillet]),
+    .invitation .section--panel[data-fillet='stitch'],
+    .paper-notched[data-fillet='stitch']
+  )::after {
+  inset: var(--fillet-inset, 0.55rem);
+  border: 2px dashed
+    var(--color-filete, color-mix(in srgb, var(--color-primary, #e68aa5) 70%, transparent));
+  border-radius: max(0px, calc(var(--panel-radius, 1rem) - var(--fillet-inset, 0.55rem)));
+}
 :is(
     .invitation[data-silhouette='notch'] .section--panel:not([data-silhouette]),
     .invitation .section--panel[data-silhouette='notch'],

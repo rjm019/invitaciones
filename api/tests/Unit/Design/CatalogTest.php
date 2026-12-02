@@ -28,6 +28,7 @@ class CatalogTest extends TestCase
         'balloons', 'ribbon-curls', 'bow-tie', 'clouds', 'crib-mobile', 'daisies', 'bubbles', 'goose-walk',
         'garland', 'stork-flight', 'baby-icons', 'baby-strip',
         'shooting-stars', 'star-burst', 'metal-glint', 'seal-stamp', 'crown-drop', 'slide-alternate', 'drop-in', 'star-pop',
+        'rodeo-icons', 'rodeo-strip', 'pennants', 'rocking-horse',
     ];
 
     public function test_every_effect_maps_to_an_effect_the_web_paints(): void

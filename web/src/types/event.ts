@@ -86,6 +86,10 @@ export type EffectName =
   | 'slide-alternate'
   | 'drop-in'
   | 'star-pop'
+  | 'rodeo-icons'
+  | 'rodeo-strip'
+  | 'pennants'
+  | 'rocking-horse'
 
 /** Forma de las orillas de una franja (sección difuminada con fondo). */
 export type EdgeStyle = 'fade' | 'torn' | 'city' | 'wave' | 'scallop' | 'straight' | 'lace' | 'picado' | 'ruffle'
@@ -128,7 +132,7 @@ export type SilhouetteStyle = 'notch' | 'none'
 export type CardStyle = 'deckle' | 'troquel' | 'perforado' | 'none'
 
 /** Filete fino por dentro de la silueta. */
-export type FilletStyle = 'burgundy' | 'gold' | 'none'
+export type FilletStyle = 'burgundy' | 'gold' | 'stitch' | 'none'
 
 /** Estampado de tela sobre el color del panel o de la página: rayas, vichy (entero o solo arriba, desvaneciéndose) o lunares. */
 export type PatternStyle = 'stripes' | 'gingham' | 'gingham-top' | 'stripes-top' | 'dots' | 'toile' | 'none'

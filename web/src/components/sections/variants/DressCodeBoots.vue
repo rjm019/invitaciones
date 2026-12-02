@@ -104,7 +104,7 @@ const restrictions = computed(() => props.section.restrictions ?? [])
 .dk__beam {
   position: relative;
   width: min(100cqi, 26rem);
-  height: 10.6rem;
+  height: 8.8rem;
   margin-top: 0.6rem;
 }
 /* La viga de madera, con vetas apenas marcadas. */

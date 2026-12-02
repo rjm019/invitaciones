@@ -26,6 +26,9 @@
   --color-oro: #c79a3a;
   --color-cuero: #b9764f;
   --color-rosa-palido: #fbe3ea;
+  /* Los globos: todos en rosas (el tono 2 sería cuero). */
+  --color-durazno: #f6b9c9;
+  --color-cielo: #fbe3ea;
 
   --shadow-card:
     0 1px 1px rgb(122 74 54 / 0.08), 0 6px 14px -6px rgb(122 74 54 / 0.22),
@@ -120,4 +123,9 @@
 }
 :root[data-theme='rodeo'] .env-date__pearl {
   background: radial-gradient(circle at 35% 30%, #fff 0 14%, #fbe6c4 45%, #c79a3a 100%);
+}
+
+/* Globos en rosas: el tercer tono sería el cuero de la paleta. */
+:root[data-theme='rodeo'] .fab-balloon--t2 {
+  --fab-tone: #f2a8bb;
 }

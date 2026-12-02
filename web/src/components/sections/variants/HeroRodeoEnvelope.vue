@@ -7,6 +7,7 @@ import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { dateParts } from '@/services/dateFormatService'
+import { motionTime, starShower } from '@/services/effectsService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -15,9 +16,13 @@ import type { ResolvedSection } from '@/types/event'
  * en un marco de papel, medio encimada en una esquina, con un sombrero rosa clavado. Debajo,
  * "Toca el sobre". Al tocar empieza la música, la solapa se abre, el sobre baja y se va, y
  * entran el sombrero (que cae y se mece), el nombre en manuscrita, la edad, la foto en su
- * marco, la fecha y los adornos (botas, herraduras y moños). Mientras está cerrada la página
- * no hace scroll. Con "menos movimiento" (o en la vista previa) ya aparece abierta y quieta.
- * Solo transform y opacity. Sirve en cualquier tema: los colores salen de la paleta.
+ * marco, la fecha y los adornos (botas, herraduras, moños y el caballito mecedor). Mientras
+ * está cerrada la página no hace scroll. Cerrado, un moño sella la solapa, unas estrellitas
+ * titilan alrededor y cada tanto el sobre se sacude para que lo toquen. Con el efecto
+ * `star-burst` (estallido_estrellas), al abrirlo salen volando estrellas de sheriff, moños,
+ * sombreros, herraduras y botas. Con "menos movimiento" (o en la vista previa) ya aparece
+ * abierta y quieta. Solo transform y opacity. Sirve en cualquier tema: los colores salen de
+ * la paleta.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event, resolveAsset } = useEvent()
@@ -44,6 +49,22 @@ const boot = computed(() => art('bota-vaquera.svg'))
 const shoe = computed(() => art('herradura-rosa.svg'))
 const bow = computed(() => art('lazo-rosa.svg'))
 const star = computed(() => art('estrella-sheriff.svg'))
+const horse = computed(() => art('caballito-mecedor.svg'))
+const has = (effect: string) => !!props.section.effects?.includes(effect)
+// El estallido es de un solo disparo: nace al tocar el sobre y reparte los dibujos.
+const burst = ref<ReturnType<typeof starShower>>([])
+const burstArt = computed(() =>
+  [star.value, bow.value, hat.value, star.value, shoe.value, boot.value].filter(
+    (u): u is string => !!u,
+  ),
+)
+// Estrellitas alrededor del sobre cerrado: posición (% del sobre), tamaño y retraso.
+const TWINKLES = [
+  { x: -8, y: -14, s: 1.1, d: 0 },
+  { x: 104, y: -6, s: 0.8, d: 0.7 },
+  { x: -6, y: 92, s: 0.75, d: 1.3 },
+  { x: 46, y: -22, s: 0.65, d: 1.9 },
+]
 const parts = computed(() =>
   event.value.starts_at ? dateParts(event.value.starts_at, event.value.timezone) : null,
 )
@@ -57,6 +78,7 @@ function open() {
     return
   }
   phase.value = 'opening'
+  if (has('star-burst')) burst.value = starShower(props.section.id, 26)
   timers.push(setTimeout(() => (phase.value = 'open'), 1900 * motionScale()))
 }
 onBeforeUnmount(() => timers.forEach(clearTimeout))
@@ -94,6 +116,20 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           </div>
           <div class="hr__flap-back" />
         </div>
+        <img v-if="bow" :src="bow" alt="" class="hr__seal" />
+        <img
+          v-for="(t, i) in star ? TWINKLES : []"
+          :key="i"
+          :src="star!"
+          alt=""
+          class="hr__twinkle"
+          :style="{
+            left: `${t.x}%`,
+            top: `${t.y}%`,
+            width: `${t.s * 1.6}rem`,
+            animationDelay: motionTime(t.d),
+          }"
+        />
         <figure class="hr__polaroid hr__polaroid--closed">
           <img v-if="photo" :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
           <img v-if="hat" :src="hat" alt="" class="hr__pin" />
@@ -103,11 +139,16 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     </div>
 
     <div v-else class="hr__open">
-      <img v-if="hat" :src="hat" alt="" class="hr__hat hr__in" style="--i: 0" />
+      <div v-if="hat" class="hr__hat-drop"><img :src="hat" alt="" class="hr__hat" /></div>
       <p v-if="section.text" class="hr__kicker hr__in" style="--i: 1" data-text="text">
         {{ section.text }}
       </p>
-      <h1 class="hr__name hr__in" style="--i: 2" data-text="name">{{ name }}</h1>
+      <div class="hr__name-wrap hr__in" style="--i: 2">
+        <h1 class="hr__name" data-text="name">{{ name }}</h1>
+        <span class="hr__spark hr__spark--a" aria-hidden="true" />
+        <span class="hr__spark hr__spark--b" aria-hidden="true" />
+        <span class="hr__spark hr__spark--c" aria-hidden="true" />
+      </div>
       <p v-if="age" class="hr__age hr__in" style="--i: 3" data-text="subtitle">
         <img v-if="star" :src="star" alt="" class="hr__age-star" />
         <span>{{ age }}</span>
@@ -125,6 +166,28 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       <img v-if="boot" :src="boot" alt="" class="hr__deco hr__deco--boot" />
       <img v-if="shoe" :src="shoe" alt="" class="hr__deco hr__deco--shoe" />
       <img v-if="bow" :src="bow" alt="" class="hr__deco hr__deco--bow" />
+      <span v-if="horse" class="hr__horse"><img :src="horse" alt="" class="hr__horse-img" /></span>
+    </div>
+
+    <!-- El estallido de estrellas, moños y sombreros que sale del sobre al abrirlo. -->
+    <div v-if="burst.length && burstArt.length" class="fx-burst hr__burst" aria-hidden="true">
+      <img
+        v-for="(b, i) in burst"
+        :key="i"
+        :src="burstArt[i % burstArt.length]"
+        alt=""
+        class="fx-burst__star"
+        draggable="false"
+        :style="{
+          left: `${50 + b.x}%`,
+          width: `${(b.size * 1.35).toFixed(2)}rem`,
+          '--fx-dx': `${b.dx}cqi`,
+          '--fx-dy': `${b.dy}cqi`,
+          '--fx-turn': `${Math.round(b.turn / 3)}deg`,
+          animationDelay: motionTime(b.delay + 0.45),
+          animationDuration: motionTime(b.duration + 0.6),
+        }"
+      />
     </div>
   </div>
 </template>
@@ -152,6 +215,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   aspect-ratio: 8 / 5;
   filter: drop-shadow(0 0.7rem 0.9rem color-mix(in srgb, var(--color-primary-strong) 32%, transparent));
   perspective: 60rem;
+}
+.hr--closed .hr__env {
+  animation: hr-wiggle calc(4s * var(--motion-scale)) ease-in-out calc(1.6s * var(--motion-scale)) infinite;
 }
 .hr--opening .hr__env {
   animation: hr-leave calc(0.8s * var(--motion-scale)) calc(1.05s * var(--motion-scale)) ease-in forwards;
@@ -201,6 +267,24 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   text-transform: uppercase;
   color: var(--t-title-color, var(--color-primary-strong));
 }
+/* El moño que sella la solapa: se suelta al abrir. */
+.hr__seal {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 21%;
+  translate: -50% -50%;
+  z-index: 3;
+}
+.hr--opening .hr__seal {
+  animation: hr-seal-off calc(0.35s * var(--motion-scale)) ease-in forwards;
+}
+.hr__twinkle {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  animation: hr-twinkle calc(2.4s * var(--motion-scale)) ease-in-out infinite;
+}
 /* La foto, medio encimada en la esquina del sobre, con su sombrero clavado. */
 .hr__polaroid {
   position: relative;
@@ -248,13 +332,46 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   justify-items: center;
   gap: 0.6rem;
   width: 100%;
-  padding: 3rem 1.2rem 4.5rem;
+  padding: 3.4rem 1.2rem 6.4rem;
   text-align: center;
 }
-.hr__hat {
+.hr__hat-drop {
   width: min(52cqi, 15rem);
+  animation: hr-hat-drop calc(1s * var(--motion-scale)) cubic-bezier(0.3, 1.35, 0.5, 1) both;
+}
+.hr__hat {
+  display: block;
+  width: 100%;
   transform-origin: 50% 90%;
-  animation: hr-sway calc(5s * var(--motion-scale)) ease-in-out infinite;
+  animation: hr-sway calc(5s * var(--motion-scale)) ease-in-out calc(1s * var(--motion-scale)) infinite;
+}
+.hr__name-wrap {
+  position: relative;
+}
+/* Destellos de cuatro puntas alrededor del nombre: solo cambian escala y opacidad. */
+.hr__spark {
+  position: absolute;
+  width: 1rem;
+  aspect-ratio: 1;
+  background: var(--color-oro, var(--color-accent));
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: hr-spark calc(2.2s * var(--motion-scale)) ease-in-out infinite;
+}
+.hr__spark--a {
+  left: -0.6rem;
+  top: 10%;
+}
+.hr__spark--b {
+  right: -0.4rem;
+  top: -4%;
+  width: 0.75rem;
+  animation-delay: calc(0.8s * var(--motion-scale));
+}
+.hr__spark--c {
+  right: 8%;
+  bottom: -2%;
+  width: 0.6rem;
+  animation-delay: calc(1.5s * var(--motion-scale));
 }
 .hr__kicker {
   margin: 0;
@@ -317,22 +434,44 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   pointer-events: none;
 }
 .hr__deco--boot {
-  left: 2%;
-  bottom: 1.2rem;
-  width: clamp(3.2rem, 17cqi, 5rem);
-  rotate: -8deg;
+  left: 3%;
+  top: 4.4rem;
+  width: clamp(2.6rem, 13cqi, 3.8rem);
+  rotate: -12deg;
+  animation: hr-bob calc(4.2s * var(--motion-scale)) ease-in-out infinite;
+}
+.hr__horse {
+  position: absolute;
+  left: 3%;
+  bottom: 1rem;
+  width: clamp(4.4rem, 21cqi, 6rem);
+  animation: hr-in calc(0.9s * var(--motion-scale)) calc(1s * var(--motion-scale)) both;
+}
+.hr__horse-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 96%;
+  transform: translateZ(0);
+  animation: hr-rock calc(1.7s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+.hr__burst {
+  --fx-burst-y: 46%;
 }
 .hr__deco--shoe {
   right: 3%;
   top: 4rem;
   width: clamp(2.6rem, 13cqi, 4rem);
   rotate: 16deg;
+  transform-origin: 50% 0;
+  animation: hr-bob calc(3.6s * var(--motion-scale)) ease-in-out calc(-1.2s * var(--motion-scale)) infinite;
 }
 .hr__deco--bow {
   right: 5%;
   bottom: 1.6rem;
   width: clamp(3rem, 15cqi, 4.4rem);
   rotate: -10deg;
+  animation: hr-bob calc(3.2s * var(--motion-scale)) ease-in-out calc(-0.6s * var(--motion-scale)) infinite;
 }
 .hr__in {
   animation: hr-in calc(0.7s * var(--motion-scale)) calc(var(--i) * 0.16s * var(--motion-scale)) both
@@ -349,6 +488,79 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   to {
     transform: translateY(26%) scale(0.92);
     opacity: 0;
+  }
+}
+@keyframes hr-wiggle {
+  0%,
+  78%,
+  100% {
+    transform: rotate(0deg);
+  }
+  82% {
+    transform: rotate(-2.4deg) scale(1.02);
+  }
+  86% {
+    transform: rotate(2.2deg) scale(1.02);
+  }
+  90% {
+    transform: rotate(-1.4deg);
+  }
+  94% {
+    transform: rotate(0.8deg);
+  }
+}
+@keyframes hr-seal-off {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(1.3);
+  }
+}
+@keyframes hr-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(18deg);
+  }
+}
+@keyframes hr-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes hr-hat-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14rem) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes hr-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-0.35rem) rotate(4deg);
+  }
+}
+@keyframes hr-rock {
+  from {
+    transform: translateZ(0) rotate(-7deg);
+  }
+  to {
+    transform: translateZ(0) rotate(7deg);
   }
 }
 @keyframes hr-pulse {
@@ -373,8 +585,18 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 @media (prefers-reduced-motion: reduce) {
   .hr__tap,
-  .hr__hat {
+  .hr__hat,
+  .hr__hat-drop,
+  .hr--closed .hr__env,
+  .hr__twinkle,
+  .hr__deco,
+  .hr__horse,
+  .hr__horse-img {
     animation: none;
+  }
+  .hr__spark {
+    animation: none;
+    opacity: 0.8;
   }
   .hr__in {
     animation: none;

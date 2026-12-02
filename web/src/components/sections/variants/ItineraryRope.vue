@@ -12,8 +12,9 @@ import type { ResolvedSection } from '@/types/event'
  * actividad a un lado; las herraduras alternan de lado, ligeramente giradas, como ensartadas
  * en el lazo. Al llegar a la pantalla cada herradura cae a su lugar con un rebote corto,
  * escalonadas. Con "en vivo", el día del evento el momento actual se resalta y lo pasado se
- * atenúa, igual que en los otros itinerarios. Con "menos movimiento" no caen. Sirve en
- * cualquier tema.
+ * atenúa, igual que en los otros itinerarios. Cada herradura lleva un moño y, ya en su
+ * lugar, se mece colgada de la reata; arriba, la reata cuelga de una estrella de sheriff.
+ * Con "menos movimiento" no caen ni se mecen. Sirve en cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event, resolveAsset } = useEvent()
@@ -21,6 +22,8 @@ const { event, resolveAsset } = useEvent()
 const items = computed(() => event.value.itinerary)
 const title = computed(() => props.section.title ?? 'Itinerario')
 const shoe = computed(() => resolveAsset.value('herradura-rosa.svg'))
+const bow = computed(() => resolveAsset.value('lazo-rosa.svg'))
+const star = computed(() => resolveAsset.value('estrella-sheriff.svg'))
 
 const { live } = useLiveItinerary(
   () => items.value,
@@ -37,6 +40,7 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
     <LiveItineraryBanner :state="live" :moments="items" />
 
     <ol class="ir__list">
+      <img v-if="star" :src="star" alt="" class="ir__cap" aria-hidden="true" />
       <li
         v-for="(item, i) in rows"
         :key="`${item.time}-${item.label}`"
@@ -49,8 +53,11 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
         data-cascade
       >
         <div class="ir__shoe">
-          <img v-if="shoe" :src="shoe" alt="" class="ir__img" loading="lazy" />
-          <span class="ir__time" data-text="time">{{ item.clock }}</span>
+          <div class="ir__swing" :style="{ animationDelay: `calc(${-i * 0.9}s * var(--motion-scale))` }">
+            <img v-if="shoe" :src="shoe" alt="" class="ir__img" loading="lazy" />
+            <img v-if="bow" :src="bow" alt="" class="ir__bow" loading="lazy" />
+            <span class="ir__time" data-text="time">{{ item.clock }}</span>
+          </div>
         </div>
         <p class="ir__label" data-text="activity">{{ item.label }}</p>
       </li>
@@ -81,8 +88,17 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
   gap: 0.4rem;
   width: min(100%, 26rem);
   margin: 0;
-  padding: 0.6rem 0;
+  padding: 1.6rem 0 0.6rem;
   list-style: none;
+}
+/* La estrella de sheriff de la que cuelga la reata. */
+.ir__cap {
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  z-index: 1;
+  width: 2.4rem;
+  translate: -50% 0;
 }
 /* La cuerda: un trenzado hecho con un degradado diagonal repetido. */
 .ir__list::before {
@@ -134,6 +150,19 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
   grid-row: 1;
   padding-inline: 0 calc(var(--shoe) / 2 + 0.5rem);
   text-align: right;
+}
+.ir__swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 6%;
+  animation: ir-swing calc(3.6s * var(--motion-scale)) ease-in-out infinite;
+}
+.ir__bow {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  width: 40%;
+  translate: -50% 0;
 }
 .ir__img {
   position: absolute;
@@ -188,8 +217,18 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
     transform: translateY(-1.6rem);
   }
 }
+@keyframes ir-swing {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .ir__stop[data-cascade] .ir__shoe {
+  .ir__stop[data-cascade] .ir__shoe,
+  .ir__swing {
     animation: none;
   }
 }

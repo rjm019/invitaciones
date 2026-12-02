@@ -8,12 +8,14 @@ import type { ResolvedSection } from '@/types/event'
 /**
  * Cuenta regresiva de banderines de feria (`banderines`): una cuerda cuelga en curva de lado
  * a lado y de ella cuelgan cuatro banderines triangulares (días, horas, minutos y segundos),
- * cada uno de un tono de la paleta (rosa, crema, durazno y rosa fuerte), con el número grande
- * y su etiqueta. Cada banderín se mece apenas, desde la cuerda, a su ritmo. Debajo, el texto de
- * la sección (si lo hay). Con "menos movimiento" quedan quietos. Sirve en cualquier tema.
+ * cada uno de un acabado de la paleta (rosa claro, vichy, rosa pálido y rosa), prendido con un
+ * moñito, con el número grande y su etiqueta. Cada número salta al cambiar y cada banderín se
+ * mece apenas, desde la cuerda, a su ritmo. Debajo, el texto de la sección (si lo hay). Con
+ * "menos movimiento" quedan quietos. Sirve en cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
-const { event } = useEvent()
+const { event, resolveAsset } = useEvent()
+const bow = computed(() => resolveAsset.value('lazo-rosa.svg'))
 const left = useCountdown(() => event.value.starts_at)
 
 const title = computed(() => props.section.title ?? 'Faltan')
@@ -34,8 +36,9 @@ const units = computed(() => [
         <path d="M0 2Q50 14 100 2" />
       </svg>
       <div v-for="(unit, i) in units" :key="unit.label" class="cu__flag" :class="`cu__flag--${i}`">
+        <img v-if="bow" :src="bow" alt="" class="cu__knot" aria-hidden="true" />
         <div class="cu__cloth">
-          <span class="cu__number" data-text="digits">{{ unit.value }}</span>
+          <span :key="unit.value" class="cu__number" data-text="digits">{{ unit.value }}</span>
           <span class="cu__label" data-text="units">{{ unit.label }}</span>
         </div>
         <span class="cu__sr">{{ unit.value }} {{ unit.label }}</span>
@@ -79,13 +82,13 @@ const units = computed(() => [
 }
 .cu__rope path {
   fill: none;
-  stroke: #b98a5e;
+  stroke: var(--color-accent, #b98a5e);
   stroke-width: 2.6;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 .cu__flag {
-  --c: #f4b1c3;
+  --c: color-mix(in srgb, var(--color-primary, #e68aa5) 62%, #fff);
   position: relative;
   display: grid;
   justify-items: center;
@@ -96,17 +99,22 @@ const units = computed(() => [
   translate: 0 0.25rem;
 }
 .cu__flag--1 {
-  --c: #fbe3d3;
+  --c:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-primary, #e68aa5) 40%, transparent) 50%, transparent 0)
+      0 0 / 0.8rem 0.8rem,
+    linear-gradient(color-mix(in srgb, var(--color-primary, #e68aa5) 40%, transparent) 50%, transparent 0) 0 0 /
+      0.8rem 0.8rem,
+    var(--color-paper, #fff8f2);
   animation-delay: -1.1s;
   translate: 0 0.55rem;
 }
 .cu__flag--2 {
-  --c: #f6c4a8;
+  --c: var(--color-primary-soft, #f9d6e0);
   animation-delay: -2.2s;
   translate: 0 0.55rem;
 }
 .cu__flag--3 {
-  --c: #e68aa5;
+  --c: var(--color-primary, #e68aa5);
   animation-delay: -3.1s;
   translate: 0 0.25rem;
 }
@@ -122,7 +130,17 @@ const units = computed(() => [
   clip-path: polygon(0 0, 100% 0, 100% 48%, 50% 100%, 0 48%);
   filter: drop-shadow(0 0.2rem 0.25rem rgb(122 74 54 / 0.3));
 }
+.cu__knot {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  z-index: 1;
+  width: clamp(1.4rem, 7cqi, 2rem);
+  translate: -50% 0;
+}
 .cu__number {
+  display: inline-block;
+  animation: cu-pop calc(0.45s * var(--motion-scale)) cubic-bezier(0.3, 1.6, 0.5, 1) both;
   font-family: var(--t-digits-font, var(--font-caps));
   font-size: calc(clamp(1.5rem, 8.6cqi, 2.6rem) * var(--t-digits-size, 1));
   font-variant-numeric: lining-nums tabular-nums;
@@ -163,8 +181,15 @@ const units = computed(() => [
     transform: rotate(2deg);
   }
 }
+@keyframes cu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem) scale(0.7);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .cu__flag {
+  .cu__flag,
+  .cu__number {
     animation: none;
   }
 }

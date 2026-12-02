@@ -21,6 +21,10 @@ import {
   BABY_ICONS,
   babyIcons,
   babyShelf,
+  RODEO_ICONS,
+  PENNANT_SAG,
+  PENNANT_TOP,
+  pennantRow,
   soapBubbles,
   storkFlights,
   tulleVeils,
@@ -466,6 +470,38 @@ describe('efectos de baby shower', () => {
     }
     expect(row[6].enter).toBeGreaterThan(row[0].enter)
     expect(new Set(row.map((t) => t.delay)).size).toBeGreaterThan(1)
+  })
+
+  it('dibujos de rodeo: los mismos acomodos, con sombreros, botas, herraduras y moños', () => {
+    const side = babyIcons('musica', 6, RODEO_ICONS)
+    expect(side).toEqual(babyIcons('musica', 6, RODEO_ICONS))
+    expect(new Set(side.map((t) => t.name)).size).toBe(6)
+    for (const t of side) expect(RODEO_ICONS).toContain(t.name)
+    const row = babyShelf('itinerario', RODEO_ICONS)
+    expect(row).toHaveLength(7)
+    for (const t of row) expect(RODEO_ICONS).toContain(t.name)
+    // Las herraduras y las estrellas dan saltito; lo demás se mece.
+    for (const t of row) {
+      const hops = t.name === 'herradura-rosa' || t.name === 'estrella-sheriff'
+      expect(t.motion, t.name).toBe(hops ? 'hop' : 'sway')
+    }
+  })
+
+  it('banderines: nueve a lo ancho, colgados de la curva del cordón y alternando acabados', () => {
+    const row = pennantRow('fecha')
+    expect(row).toEqual(pennantRow('fecha'))
+    expect(row).toHaveLength(9)
+    expect(row.map((p) => p.color)).toEqual([0, 1, 2, 3, 4, 0, 1, 2, 3])
+    for (const p of row) {
+      const x = p.left / 100
+      expect(p.top).toBeCloseTo(PENNANT_TOP + 4 * PENNANT_SAG * x * (1 - x), 1)
+      expect(p.sway).toBeGreaterThanOrEqual(3)
+      expect(p.sway).toBeLessThanOrEqual(7)
+    }
+    // El del centro cuelga más bajo que los de las puntas.
+    expect(row[4].top).toBeGreaterThan(row[0].top)
+    expect(row[4].top).toBeGreaterThan(row[8].top)
+    expect(row[8].enter).toBeGreaterThan(row[0].enter)
   })
 
   it('burbujas: diez, suben entre 40 y 75 % del alto', () => {
