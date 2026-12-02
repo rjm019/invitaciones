@@ -847,3 +847,11 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Fotos de la festejada: una sola sesión de Pexels (vestido rojo, como Betzabe); cinco cuadros de cuatro fotos (la de la orilla va ancha en la galería y alta en el cierre). Hoteles CC0 de las bodas (el vestíbulo también es la foto del salón; el tercer hotel va sin foto).
 - Se reutilizan el lacre con la «B» (`lacre.py lacre-b`, por eso el nombre empieza con B) y el fondo borgoña de la tarjeta, ambos nuestros. No se usa el sobre en manos de la portada (`imagen_cubierta`, era de la clienta): abre con el sobre del tema. Sin canción.
 - En producción desde el 30-nov (slug nuevo): `deploy/subir-evento.sh xv-bianca --forzar` y, una sola vez, sus `ajustes.csv` e `invitaciones.csv`. Sin `fly deploy`.
+
+### 2-dic · Tema `rodeo` y cumpleaños 3 de Madison (`cumple-madison`)
+
+- Tema nuevo `rodeo` («Rodeo rosa»: vichy rosa, papel crema, cuero y oro; botones `cuero`, nueva opción de `pagina,,botones`; orilla de festón). Dibujos nuevos y globales en `themes/_shared/assets`: `sombrero-rosa`, `bota-vaquera`, `herradura-rosa`, `lazo-rosa`, `estrella-sheriff`. Sin vaquitas.
+- Siete diseños de sección nuevos, reutilizables en cualquier tema: portada `sobre-vaquero` (sobre rosa con la foto y un sombrero; abre con toque), música `herradura`, ubicación `letrero`, itinerario `reata`, vestimenta `botas`, galería `cartel` y cuenta regresiva `banderines`. En el tema, la fecha usa `calendario` (su sobre se tiñe de rosa desde `rodeo/theme.css`). Registrados en `sectionVariants.ts` y en `Catalog.php`; prueba `themes/__tests__/rodeo.spec.ts`.
+- Se descartó lo del plan que no hizo falta: efectos `sombreros` y `reata` (se usan los existentes), orilla `pespunte` (festón) y caballito.
+- Evento `eventos/cumple-madison` (ignorado: fotos reales de una menor; `armar.py` ahí): Madison, viernes 25-dic-2026 13:00, Salón Franco, Ixmiquilpan; sin confirmación (`rsvp_modo off`), solo `/e/cumple-madison`. Itinerario 1:00 ceremonia, 2:00 comida, 4:00 show de payaso.
+- Pendientes: canción (MP3 en el gestor) y dirección exacta del salón (hoy solo «Ixmiquilpan, Hidalgo»).

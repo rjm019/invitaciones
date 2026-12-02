@@ -190,3 +190,5 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 85. **Mesa de regalos:** ¿tienda y número de evento? Hoy solo sale el estuche con el mensaje.
 86. **Dress code:** ¿hay colores reservados para ella (rojo, vino)?
 
+87. **Madison (cumple 3):** ¿canción? Falta el MP3 (se sube en el gestor); sin él el botón sale apagado.
+88. **Madison:** ¿calle y número del Salón Franco? Hoy solo sale «Ixmiquilpan, Hidalgo» y el mapa. ¿La ceremonia es en el mismo salón?
