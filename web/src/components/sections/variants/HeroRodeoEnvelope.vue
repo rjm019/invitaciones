@@ -14,8 +14,8 @@ import type { ResolvedSection } from '@/types/event'
 /**
  * Portada de sobre vaquero (`sobre-vaquero`). Cerrada: un sobre rosa de papel con orillas
  * de cuero (pespunte, estoperoles, esquinas con conchas y flecos que se mecen), la frase de la
- * portada en la solapa, un moño con estrella de sheriff que la sella, una placa de cuero con
- * el nombre y la edad, y la foto de la festejada redonda en una reata trenzada, medio
+ * portada en la solapa, un moño con estrella de sheriff que la sella, arriba del sobre una
+ * placa de cuero grande con el nombre y la edad, y la foto de la festejada redonda en una reata trenzada, medio
  * encimada en una esquina. Debajo, "Toca el sobre". Al tocar empieza la música, el moño se
  * suelta, la solapa se dobla y se abre hacia arriba enseñando el forro de vichy, sale una
  * tarjeta con el nombre y el sobre se va; entran el sombrero (que cae y se mece), el nombre en
@@ -109,6 +109,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       @keydown.enter.prevent="open"
       @keydown.space.prevent="open"
     >
+      <!-- La placa de cuero con el nombre y la edad, al inicio y grande. -->
+      <p class="hr__plate">
+        <span class="hr__plate-name">{{ name }}</span>
+        <span v-if="age" class="hr__plate-age">{{ age }}</span>
+      </p>
       <div class="hr__env">
         <span class="hr__shadow" aria-hidden="true" />
         <!-- Flecos de cuero colgando de la orilla de abajo. -->
@@ -202,10 +207,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
             animationDelay: motionTime(t.d),
           }"
         />
-        <p class="hr__plate">
-          <span class="hr__plate-name">{{ name }}</span>
-          <span v-if="age" class="hr__plate-age">{{ age }}</span>
-        </p>
         <figure class="hr__polaroid hr__polaroid--closed">
           <img v-if="photo" :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
         </figure>
@@ -487,38 +488,38 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   text-transform: uppercase;
   color: var(--color-accent, var(--hr-leather));
 }
-/* «Madison · cumple 3» en una placa de cuero con pespunte, sobre el bolsillo. */
+/* «Madison · cumple 3» en una placa de cuero con pespunte, arriba del sobre: se mece apenas. */
 .hr__plate {
-  position: absolute;
-  left: 2%;
-  bottom: 5%;
+  position: relative;
   z-index: 5;
   display: grid;
   justify-items: center;
-  margin: 0;
-  padding: 0.35rem 1rem 0.45rem;
-  border-radius: 0.55rem;
-  background: linear-gradient(170deg, color-mix(in srgb, var(--hr-leather) 85%, #fff), var(--hr-leather));
-  outline: 1.5px dashed color-mix(in srgb, var(--hr-paper) 85%, transparent);
-  outline-offset: -0.28rem;
-  box-shadow: 0 0.3rem 0.6rem rgb(122 74 54 / 0.3);
-  rotate: -4deg;
+  margin: 0 0 calc(-0.4 * clamp(4.2rem, 16cqi, 5.6rem));
+  padding: 0.5rem clamp(1.6rem, 8cqi, 2.6rem) 0.75rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--color-cuero, var(--color-accent)) 82%, #fff), var(--color-cuero, var(--color-accent)));
+  outline: 2px dashed color-mix(in srgb, var(--color-paper, #fff8f2) 85%, transparent);
+  outline-offset: -0.38rem;
+  box-shadow: 0 0.45rem 0.9rem rgb(122 74 54 / 0.3);
+  rotate: -3deg;
+  transform-origin: 50% 0;
+  animation: hr-sway calc(5s * var(--motion-scale)) ease-in-out infinite;
 }
 .hr--opening .hr__plate {
   animation: hr-fade calc(0.3s * var(--motion-scale)) ease-in forwards;
 }
 .hr__plate-name {
   font-family: var(--t-name-font, var(--font-script));
-  font-size: clamp(1.6rem, 8.4cqi, 3rem);
+  font-size: clamp(3rem, 16cqi, 4.6rem);
   line-height: 1.05;
-  color: var(--hr-paper);
+  color: var(--color-paper, #fff8f2);
 }
 .hr__plate-age {
   font-family: var(--font-caps);
-  font-size: clamp(0.66rem, 3cqi, 1rem);
-  letter-spacing: 0.14em;
+  font-size: clamp(0.95rem, 4.6cqi, 1.4rem);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--hr-paper);
+  color: var(--color-paper, #fff8f2);
 }
 /* El moño que sella la solapa, con una estrella de sheriff al centro: se suelta al abrir. */
 .hr__seal {
@@ -912,6 +913,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   .hr__hat-drop,
   .hr--closed .hr__env,
   .hr__fringe,
+  .hr__plate,
   .hr__twinkle,
   .hr__deco,
   .hr__horse,
