@@ -4,10 +4,12 @@ import { useEvent } from '@/composables/useEvent'
 import type { ResolvedSection } from '@/types/event'
 
 /**
- * Vestimenta de sombrero y botas (`botas`): sobre una viga de madera con tres clavos cuelgan
- * del moño un sombrero rosa y un par de botas vaqueras en acuarela, y se mecen cada uno a su
+ * Vestimenta de sombrero y botas (`botas`): un perchero de rancho (tabla de madera con vetas,
+ * herrajes en las puntas y tres clavos con brillo) del que cuelgan, de un cordelito trenzado
+ * y un moño, un sombrero rosa y un par de botas vaqueras en acuarela, y se mecen cada uno a su
  * ritmo, apenas, desde su clavo. Arriba, el título, el código de vestimenta (`subtitulo`) y la
- * descripción; debajo, los colores sugeridos como pastillas (si hay) y lo que conviene evitar.
+ * descripción; debajo, "Colores sugeridos" con pastillas de pespunte (si hay) y lo que
+ * conviene evitar.
  * Con "menos movimiento" quedan colgados y quietos. Sirve en cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
@@ -28,23 +30,30 @@ const restrictions = computed(() => props.section.restrictions ?? [])
     <p v-if="section.text" class="dk__text" data-text="text">{{ section.text }}</p>
 
     <div class="dk__beam" aria-hidden="true">
+      <span class="dk__plank" />
+      <span class="dk__bracket dk__bracket--l" />
+      <span class="dk__bracket dk__bracket--r" />
       <span class="dk__nail dk__nail--a" />
       <span class="dk__nail dk__nail--b" />
       <span class="dk__nail dk__nail--c" />
       <div class="dk__hang dk__hang--hat">
+        <span class="dk__cord" />
         <img v-if="bow" :src="bow" alt="" class="dk__bow" />
         <img v-if="hat" :src="hat" alt="" class="dk__hat" />
       </div>
       <div class="dk__hang dk__hang--boot">
+        <span class="dk__cord" />
         <img v-if="bow" :src="bow" alt="" class="dk__bow" />
         <img v-if="boot" :src="boot" alt="" class="dk__boot" />
       </div>
       <div class="dk__hang dk__hang--boot2">
+        <span class="dk__cord" />
         <img v-if="bow" :src="bow" alt="" class="dk__bow" />
         <img v-if="boot" :src="boot" alt="" class="dk__boot dk__boot--flip" />
       </div>
     </div>
 
+    <p v-if="colors.length" class="dk__avoid-label">Colores sugeridos</p>
     <ul v-if="colors.length" class="dk__colors" aria-label="Colores sugeridos">
       <li v-for="c in colors" :key="c" :style="{ background: c }" :title="c" />
     </ul>
@@ -104,29 +113,58 @@ const restrictions = computed(() => props.section.restrictions ?? [])
 .dk__beam {
   position: relative;
   width: min(100cqi, 26rem);
-  height: 8.8rem;
-  margin-top: 0.6rem;
+  height: 10.4rem;
+  margin-top: 0.8rem;
 }
-/* La viga de madera, con vetas apenas marcadas. */
-.dk__beam::before {
-  content: '';
+/* La tabla: madera con vetas, canto oscuro abajo y sombra sobre la pared. */
+.dk__plank {
   position: absolute;
-  inset: 0 0 auto;
-  height: 1.1rem;
+  inset: 0 2% auto;
+  height: 1.5rem;
+  border-radius: 0.45rem;
+  background:
+    repeating-linear-gradient(
+      178deg,
+      transparent 0 0.28rem,
+      rgb(90 52 30 / 0.1) 0.28rem 0.34rem,
+      transparent 0.34rem 0.55rem
+    ),
+    radial-gradient(1.2rem 0.4rem at 30% 55%, rgb(90 52 30 / 0.22), transparent 70%),
+    radial-gradient(0.9rem 0.3rem at 71% 40%, rgb(90 52 30 / 0.18), transparent 70%),
+    linear-gradient(#cf9466, #a8683f);
+  box-shadow:
+    inset 0 -0.22rem 0 rgb(90 52 30 / 0.35),
+    inset 0 0.12rem 0 rgb(255 236 214 / 0.35),
+    0 0.45rem 0.7rem rgb(122 74 54 / 0.28);
+}
+/* Herrajes de fierro en las puntas, con sus dos remaches. */
+.dk__bracket {
+  position: absolute;
+  top: -0.15rem;
+  width: 1.3rem;
+  height: 1.8rem;
   border-radius: 0.3rem;
   background:
-    repeating-linear-gradient(90deg, transparent 0 2.6rem, rgb(90 52 30 / 0.12) 2.6rem 2.7rem),
-    linear-gradient(#c28559, #a2683f);
-  box-shadow: 0 0.3rem 0.5rem rgb(122 74 54 / 0.25);
+    radial-gradient(circle at 50% 28%, #e9d2b0 0 0.12rem, transparent 0.14rem),
+    radial-gradient(circle at 50% 72%, #e9d2b0 0 0.12rem, transparent 0.14rem),
+    linear-gradient(#6d4a3a, #4e3428);
+  box-shadow: 0 0.2rem 0.3rem rgb(60 36 24 / 0.3);
+}
+.dk__bracket--l {
+  left: 3%;
+}
+.dk__bracket--r {
+  right: 3%;
 }
 .dk__nail {
   position: absolute;
-  top: 0.3rem;
-  width: 0.5rem;
-  height: 0.5rem;
+  top: 0.42rem;
+  width: 0.62rem;
+  height: 0.62rem;
+  translate: -50% 0;
   border-radius: 50%;
-  background: #f1d8b8;
-  box-shadow: inset 0 0 0 1px #7a4a36;
+  background: radial-gradient(circle at 35% 35%, #fff4e2, #d9b98f 55%, #8a6a4a);
+  box-shadow: 0 0.08rem 0.12rem rgb(60 36 24 / 0.45);
   z-index: 2;
 }
 .dk__nail--a {
@@ -138,9 +176,18 @@ const restrictions = computed(() => props.section.restrictions ?? [])
 .dk__nail--c {
   left: 84%;
 }
+/* El cordelito trenzado del clavo al moño. */
+.dk__cord {
+  display: block;
+  width: 0.24rem;
+  height: 1.1rem;
+  margin: 0 auto;
+  border-radius: 0.12rem;
+  background: repeating-linear-gradient(-50deg, #e2b48c 0 0.14rem, #b98a5e 0.14rem 0.28rem);
+}
 .dk__hang {
   position: absolute;
-  top: 0.55rem;
+  top: 0.7rem;
   translate: -50% 0;
   transform-origin: 50% 0;
   animation: dk-sway calc(4.4s * var(--motion-scale)) ease-in-out infinite;
@@ -162,7 +209,7 @@ const restrictions = computed(() => props.section.restrictions ?? [])
 .dk__bow {
   display: block;
   width: 2.2rem;
-  margin: 0 auto -0.5rem;
+  margin: -0.3rem auto -0.5rem;
   position: relative;
   z-index: 1;
 }
@@ -185,10 +232,15 @@ const restrictions = computed(() => props.section.restrictions ?? [])
   list-style: none;
 }
 .dk__colors li {
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px #fffdf9, 0 0 0 3px rgb(122 74 54 / 0.35);
+  outline: 1.5px dashed rgb(255 253 249 / 0.9);
+  outline-offset: -0.3rem;
+  box-shadow:
+    0 0 0 2px #fffdf9,
+    0 0 0 3px rgb(122 74 54 / 0.35),
+    0 0.25rem 0.45rem rgb(122 74 54 / 0.2);
 }
 .dk__avoid-label {
   margin: 0 0 0.2rem;

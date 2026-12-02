@@ -86,7 +86,8 @@
 .fab-pennant__flag--c1::after {
   border-top-color: color-mix(in srgb, var(--color-primary-strong, #b9647a) 70%, transparent);
 }
-.section--panel.fx-pennants > .section__content {
+.section--panel.fx-pennants > .section__content,
+.section--blend:not(.section--bare).fx-pennants > .section__content {
   padding-top: 3.4rem;
 }
 /* Sin panel (la portada) la capa sale de la orilla: la guirnalda baja a la orilla de la sección. */

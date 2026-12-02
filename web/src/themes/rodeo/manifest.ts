@@ -65,18 +65,15 @@ const theme: ThemeManifest = {
     },
     'save-the-date': {
       background: { color: 'panel-alt' }, pattern: 'gingham', 
-      desktop: 'half',
       variant: 'calendario',
       effects: ['reveal-slide', 'ink', 'sparkle', 'pennants', 'shine'],
     },
     location: {
-      desktop: 'half',
       variant: 'letrero',
       effects: ['reveal-slide', 'ink', 'rocking-horse', 'shine'],
     },
     itinerary: {
       background: { color: 'panel-alt' }, pattern: 'gingham', 
-      desktop: 'half',
       variant: 'reata',
       effects: ['cascade', 'timeline-fill', 'ink', 'sparkle', 'rodeo-strip', 'shine'],
     },
