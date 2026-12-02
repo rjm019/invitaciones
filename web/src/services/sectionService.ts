@@ -22,7 +22,7 @@ const NO_EFFECTS = ['ninguno', 'none']
  */
 export function resolveSections(
   event: Pick<EventConfig, 'sections' | 'page'>,
-  theme: Pick<ThemeManifest, 'sections' | 'sectionPattern'>,
+  theme: Pick<ThemeManifest, 'sections' | 'sectionPattern' | 'blend'>,
   resolveAsset: AssetResolver,
 ): ResolvedSection[] {
   const seen: Record<string, number> = {}
@@ -33,7 +33,7 @@ export function resolveSections(
       const defaults = theme.sections[section.type] ?? {}
       const own = section.effects?.length ? section.effects : (defaults.effects ?? [])
       const effects = own.some((e) => NO_EFFECTS.includes(e)) ? [] : [...own]
-      if (event.page?.blend && !effects.includes('blend')) effects.push('blend')
+      if ((event.page?.blend || theme.blend) && !effects.includes('blend')) effects.push('blend')
 
       seen[section.type] = (seen[section.type] ?? 0) + 1
       const id = seen[section.type] > 1 ? `${section.type}-${seen[section.type]}` : section.type
@@ -53,9 +53,12 @@ export function resolveSections(
           )
         : undefined
 
-      // El estampado de los paneles que pone el tema (solo si la sección no trae el suyo).
+      // El estampado que pone el tema (solo si la sección no trae el suyo): el de ese tipo de
+      // sección y, si no, el de los paneles.
       const panelPattern =
-        theme.sectionPattern &&
+        section.pattern === undefined && defaults.pattern
+          ? defaults.pattern
+          : theme.sectionPattern &&
         section.pattern === undefined &&
         defaults.panel !== false &&
         !effects.includes('blend')

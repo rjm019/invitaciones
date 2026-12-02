@@ -31,6 +31,12 @@ export interface ThemeSectionDefaults {
   sprites?: Record<string, DecorSprite>
   /** false = sin panel: la sección va directo sobre el papel (la portada). */
   panel?: boolean
+  /**
+   * Estampado propio de la sección cuando el layout no trae el suyo (`estampado`): gana sobre
+   * `sectionPattern`. Con la página difuminada, una sección con fondo y estampado es una franja
+   * estampada (p. ej. vichy) entre franjas lisas.
+   */
+  pattern?: PatternStyle
   /** Portada sobre con forro: costura, adornos, dibujo del forro y encabezado que pone el tema. */
   stitching?: SectionConfig['stitching']
   ornaments?: SectionConfig['ornaments']
@@ -132,6 +138,11 @@ export interface ThemeManifest {
    * suyo en el layout (`estampado`). La portada y las secciones sin panel no lo llevan.
    */
   sectionPattern?: PatternStyle
+  /**
+   * Secciones difuminadas por defecto (como `pagina,,difuminar`): ninguna es tarjeta; las que
+   * traen fondo son franjas y las demás van sobre el color liso de la página.
+   */
+  blend?: boolean
   relief?: boolean
   /**
    * Fondos que se turnan los paneles sin fondo propio (en el layout o en el tema), para

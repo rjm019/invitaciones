@@ -1,11 +1,12 @@
 /*
- * Rodeo rosa: vichy rosa pálido de fondo, papel crema, rosa chicle (los moños y los botones
+ * Rodeo rosa: página marfil lisa con franjas de vichy rosa pálido, papel crema, rosa chicle (los moños y los botones
  * de acento), café de cuero (la letra, los tablones y las herraduras) y oro viejo (las
  * estrellas). Letra de cuero sobre crema: el rosa solo va en títulos y adornos. Los diseños de
  * sección leen estos tokens.
  */
 :root[data-theme='rodeo'] {
-  --color-bg: #f9d6e0;
+  /* Página marfil lisa; el vichy rosa va solo en las franjas que lo piden. */
+  --color-bg: #f8f1e5;
   --color-text: #7a4a36;
   --color-primary: #e68aa5;
   --color-primary-strong: #b9647a;

@@ -7,7 +7,14 @@ describe('tema rodeo', () => {
     expect(listThemes()).toContain('rodeo')
     const manifest = await loadTheme('rodeo')
     expect(manifest?.label).toBe('Rodeo rosa')
-    expect(manifest?.pattern).toBe('gingham')
+    // Página marfil lisa y secciones en franjas: vichy rosa en la portada (el sobre siempre
+    // sobre vichy), la fecha, el itinerario y las fotos; lisas las demás.
+    expect(manifest?.pattern).toBeUndefined()
+    expect(manifest?.blend).toBe(true)
+    const gingham = Object.entries(manifest?.sections ?? {})
+      .filter(([, d]) => d.pattern === 'gingham')
+      .map(([type]) => type)
+    expect(gingham).toEqual(['hero-envelope', 'save-the-date', 'itinerary', 'gallery'])
     expect(manifest?.sectionPattern).toBe('gingham-top')
     expect(manifest?.buttons).toBe('leather')
     expect(manifest?.panels).toEqual([{ color: 'paper' }])

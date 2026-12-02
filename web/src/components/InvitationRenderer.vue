@@ -418,6 +418,12 @@ onBeforeUnmount(() => revert?.())
 .invitation__grid--thread {
   position: relative;
 }
+/* Una franja difuminada hasta arriba (la portada de vichy de `rodeo`) llega al borde de la
+   pantalla: sin el espacio de arriba ni la forma de su orilla superior. */
+.invitation__grid > .section--blend.section--has-bg:first-of-type {
+  margin-top: calc(-1 * var(--section-gap));
+  --blend-top: linear-gradient(#000 0 0);
+}
 .invitation__grid {
   display: grid;
   gap: var(--section-gap);

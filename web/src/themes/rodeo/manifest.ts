@@ -2,9 +2,10 @@ import type { ThemeManifest } from '../types'
 
 /**
  * Tema "Rodeo rosa": una fiesta de rancho en rosa, con sombreros, botas y herraduras con
- * moño (nada de vaquitas). La página es de vichy rosa pálido; sobre ella, todas las secciones
- * son un mismo panel de papel crema con vichy que se desvanece arriba y una orilla de festón,
- * con letra de cuero. Caligrafía (Great Vibes) para el nombre y los títulos, Quicksand para el
+ * moño (nada de vaquitas). Como Nueva York, sin tarjetas: la página es marfil lisa y las
+ * secciones son franjas difuminadas que se turnan entre vichy rosa (la portada, la fecha, el
+ * itinerario y las fotos, con orilla de festón) y marfil liso, con toques rosas y de cuero y
+ * letra de cuero. Caligrafía (Great Vibes) para el nombre y los títulos, Quicksand para el
  * texto y los botones y Rye en los acentos de rancho. Los botones son de cuero con pespunte.
  *
  * Cada sección tiene diseño propio: portada de sobre rosa con la foto y el sombrero, música
@@ -31,11 +32,13 @@ const theme: ThemeManifest = {
     engraved: { family: 'Rye' },
   },
   page: { color: 'bg' },
+  // Como Nueva York: secciones difuminadas, sin tarjetas. Las de vichy rosa son franjas (con
+  // orilla de festón) y entre ellas van franjas lisas sobre el marfil de la página.
+  blend: true,
   edges: { default: 'scallop' },
   buttons: 'leather',
   corners: 'none',
   texture: 'watercolor',
-  pattern: 'gingham',
   panels: [{ color: 'paper' }],
   sectionPattern: 'gingham-top',
   fillet: 'stitch',
@@ -50,6 +53,9 @@ const theme: ThemeManifest = {
   sections: {
     'hero-envelope': {
       panel: false,
+      // El sobre rosa siempre sobre vichy.
+      background: { color: 'panel-alt' },
+      pattern: 'gingham',
       variant: 'sobre-vaquero',
       effects: ['pennants', 'star-burst', 'shine'],
     },
@@ -58,6 +64,7 @@ const theme: ThemeManifest = {
       effects: ['reveal-zoom', 'ink', 'music-notes', 'rodeo-icons', 'shine'],
     },
     'save-the-date': {
+      background: { color: 'panel-alt' }, pattern: 'gingham', 
       desktop: 'half',
       variant: 'calendario',
       effects: ['reveal-slide', 'ink', 'sparkle', 'pennants', 'shine'],
@@ -68,12 +75,13 @@ const theme: ThemeManifest = {
       effects: ['reveal-slide', 'ink', 'rocking-horse', 'shine'],
     },
     itinerary: {
+      background: { color: 'panel-alt' }, pattern: 'gingham', 
       desktop: 'half',
       variant: 'reata',
       effects: ['cascade', 'timeline-fill', 'ink', 'sparkle', 'rodeo-strip', 'shine'],
     },
     'dress-code': { variant: 'botas', effects: ['reveal-zoom', 'ink', 'pennants', 'shine'] },
-    gallery: { variant: 'cartel', effects: ['reveal-zoom', 'ink', 'balloons', 'shine'] },
+    gallery: { background: { color: 'panel-alt' }, pattern: 'gingham', variant: 'cartel', effects: ['reveal-zoom', 'ink', 'balloons', 'shine'] },
     countdown: {
       variant: 'banderines',
       effects: ['reveal-zoom', 'ink', 'sparkle', 'ribbon-curls', 'balloons', 'shine'],

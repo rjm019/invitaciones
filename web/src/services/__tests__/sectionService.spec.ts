@@ -149,6 +149,32 @@ describe('resolveSections', () => {
     ])
   })
 
+  it('un tema difuminado (blend) funde todas las secciones y da estampado por tipo', () => {
+    const themed = {
+      blend: true,
+      sectionPattern: 'gingham-top' as const,
+      sections: {
+        'hero-envelope': { panel: false, pattern: 'gingham' as const, background: { color: 'panel-alt' } },
+        itinerary: {},
+      },
+    }
+    const out = resolveSections(
+      {
+        sections: [
+          section({ type: 'hero-envelope' }),
+          section({}),
+          section({ type: 'hero-envelope', pattern: 'none' }),
+        ],
+      },
+      themed,
+      resolve,
+    )
+    expect(out.map((s) => s.effects.includes('blend'))).toEqual([true, true, true])
+    // La franja de vichy, la lisa (sin el estampado de paneles) y la que pidió quitarlo.
+    expect(out.map((s) => s.pattern)).toEqual(['gingham', undefined, 'none'])
+    expect(out[0]!.background).toEqual({ color: 'panel-alt' })
+  })
+
   it('dos secciones del mismo tipo reciben ids distintos para sus anclas', () => {
     const out = resolveSections(
       { sections: [section({ type: 'quote' }), section({ type: 'quote' })] },
