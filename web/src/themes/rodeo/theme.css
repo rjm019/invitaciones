@@ -1,0 +1,123 @@
+/*
+ * Rodeo rosa: vichy rosa pálido de fondo, papel crema, rosa chicle (los moños y los botones
+ * de acento), café de cuero (la letra, los tablones y las herraduras) y oro viejo (las
+ * estrellas). Letra de cuero sobre crema: el rosa solo va en títulos y adornos. Los diseños de
+ * sección leen estos tokens.
+ */
+:root[data-theme='rodeo'] {
+  --color-bg: #f9d6e0;
+  --color-text: #7a4a36;
+  --color-primary: #e68aa5;
+  --color-primary-strong: #b9647a;
+  --color-primary-soft: #f9d6e0;
+  --color-accent: #b9764f;
+  --color-accent-soft: #f0dccb;
+  --color-accent-strong: #8a5336;
+  --color-surface: #fff8f2;
+  --color-frame: #e8b9c6;
+  --color-on-button: #fff6ee;
+  --color-paper: #fff8f2;
+  --color-panel: #fff8f2;
+  --color-panel-alt: #f9d6e0;
+  --color-panel-warm: #fdeee6;
+  --color-panel-pearl: #fffdf9;
+  --color-night: #5a3a2c;
+  --color-on-night: #fff8f2;
+  --color-oro: #c79a3a;
+  --color-cuero: #b9764f;
+  --color-rosa-palido: #fbe3ea;
+
+  --shadow-card:
+    0 1px 1px rgb(122 74 54 / 0.08), 0 6px 14px -6px rgb(122 74 54 / 0.22),
+    0 22px 40px -18px rgb(185 100 122 / 0.3);
+  --shadow-button: none;
+  --panel-radius: 14px;
+  --panel-shadow: 0 1px 1px rgb(122 74 54 / 0.06), 0 14px 30px -16px rgb(185 100 122 / 0.42);
+  --panel-border: none;
+  /* Vichy de la página: cuadros blancos sobre el rosa. */
+  --pattern-ink: rgb(255 255 255 / 0.62);
+  --pattern-size: 2.6rem;
+  --section-padding-block: var(--space-4);
+  --section-padding-inline: var(--space-2);
+}
+
+/* Las secciones sin panel (la portada) van sobre el vichy de la página: letra de cuero. */
+:root[data-theme='rodeo'] .section--bare {
+  --color-text: #7a4a36;
+}
+
+/* Cada panel es de papel crema; arriba lleva el vichy rosa, que se desvanece hacia el papel. */
+:root[data-theme='rodeo'] .section--panel {
+  --pattern-ink: color-mix(in srgb, var(--color-primary-soft) 90%, transparent);
+  --pattern-size: 1.7rem;
+  --pattern-fade: 9rem;
+}
+:root[data-theme='rodeo'] .section--bg-paper {
+  --color-text: #7a4a36;
+  --color-bg: var(--color-paper);
+}
+:root[data-theme='rodeo'] .section--bg-bg {
+  --color-text: #7a4a36;
+}
+
+/* Títulos y subtítulos de todas las secciones: la misma caligrafía y las mismas versalitas. */
+:root[data-theme='rodeo'] .section--panel h2[data-text='title'] {
+  margin: 0 0 var(--space-2);
+  font-family: var(--t-title-font, var(--font-script));
+  font-weight: 400;
+  font-size: calc(clamp(2.4rem, 11.5cqi, 3.2rem) * var(--t-title-size, 1));
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--t-title-color, var(--color-primary-strong));
+}
+:root[data-theme='rodeo'] .section--panel [data-text='subtitle'] {
+  font-family: var(--t-subtitle-font, var(--font-caps));
+  font-weight: 400;
+  font-size: calc(0.86rem * var(--t-subtitle-size, 1));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--t-subtitle-color, var(--color-accent));
+}
+
+/* Capas de fotos: velo crema y rosado detrás del texto. */
+:root[data-theme='rodeo'] .section--layer .layer__window:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 12% 0;
+  background: radial-gradient(
+    62% 58% at 50% 50%,
+    rgb(255 248 242 / 0.88),
+    rgb(249 214 224 / 0.6) 55%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+:root[data-theme='rodeo'] .section--layer .layer__window:first-child > * {
+  z-index: 1;
+}
+:root[data-theme='rodeo'] .section--layer .layer__title {
+  color: var(--t-title-color, var(--color-primary-strong));
+  text-shadow: 0 0 0.9rem rgb(255 248 242 / 0.9);
+}
+:root[data-theme='rodeo'] .section--layer .layer__text {
+  color: var(--t-text-color, var(--color-text));
+  text-shadow: 0 0 0.7rem rgb(255 248 242 / 0.95);
+}
+
+/* El sobre del calendario (diseño `calendario`) va de rosa, no de gris: la tarjeta sigue crema. */
+:root[data-theme='rodeo'] .env-date__back {
+  background: #ea9bb2;
+}
+:root[data-theme='rodeo'] .env-date__flap {
+  background: #f2b4c6;
+}
+:root[data-theme='rodeo'] .env-date__front {
+  background: linear-gradient(180deg, #f6c3d1, #f9d3de);
+}
+:root[data-theme='rodeo'] .env-date__pearl {
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, #fbe6c4 45%, #c79a3a 100%);
+}

@@ -103,6 +103,7 @@ export type ButtonStyle =
   | 'fine'
   | 'talavera'
   | 'bow'
+  | 'leather'
 
 /** Esquinas de los paneles. */
 export type CornerStyle = 'deco' | 'lace' | 'flowers' | 'sprigs' | 'none'

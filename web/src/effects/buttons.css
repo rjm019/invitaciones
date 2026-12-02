@@ -183,6 +183,24 @@
  * cuelga sobre el borde tampoco cabe, porque los botones con brillo (.btn-shine) recortan todo
  * lo que sale de su caja. Todo va en `--btn-bg`, así que no necesita elementos extra.
  */
+.invitation[data-buttons='leather'] .inv-btn {
+  --btn-stitch: rgb(255 240 225 / 0.8);
+  --btn-bg:
+    repeating-linear-gradient(90deg, var(--btn-stitch) 0 0.3rem, transparent 0.3rem 0.55rem)
+      center 0.26rem / calc(100% - 1.4rem) 1.5px no-repeat,
+    repeating-linear-gradient(90deg, var(--btn-stitch) 0 0.3rem, transparent 0.3rem 0.55rem)
+      center calc(100% - 0.26rem) / calc(100% - 1.4rem) 1.5px no-repeat,
+    linear-gradient(#b9764f, #a2683f);
+  --btn-color: #fff6ee;
+  --btn-border: 0;
+  --btn-radius: 0.55rem;
+  --btn-shadow: 0 0.2rem 0.5rem rgb(122 74 54 / 0.32);
+  --btn-case: uppercase;
+  --btn-tracking: 0.1em;
+  --btn-decoration: none;
+  --btn-clip: none;
+  --btn-glow: none;
+}
 .invitation[data-buttons='bow'] .inv-btn {
   --btn-stitch: color-mix(in srgb, var(--color-on-button, var(--color-bg)) 85%, transparent);
   --btn-bg:
