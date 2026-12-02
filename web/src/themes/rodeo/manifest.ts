@@ -70,7 +70,7 @@ const theme: ThemeManifest = {
     itinerary: {
       desktop: 'half',
       variant: 'reata',
-      effects: ['cascade', 'ink', 'sparkle', 'rodeo-strip', 'shine'],
+      effects: ['cascade', 'timeline-fill', 'ink', 'sparkle', 'rodeo-strip', 'shine'],
     },
     'dress-code': { variant: 'botas', effects: ['reveal-zoom', 'ink', 'pennants', 'shine'] },
     gallery: { variant: 'cartel', effects: ['reveal-zoom', 'ink', 'balloons', 'shine'] },

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import LiveItineraryBanner from '@/components/ui/LiveItineraryBanner.vue'
 import { useEvent } from '@/composables/useEvent'
 import { useLiveItinerary } from '@/composables/useLiveItinerary'
+import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useTimelineProgress } from '@/composables/useTimelineProgress'
 import { time12h } from '@/services/dateFormatService'
 import type { ResolvedSection } from '@/types/event'
 
@@ -14,10 +16,14 @@ import type { ResolvedSection } from '@/types/event'
  * escalonadas. Con "en vivo", el día del evento el momento actual se resalta y lo pasado se
  * atenúa, igual que en los otros itinerarios. Cada herradura lleva un moño y, ya en su
  * lugar, se mece colgada de la reata; arriba, la reata cuelga de una estrella de sheriff.
+ * Con "línea que se llena" (timeline-fill) reacciona al scroll como los otros itinerarios: la
+ * reata se pinta de rosa conforme bajas y cada herradura, tenue y arriba hasta entonces, cae
+ * a su lugar con su rebote cuando la cuerda llega a ella.
  * Con "menos movimiento" no caen ni se mecen. Sirve en cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event, resolveAsset } = useEvent()
+const reduced = useReducedMotion()
 
 const items = computed(() => event.value.itinerary)
 const title = computed(() => props.section.title ?? 'Itinerario')
@@ -32,14 +38,26 @@ const { live } = useLiveItinerary(
   () => !!props.section.live,
 )
 const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h(item.time) })))
+
+// Cada herradura es el "punto" que se enciende cuando la reata llega a ella al hacer scroll.
+const fillOn = computed(() => props.section.effects.includes('timeline-fill') && !reduced.value)
+const track = ref<HTMLElement | null>(null)
+const stops = ref<HTMLElement[]>([])
+const { fill, active } = useTimelineProgress(track, stops, () => fillOn.value)
 </script>
 
 <template>
-  <div class="ir">
+  <div class="ir" :class="{ 'ir--drop': fillOn }">
     <h2 class="ir__title" data-text="title">{{ title }}</h2>
     <LiveItineraryBanner :state="live" :moments="items" />
 
-    <ol class="ir__list">
+    <ol ref="track" class="ir__list">
+      <span
+        v-if="fillOn"
+        class="ir__rope-fill"
+        :style="{ transform: `scaleY(${fill})` }"
+        aria-hidden="true"
+      />
       <img v-if="star" :src="star" alt="" class="ir__cap" aria-hidden="true" />
       <li
         v-for="(item, i) in rows"
@@ -47,12 +65,12 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
         class="ir__stop"
         :class="[
           i % 2 === 0 ? 'is-left' : 'is-right',
-          { 'is-past': live?.past[i], 'is-now': live?.current === i },
+          { 'is-lit': i < active, 'is-past': live?.past[i], 'is-now': live?.current === i },
         ]"
         :style="{ '--i': i }"
         data-cascade
       >
-        <div class="ir__shoe">
+        <div ref="stops" class="ir__shoe">
           <div class="ir__swing" :style="{ animationDelay: `calc(${-i * 0.9}s * var(--motion-scale))` }">
             <img v-if="shoe" :src="shoe" alt="" class="ir__img" loading="lazy" />
             <img v-if="bow" :src="bow" alt="" class="ir__bow" loading="lazy" />
@@ -116,6 +134,23 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
     #b98a5e 0.28rem 0.56rem
   );
   box-shadow: 0 0 0 1px rgb(122 74 54 / 0.18);
+}
+/* Con "línea que se llena": la reata rosa que baja con el scroll sobre la de cuero. */
+.ir__rope-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 0.5rem;
+  margin-left: -0.25rem;
+  border-radius: 0.25rem;
+  transform-origin: 50% 0;
+  background: repeating-linear-gradient(
+    -55deg,
+    color-mix(in srgb, var(--color-primary) 70%, #fff) 0 0.28rem,
+    var(--color-primary-strong, var(--color-primary)) 0.28rem 0.56rem
+  );
+  box-shadow: 0 0 0.35rem color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 .ir__stop {
   position: relative;
@@ -207,9 +242,42 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
 .ir__stop.is-now .ir__label {
   color: var(--color-primary-strong);
 }
-.ir__stop[data-cascade] .ir__shoe {
+.ir:not(.ir--drop) .ir__stop[data-cascade] .ir__shoe {
   animation: ir-drop calc(0.8s * var(--motion-scale)) calc(var(--i) * 0.2s * var(--motion-scale)) both
     cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* Tenue y arriba hasta que la reata llega; luego cae y rebota. La actividad aparece con ella. */
+.ir--drop .ir__stop:not(.is-lit) .ir__shoe {
+  opacity: 0.25;
+  transform: translateY(-1.6rem) scale(0.9);
+}
+.ir--drop .ir__stop .ir__label {
+  transition: opacity calc(0.5s * var(--motion-scale)) ease-out,
+    transform calc(0.5s * var(--motion-scale)) ease-out;
+}
+.ir--drop .ir__stop:not(.is-lit) .ir__label {
+  opacity: 0.3;
+  transform: translateY(0.5rem);
+}
+.ir--drop .ir__stop.is-lit .ir__shoe {
+  animation: ir-hang calc(0.9s * var(--motion-scale)) ease-out both;
+}
+@keyframes ir-hang {
+  0% {
+    opacity: 0.25;
+    transform: translateY(-1.6rem) scale(0.9);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0.35rem) scale(1.04);
+  }
+  70% {
+    transform: translateY(-0.15rem) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes ir-drop {
   from {
@@ -228,6 +296,7 @@ const rows = computed(() => items.value.map((item) => ({ ...item, clock: time12h
 }
 @media (prefers-reduced-motion: reduce) {
   .ir__stop[data-cascade] .ir__shoe,
+  .ir--drop .ir__stop.is-lit .ir__shoe,
   .ir__swing {
     animation: none;
   }

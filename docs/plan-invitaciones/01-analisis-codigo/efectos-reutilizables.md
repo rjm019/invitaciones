@@ -582,4 +582,5 @@ Globales; `rodeo` los reparte en su manifest. Solo transform y opacity; con «me
 - **Filete `pespunte`** (`filete=pespunte` → `stitch`): costura de guiones de 2 px que sigue el radio del panel, en `--color-filete` o el rosa de la paleta (`effects/options.css`).
 - **Cosas que caen**: `petals: 'stars'` con `fallingStars` de dibujos (no solo estrellas): sombreros, moños, estrellas y herraduras.
 - **Portada `sobre-vaquero`** con `star-burst`: el estallido reparte estrellas, moños, sombreros, herraduras y botas.
+- **Itinerario `reata`** con `linea` (`timeline-fill`): reacciona al scroll como los otros itinerarios (`useTimelineProgress`): la reata se pinta de rosa al bajar y cada herradura, tenue hasta entonces, cae con rebote cuando la cuerda llega a ella. Sin el efecto, caen todas al aparecer.
 
