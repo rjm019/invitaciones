@@ -582,5 +582,6 @@ Globales; `rodeo` los reparte en su manifest. Solo transform y opacity; con «me
 - **Filete `pespunte`** (`filete=pespunte` → `stitch`): costura de guiones de 2 px que sigue el radio del panel, en `--color-filete` o el rosa de la paleta (`effects/options.css`).
 - **Cosas que caen**: `petals: 'stars'` con `fallingStars` de dibujos (no solo estrellas): sombreros, moños, estrellas y herraduras.
 - **Portada `sobre-vaquero`** con `star-burst`: el estallido reparte estrellas, moños, sombreros, herraduras y botas.
+- **Portada `sobre-vaquero`, sobre de cuero**: papel rosa con orillas de cuero (pespunte, estoperoles, esquinas con conchas, flecos que se mecen), forro de vichy, moño con estrella de sheriff, placa de cuero con nombre y edad, foto redonda en reata trenzada y tarjeta que sale al abrir. Las solapas se doblan en 2D (`scaleY` 1 → 0 y 0 → -1), sin 3D: Safari pinta mal `rotateX` + `backface-visibility` bajo un `filter`. Adentro, foto en arco de cuero; la ranura `imagen_foto_abierta` (`open_photo`) pone otra foto (sin ella, la misma de la portada).
 - **Itinerario `reata`** con `linea` (`timeline-fill`): reacciona al scroll como los otros itinerarios (`useTimelineProgress`): la reata se pinta de rosa al bajar y cada herradura, tenue hasta entonces, cae con rebote cuando la cuerda llega a ella. Sin el efecto, caen todas al aparecer.
 

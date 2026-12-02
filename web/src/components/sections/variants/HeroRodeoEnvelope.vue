@@ -7,17 +7,22 @@ import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { dateParts } from '@/services/dateFormatService'
+import { decorOr } from '@/services/decorService'
 import { motionTime, starShower } from '@/services/effectsService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
- * Portada de sobre vaquero (`sobre-vaquero`). Cerrada: un sobre rosa en acuarela sobre el
- * estampado de la página, con la frase de la portada en la solapa y la foto de la festejada
- * en un marco de papel, medio encimada en una esquina, con un sombrero rosa clavado. Debajo,
- * "Toca el sobre". Al tocar empieza la música, la solapa se abre, el sobre baja y se va, y
- * entran el sombrero (que cae y se mece), el nombre en manuscrita, la edad, la foto en su
- * marco, la fecha y los adornos (botas, herraduras, moños y el caballito mecedor). Mientras
- * está cerrada la página no hace scroll. Cerrado, un moño sella la solapa, unas estrellitas
+ * Portada de sobre vaquero (`sobre-vaquero`). Cerrada: un sobre rosa de papel con orillas
+ * de cuero (pespunte, estoperoles, esquinas con conchas y flecos que se mecen), la frase de la
+ * portada en la solapa, un moño con estrella de sheriff que la sella, una placa de cuero con
+ * el nombre y la edad, y la foto de la festejada redonda en una reata trenzada, medio
+ * encimada en una esquina. Debajo, "Toca el sobre". Al tocar empieza la música, el moño se
+ * suelta, la solapa se dobla y se abre hacia arriba enseñando el forro de vichy, sale una
+ * tarjeta con el nombre y el sobre se va; entran el sombrero (que cae y se mece), el nombre en
+ * manuscrita, la edad, la foto en un arco de cuero con estrella (otra foto si la portada trae
+ * `imagen_foto_abierta`; si no, la misma), la fecha y los adornos (botas, herraduras, moños y
+ * el caballito mecedor). Las solapas se doblan en 2D (scaleY), sin 3D: Safari pintaba mal la
+ * vuelta en 3D. Mientras está cerrada la página no hace scroll. Cerrado, unas estrellitas
  * titilan alrededor y cada tanto el sobre se sacude para que lo toquen. Con el efecto
  * `star-burst` (estallido_estrellas), al abrirlo salen volando estrellas de sheriff, moños,
  * sombreros, herraduras y botas. Con "menos movimiento" (o en la vista previa) ya aparece
@@ -43,6 +48,8 @@ const cover = computed(() => props.section.title ?? 'Acompañamos a celebrar')
 const age = computed(() => props.section.subtitle || event.value.subtitle || '')
 const button = computed(() => props.section.button ?? 'Toca el sobre')
 const photo = computed(() => resolveAsset.value(props.section.image ?? null))
+// Adentro puede ir otra foto (imagen_foto_abierta); sin ella, la misma de la portada.
+const openPhoto = computed(() => decorOr(props.section.decor ?? {}, 'open_photo', null) ?? photo.value)
 const art = (file: string) => resolveAsset.value(file)
 const hat = computed(() => art('sombrero-rosa.svg'))
 const boot = computed(() => art('bota-vaquera.svg'))
@@ -65,6 +72,12 @@ const TWINKLES = [
   { x: -6, y: 92, s: 0.75, d: 1.3 },
   { x: 46, y: -22, s: 0.65, d: 1.9 },
 ]
+// Flecos (x de cada tira en el viewBox del sobre) y estoperoles a lo largo de la solapa.
+const FRINGE = Array.from({ length: 30 }, (_, i) => 16 + i * 9.8)
+const STUDS = [0.18, 0.38, 0.58, 0.78].flatMap((t) => [
+  [9 + 151 * t, 116 * t],
+  [311 - 151 * t, 116 * t],
+])
 const parts = computed(() =>
   event.value.starts_at ? dateParts(event.value.starts_at, event.value.timezone) : null,
 )
@@ -79,7 +92,7 @@ function open() {
   }
   phase.value = 'opening'
   if (has('star-burst')) burst.value = starShower(props.section.id, 26)
-  timers.push(setTimeout(() => (phase.value = 'open'), 1900 * motionScale()))
+  timers.push(setTimeout(() => (phase.value = 'open'), 1950 * motionScale()))
 }
 onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
@@ -97,26 +110,85 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       @keydown.space.prevent="open"
     >
       <div class="hr__env">
-        <svg class="hr__body" viewBox="0 0 320 200" aria-hidden="true">
+        <span class="hr__shadow" aria-hidden="true" />
+        <!-- Flecos de cuero colgando de la orilla de abajo. -->
+        <svg class="hr__fringe" viewBox="0 0 320 34" aria-hidden="true">
+          <path v-for="x in FRINGE" :key="x" :d="`M${x} 0v${22 + (x % 4) * 3}`" />
+        </svg>
+        <!-- El fondo del sobre, con el forro de vichy que se ve al abrir la solapa. -->
+        <svg class="hr__layer" viewBox="0 0 320 200" aria-hidden="true">
           <defs>
-            <linearGradient id="hr-paper" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f6b9c9" />
-              <stop offset="1" stop-color="#ea93ab" />
+            <pattern id="hr-gingham" width="14" height="14" patternUnits="userSpaceOnUse">
+              <rect class="hr__g-base" width="14" height="14" />
+              <rect class="hr__g-band" width="7" height="14" />
+              <rect class="hr__g-band" width="14" height="7" />
+            </pattern>
+            <linearGradient id="hr-depth" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="hr__depth-a" />
+              <stop offset="1" class="hr__depth-b" />
             </linearGradient>
           </defs>
-          <rect width="320" height="200" rx="6" fill="url(#hr-paper)" />
-          <path d="M0 0 160 112 0 200Z" fill="#f3a9bc" />
-          <path d="M320 0 160 112 320 200Z" fill="#f1a0b5" />
-          <path d="M0 200 160 90 320 200Z" fill="#f7c0cf" />
-          <path d="M0 200 160 90 320 200" fill="none" stroke="#d9728d" stroke-width="1.5" opacity=".5" />
+          <rect class="hr__back" width="320" height="200" rx="8" />
+          <path d="M10 6h300L160 112Z" fill="url(#hr-gingham)" />
+          <path d="M10 6h300L160 112Z" fill="url(#hr-depth)" />
         </svg>
-        <div class="hr__flap">
-          <div class="hr__flap-front">
-            <span class="hr__cover" data-text="title">{{ cover }}</span>
-          </div>
-          <div class="hr__flap-back" />
+        <!-- La solapa abierta (su forro): crece hacia arriba cuando la de enfrente ya se dobló. -->
+        <div class="hr__flap hr__flap--open" aria-hidden="true">
+          <svg viewBox="0 0 320 124">
+            <path class="hr__leather" d="M0 0h320L160 124Z" />
+            <path d="M18 0h284L160 108Z" fill="url(#hr-gingham)" />
+            <path class="hr__stitch" d="M9 0 160 116 311 0" />
+          </svg>
+        </div>
+        <!-- La tarjeta que sale del sobre al abrirlo. -->
+        <div class="hr__card" aria-hidden="true">
+          <img v-if="hat" :src="hat" alt="" class="hr__card-hat" />
+          <span class="hr__card-name">{{ name }}</span>
+          <span v-if="age" class="hr__card-age">{{ age }}</span>
+        </div>
+        <!-- El bolsillo: las tres solapas fijas, con costuras, esquinas de cuero y conchas. -->
+        <svg class="hr__layer hr__pocket" viewBox="0 0 320 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="hr-side" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" class="hr__side-a" />
+              <stop offset="1" class="hr__side-b" />
+            </linearGradient>
+            <linearGradient id="hr-bottom" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="hr__bottom-a" />
+              <stop offset="1" class="hr__bottom-b" />
+            </linearGradient>
+          </defs>
+          <path d="M0 8Q0 0 8 0L160 112 8 200Q0 200 0 192Z" fill="url(#hr-side)" />
+          <path d="M320 8Q320 0 312 0L160 112 312 200Q320 200 320 192Z" fill="url(#hr-side)" />
+          <path class="hr__fold" d="M2 3 160 113 318 3" />
+          <path class="hr__fold" d="M4 198 160 94 316 198" />
+          <path d="M0 192Q0 200 8 200h304q8 0 8-8L160 92Z" fill="url(#hr-bottom)" />
+          <path class="hr__stitch hr__stitch--pink" d="M18 191 160 102 302 191" />
+          <path class="hr__stitch hr__stitch--pink" d="M7 14v158M313 14v158" />
+          <path class="hr__leather" d="M0 150v42q0 8 8 8h42Z" />
+          <path class="hr__leather" d="M320 150v42q0 8-8 8h-42Z" />
+          <path class="hr__stitch" d="M6 166v26h26M314 166v26h-26" />
+          <g class="hr__stud">
+            <circle cx="15" cy="185" r="4.4" />
+            <circle cx="305" cy="185" r="4.4" />
+          </g>
+          <path class="hr__shine" d="M24 196 160 100 296 196" />
+        </svg>
+        <!-- La solapa cerrada: orilla de cuero con pespunte y estoperoles, y la frase. -->
+        <div class="hr__flap hr__flap--closed">
+          <svg viewBox="0 0 320 132" aria-hidden="true">
+            <path class="hr__flap-shadow" d="M0 4h320L160 132Z" />
+            <path class="hr__leather" d="M0 0h320L160 124Z" />
+            <path class="hr__flap-face" d="M18 0h284L160 108Z" />
+            <path class="hr__stitch hr__stitch--pink" d="M32 0 160 98 288 0" />
+            <g class="hr__stud">
+              <circle v-for="(s, i) in STUDS" :key="i" :cx="s[0]" :cy="s[1]" r="3.2" />
+            </g>
+          </svg>
+          <span class="hr__cover" data-text="title">{{ cover }}</span>
         </div>
         <img v-if="bow" :src="bow" alt="" class="hr__seal" />
+        <img v-if="star" :src="star" alt="" class="hr__seal hr__seal-star" />
         <img
           v-for="(t, i) in star ? TWINKLES : []"
           :key="i"
@@ -130,9 +202,12 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
             animationDelay: motionTime(t.d),
           }"
         />
+        <p class="hr__plate">
+          <span class="hr__plate-name">{{ name }}</span>
+          <span v-if="age" class="hr__plate-age">{{ age }}</span>
+        </p>
         <figure class="hr__polaroid hr__polaroid--closed">
           <img v-if="photo" :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
-          <img v-if="hat" :src="hat" alt="" class="hr__pin" />
         </figure>
       </div>
       <p class="hr__tap" data-text="button">{{ button }}</p>
@@ -154,8 +229,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
         <span>{{ age }}</span>
         <img v-if="star" :src="star" alt="" class="hr__age-star" />
       </p>
-      <figure v-if="photo" class="hr__polaroid hr__in" style="--i: 4">
-        <img :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
+      <figure v-if="openPhoto" class="hr__polaroid hr__in" style="--i: 4">
+        <img :src="openPhoto" alt="" class="hr__photo fx-photo" decoding="async" />
+        <img v-if="star" :src="star" alt="" class="hr__arch-star" />
         <img v-if="bow" :src="bow" alt="" class="hr__bow" />
       </figure>
       <p v-if="parts" class="hr__date hr__in" style="--i: 5" data-text="date">
@@ -204,77 +280,258 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .hr__closed {
   display: grid;
   justify-items: center;
-  gap: 2.2rem;
+  gap: clamp(4.2rem, 16cqi, 5.6rem);
   width: 100%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/*
+ * El sobre: capas planas (nada de 3D, que Safari pinta mal bajo un filtro). De atrás hacia
+ * adelante: sombra, flecos, fondo con forro de vichy, solapa abierta, tarjeta, bolsillo,
+ * placa con el nombre, solapa cerrada, moño con estrella y la foto.
+ */
 .hr__env {
+  --hr-pink: var(--color-primary, #e68aa5);
+  --hr-deep: var(--color-primary-strong, #b9647a);
+  --hr-leather: var(--color-cuero, var(--color-accent, #b9764f));
+  --hr-leather-dark: var(--color-accent-strong, #8a5336);
+  --hr-stud: var(--color-oro, #c79a3a);
+  --hr-paper: var(--color-paper, #fff8f2);
   position: relative;
-  width: min(86cqi, 28rem);
+  width: min(84cqi, 32rem);
+  margin-right: 6cqi;
   aspect-ratio: 8 / 5;
-  filter: drop-shadow(0 0.7rem 0.9rem color-mix(in srgb, var(--color-primary-strong) 32%, transparent));
-  perspective: 60rem;
 }
 .hr--closed .hr__env {
   animation: hr-wiggle calc(4s * var(--motion-scale)) ease-in-out calc(1.6s * var(--motion-scale)) infinite;
 }
 .hr--opening .hr__env {
-  animation: hr-leave calc(0.8s * var(--motion-scale)) calc(1.05s * var(--motion-scale)) ease-in forwards;
+  animation: hr-leave calc(0.45s * var(--motion-scale)) calc(1.5s * var(--motion-scale)) ease-in forwards;
 }
-.hr__body {
+.hr__shadow {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -16%;
+  height: 20%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hr-deep) 38%, transparent), transparent);
+}
+.hr__layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
+.hr__back {
+  fill: color-mix(in srgb, var(--hr-pink) 80%, var(--hr-deep));
+}
+.hr__g-base {
+  fill: var(--hr-paper);
+}
+.hr__g-band {
+  fill: color-mix(in srgb, var(--hr-pink) 42%, transparent);
+}
+.hr__depth-a {
+  stop-color: var(--hr-deep);
+  stop-opacity: 0;
+}
+.hr__depth-b {
+  stop-color: var(--hr-deep);
+  stop-opacity: 0.35;
+}
+.hr__side-a {
+  stop-color: color-mix(in srgb, var(--hr-pink) 62%, #fff);
+}
+.hr__side-b {
+  stop-color: color-mix(in srgb, var(--hr-pink) 92%, var(--hr-deep));
+}
+.hr__bottom-a {
+  stop-color: color-mix(in srgb, var(--hr-pink) 48%, #fff);
+}
+.hr__bottom-b {
+  stop-color: color-mix(in srgb, var(--hr-pink) 78%, #fff);
+}
+.hr__pocket {
+  z-index: 4;
+}
+.hr__fold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hr-deep) 40%, transparent);
+  stroke-width: 6;
+}
+.hr__shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1.2;
+}
+.hr__leather {
+  fill: var(--hr-leather);
+  stroke: var(--hr-leather-dark);
+  stroke-width: 1.2;
+}
+.hr__stitch {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hr-paper) 85%, transparent);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.hr__stitch--pink {
+  stroke: rgb(255 255 255 / 0.85);
+}
+.hr__stud circle {
+  fill: var(--hr-stud);
+  stroke: color-mix(in srgb, var(--hr-stud) 55%, #000);
+  stroke-width: 0.8;
+}
+/* Flecos de cuero bajo la orilla: se mecen con el sobre. */
+.hr__fringe {
+  position: absolute;
+  left: 0;
+  top: 95%;
+  width: 100%;
+  height: 17%;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: hr-fringe calc(2.6s * var(--motion-scale)) ease-in-out infinite;
+}
+.hr__fringe path {
+  fill: none;
+  stroke: var(--hr-leather);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+/* Las solapas: la cerrada se dobla (scaleY 1 → 0) y luego crece la abierta (0 → -1). */
 .hr__flap {
   position: absolute;
   inset: 0 0 auto;
   height: 62%;
-  transform-origin: top center;
-  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+}
+.hr__flap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hr__flap--closed {
+  height: 66%;
+  z-index: 6;
+}
+.hr__flap--open {
   z-index: 2;
+  transform: scaleY(0);
 }
-.hr--opening .hr__flap {
-  animation: hr-flap calc(0.9s * var(--motion-scale)) ease-in-out forwards;
+.hr--opening .hr__flap--closed {
+  animation: hr-fold calc(0.32s * var(--motion-scale)) calc(0.15s * var(--motion-scale)) ease-in forwards;
 }
-.hr__flap-front,
-.hr__flap-back {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+.hr--opening .hr__flap--open {
+  animation: hr-unfold calc(0.4s * var(--motion-scale)) calc(0.47s * var(--motion-scale)) ease-out forwards;
 }
-.hr__flap-front {
-  display: grid;
-  place-items: start center;
-  padding-top: 13%;
-  background: linear-gradient(160deg, #f8c8d5, #ee9bb2);
+.hr__flap-shadow {
+  fill: color-mix(in srgb, var(--hr-deep) 30%, transparent);
 }
-.hr__flap-back {
-  background: #fbdce4;
-  transform: rotateX(180deg);
+.hr__flap-face {
+  fill: color-mix(in srgb, var(--hr-pink) 55%, #fff);
 }
 .hr__cover {
-  max-width: 54%;
+  position: absolute;
+  left: 50%;
+  top: 11%;
+  width: 52%;
+  translate: -50% 0;
   text-align: center;
   font-family: var(--t-title-font, var(--font-caps));
-  font-size: calc(clamp(0.8rem, 4.4cqi, 1.15rem) * var(--t-title-size, 1));
+  font-size: calc(clamp(0.74rem, 3.8cqi, 1.1rem) * var(--t-title-size, 1));
   letter-spacing: 0.06em;
   line-height: 1.25;
   text-transform: uppercase;
-  color: var(--t-title-color, var(--color-primary-strong));
+  color: var(--t-title-color, var(--hr-deep));
 }
-/* El moño que sella la solapa: se suelta al abrir. */
+/* La tarjeta de adentro: sube cuando la solapa ya se abrió. */
+.hr__card {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 5%;
+  height: 88%;
+  z-index: 3;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-top: 4%;
+  border-radius: 0.4rem;
+  background: var(--hr-paper);
+  outline: 1.5px dashed color-mix(in srgb, var(--hr-pink) 80%, transparent);
+  outline-offset: -0.4rem;
+  box-shadow: 0 -0.2rem 0.6rem rgb(122 74 54 / 0.12);
+}
+.hr--opening .hr__card {
+  animation: hr-card-rise calc(0.7s * var(--motion-scale)) calc(0.8s * var(--motion-scale))
+    cubic-bezier(0.25, 1.1, 0.4, 1) forwards;
+}
+.hr__card-hat {
+  width: 26%;
+}
+.hr__card-name {
+  font-family: var(--t-name-font, var(--font-script));
+  font-size: clamp(1.8rem, 10cqi, 3rem);
+  line-height: 1;
+  color: var(--hr-deep);
+}
+.hr__card-age {
+  font-family: var(--font-caps);
+  font-size: clamp(0.7rem, 3.4cqi, 1rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent, var(--hr-leather));
+}
+/* «Madison · cumple 3» en una placa de cuero con pespunte, sobre el bolsillo. */
+.hr__plate {
+  position: absolute;
+  left: 2%;
+  bottom: 5%;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0.35rem 1rem 0.45rem;
+  border-radius: 0.55rem;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--hr-leather) 85%, #fff), var(--hr-leather));
+  outline: 1.5px dashed color-mix(in srgb, var(--hr-paper) 85%, transparent);
+  outline-offset: -0.28rem;
+  box-shadow: 0 0.3rem 0.6rem rgb(122 74 54 / 0.3);
+  rotate: -4deg;
+}
+.hr--opening .hr__plate {
+  animation: hr-fade calc(0.3s * var(--motion-scale)) ease-in forwards;
+}
+.hr__plate-name {
+  font-family: var(--t-name-font, var(--font-script));
+  font-size: clamp(1.6rem, 8.4cqi, 3rem);
+  line-height: 1.05;
+  color: var(--hr-paper);
+}
+.hr__plate-age {
+  font-family: var(--font-caps);
+  font-size: clamp(0.66rem, 3cqi, 1rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hr-paper);
+}
+/* El moño que sella la solapa, con una estrella de sheriff al centro: se suelta al abrir. */
 .hr__seal {
   position: absolute;
   left: 50%;
   top: 62%;
   width: 21%;
   translate: -50% -50%;
-  z-index: 3;
+  z-index: 7;
+}
+.hr__seal-star {
+  width: 8%;
+  top: 60%;
 }
 .hr--opening .hr__seal {
   animation: hr-seal-off calc(0.35s * var(--motion-scale)) ease-in forwards;
@@ -295,11 +552,17 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .hr__polaroid--closed {
   position: absolute;
-  right: -6%;
-  bottom: -14%;
-  width: 36%;
+  right: -15%;
+  bottom: -32%;
+  width: 54%;
   rotate: 5deg;
-  z-index: 3;
+  z-index: 8;
+}
+.hr--opening .hr__polaroid--closed {
+  animation: hr-pol-off calc(0.5s * var(--motion-scale)) calc(0.1s * var(--motion-scale)) ease-in forwards;
+}
+.hr--opening .hr__tap {
+  animation: hr-fade calc(0.3s * var(--motion-scale)) ease-in forwards;
 }
 .hr__photo {
   display: block;
@@ -307,12 +570,40 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   aspect-ratio: 1;
   object-fit: cover;
 }
-.hr__pin {
+/* Afuera la foto va redonda, dentro de una reata trenzada (el lazo enrollado). */
+.hr__polaroid--closed {
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--color-accent-soft, #e2b48c) 0 5deg,
+    var(--hr-leather) 5deg 10deg
+  );
+  box-shadow:
+    inset 0 0 0 1px var(--hr-leather-dark),
+    0 0.5rem 1.1rem rgb(122 74 54 / 0.32);
+}
+.hr__polaroid--closed .hr__photo {
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.18rem var(--hr-paper);
+}
+/* Adentro, en arco de cuero con pespunte y una estrella de sheriff arriba. */
+.hr__open .hr__polaroid {
+  padding: 0.6rem;
+  border-radius: 999px 999px 0.9rem 0.9rem;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--color-cuero, var(--color-accent)) 80%, #fff), var(--color-cuero, var(--color-accent)));
+  outline: 1.5px dashed color-mix(in srgb, var(--color-paper, #fff8f2) 85%, transparent);
+  outline-offset: -0.32rem;
+}
+.hr__open .hr__photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 0.5rem 0.5rem;
+}
+.hr__arch-star {
   position: absolute;
-  left: -22%;
-  top: -22%;
-  width: 62%;
-  rotate: -14deg;
+  left: 50%;
+  top: -1.3rem;
+  width: 2.8rem;
+  translate: -50% 0;
 }
 .hr__tap {
   margin: 0;
@@ -478,16 +769,48 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-@keyframes hr-flap {
+@keyframes hr-fold {
   to {
-    transform: rotateX(-180deg);
-    z-index: 0;
+    transform: scaleY(0);
+  }
+}
+@keyframes hr-unfold {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(-1);
+  }
+}
+@keyframes hr-card-rise {
+  to {
+    transform: translateY(-48%);
   }
 }
 @keyframes hr-leave {
   to {
-    transform: translateY(26%) scale(0.92);
+    transform: translateY(-6%) scale(1.06);
     opacity: 0;
+  }
+}
+@keyframes hr-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hr-pol-off {
+  to {
+    transform: translate(40%, 20%) rotate(14deg);
+    opacity: 0;
+  }
+}
+@keyframes hr-fringe {
+  0%,
+  100% {
+    transform: skewX(-5deg);
+  }
+  50% {
+    transform: skewX(5deg);
   }
 }
 @keyframes hr-wiggle {
@@ -588,6 +911,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   .hr__hat,
   .hr__hat-drop,
   .hr--closed .hr__env,
+  .hr__fringe,
   .hr__twinkle,
   .hr__deco,
   .hr__horse,

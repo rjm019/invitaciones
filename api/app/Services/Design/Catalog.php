@@ -273,6 +273,7 @@ final class Catalog
         'monarca' => ['slot' => 'monarch', 'label' => 'Mariposa monarca'],
         'pinata' => ['slot' => 'pinata', 'label' => 'Piñata'],
         'joyero_cerrado' => ['slot' => 'jewel_closed', 'label' => 'Joyero cerrado (foto)'],
+        'foto_abierta' => ['slot' => 'open_photo', 'label' => 'Foto de la portada abierta (si no hay, la misma de la portada)'],
         'joyero_abierto' => ['slot' => 'jewel_open', 'label' => 'Joyero abierto (foto)'],
         'saxofon' => ['slot' => 'saxophone', 'label' => 'Saxofón'],
         'estuche' => ['slot' => 'gift_case', 'label' => 'Estuche de regalo (foto)'],
@@ -681,7 +682,7 @@ final class Catalog
                 ]],
             ],
             'linked' => ['festejada_corto', 'festejada', 'subtitulo'],
-            'slots' => ['sobre', 'tarjeta', 'flores', 'corona', 'mariposas', 'lacre', 'puerta', 'estatua', 'paisaje', 'cortinaje', 'telon', 'pliegues', 'tela', 'alcatraz', 'papel', 'forro', 'encaje', 'cempasuchil', 'nopal', 'saguaro', 'corazon', 'azulejo', 'sobre_bolsa', 'sobre_solapa', 'sobre_forro', 'sobre_interior', 'estrella', 'estrella_cinco', 'cubierta'],
+            'slots' => ['sobre', 'tarjeta', 'flores', 'corona', 'mariposas', 'lacre', 'puerta', 'estatua', 'paisaje', 'cortinaje', 'telon', 'pliegues', 'tela', 'alcatraz', 'papel', 'forro', 'encaje', 'cempasuchil', 'nopal', 'saguaro', 'corazon', 'azulejo', 'sobre_bolsa', 'sobre_solapa', 'sobre_forro', 'sobre_interior', 'estrella', 'estrella_cinco', 'cubierta', 'foto_abierta'],
             'texts' => ['subtitulo' => 'Frase (mis xv años)', 'nombre' => ['block' => 'name', 'label' => 'Nombre grande'], 'lugar' => ['block' => 'place', 'label' => 'Salón y ciudad'], 'para' => ['block' => 'to', 'label' => 'Nombre en el sobre'], 'boton' => 'Texto para abrir', 'titulo' => 'Encabezado de la tarjeta («Con todo el corazón»)', 'texto' => 'Frase antes de la fecha', 'fecha' => ['block' => 'date', 'label' => 'Fecha'], 'rol' => ['block' => 'role', 'label' => 'Quiénes son (papás)'], 'nombres' => ['block' => 'names', 'label' => 'Nombres de los papás']],
         ],
         'musica' => [

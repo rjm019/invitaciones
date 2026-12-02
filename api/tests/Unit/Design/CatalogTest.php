@@ -196,6 +196,8 @@ class CatalogTest extends TestCase
         $this->assertContains('imagen', array_column($sections['cierre']['fields'], 'key'));
         $this->assertSame('jewel_closed', Catalog::slots('mesa_regalos')['joyero_cerrado']['slot']);
         $this->assertSame('jewel_open', Catalog::slots('mesa_regalos')['joyero_abierto']['slot']);
+        // La portada puede llevar otra foto al abrirse (sobre-vaquero).
+        $this->assertSame('open_photo', Catalog::slots('portada')['foto_abierta']['slot']);
     }
 
     public function test_the_perforated_card_star_petals_and_envelope_options_are_offered_by_the_editor(): void
