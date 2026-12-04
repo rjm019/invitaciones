@@ -1345,8 +1345,8 @@ VINO = [
 
 
 # Cumple 3 de Carlota (tema `rodeo`): el mismo diseño del cumple de Madison con datos
-# ficticios y fotos libres sin rostros (media-rodeo/, CREDITOS-rodeo.md). Formato corto y sin
-# confirmación (rsvp_modo off): se comparte solo /e/cumple-carlota.
+# ficticios y fotos libres (media-rodeo/, CREDITOS-rodeo.md): la misma niña en el sobre y al
+# abrirlo. Formato corto y sin confirmación (rsvp_modo off): se comparte solo /e/cumple-carlota.
 RODEO = [
     ('evento', 'tipo', 'cumple'),
     ('evento', 'tema', 'rodeo'),
@@ -1365,8 +1365,8 @@ RODEO = [
     ('portada', 'titulo', 'Acompáñanos a celebrar'),
     ('portada', 'texto', 'Te invito a celebrar mi cumpleaños'),
     ('portada', 'boton', 'Toca el sobre'),
-    ('portada', 'imagen', 'vaqueritas.webp'),
-    ('portada', 'imagen_foto_abierta', 'vaquerita-rodeo.webp'),
+    ('portada', 'imagen', 'vaquerita.webp'),
+    ('portada', 'imagen_foto_abierta', 'vaquerita-retrato.webp'),
 
     ('musica', 'visible', 'SI'),
     ('musica', 'titulo', 'Nuestra canción'),
@@ -1409,10 +1409,10 @@ RODEO = [
     ('galeria', 'visible', 'SI'),
     ('galeria', 'titulo', 'Mi pequeño rodeo'),
     ('galeria', 'subtitulo', 'Carlota'),
-    ('galeria', 1, 'foto', 'botas.webp'),
+    ('galeria', 1, 'foto', 'botas-paja.webp'),
     ('galeria', 2, 'foto', 'pony.webp'),
-    ('galeria', 3, 'foto', 'pastel.webp'),
-    ('galeria', 4, 'foto', 'globo.webp'),
+    ('galeria', 3, 'foto', 'pastel-rosa.webp'),
+    ('galeria', 4, 'foto', 'botas-silla.webp'),
 
     ('cuenta_regresiva', 'visible', 'SI'),
     ('cuenta_regresiva', 'titulo', 'Faltan'),

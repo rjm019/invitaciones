@@ -863,7 +863,12 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 ### 3-dic · Cumple 3 de Carlota (`cumple-carlota`) y plantilla `rodeo`
 
 - Invitación de ejemplo, igual al cumple de Madison (con lo que se le ajustó del 2 al 3 de dic: marfil con franjas de vichy, sobre de cuero, placa con el nombre arriba, reata que reacciona al scroll), con datos ficticios: Carlota, sábado 20-mar-2027 13:00, Rancho Las Margaritas, Tequisquiapan. Lleva 8 secciones y va sin confirmación (`rsvp_modo off`): no tiene enlaces personales y se comparte solo `/e/cumple-carlota`.
-- La arma `deploy/bodas-ejemplo/armar.py` (`RODEO`, `install` con la lista de invitados vacía). Las fotos son CC0 y sin rostros, de rawpixel, Flickr, Wikimedia Commons y StockSnap, en `media-rodeo/` (créditos en `CREDITOS-rodeo.md`). Va sin canción.
+- La arma `deploy/bodas-ejemplo/armar.py` (`RODEO`, `install` con la lista de invitados vacía). Fotos en `media-rodeo/` (créditos en `CREDITOS-rodeo.md`): una sola niña de Pexels (Daniel Duarte, sombrero rosa), recortada en cuadro para el sobre cerrado y completa al abrirlo; la galería lleva botas, pastel rosa y un pony, sin rostros. Ese mismo día se cambió la primera versión, que tenía dos niñas en el sobre. Va sin canción.
 - Plantilla `deploy/plantillas/rodeo`: el mismo diseño con textos de ejemplo, sin fotos (la galería queda oculta hasta que se pongan fotos).
 - `sobre-vaquero`: sin foto, el aro de reata del sobre cerrado ya no sale vacío.
 - No se ha subido a Fly. Para subirla: `deploy/subir-evento.sh cumple-carlota --forzar` (es un slug nuevo) y `deploy/plantillas/subir.sh rodeo`.
+
+## XV de Betzabe: misa y fotos (3-dic)
+- Se agregó la misa (Iglesia Preciosa Sangre de Cristo, 17:00, con mapa) como primera ubicación y primer momento del programa (icono `church`); `evento,inicia` pasa a las 17:00 y la recepción sigue a las 19:00.
+- Se quitaron las fotos del vestido largo: galería de 4 (umbral, fachada, banca, umbral ancho), portada con `betzabe-fachada.webp` y capa con `betzabe-umbral-ancho.webp`.
+- En producción solo se subió `invitacion.csv` (editando únicamente esas filas del CSV del servidor; respaldo en `respaldos/invitacion-subida-20261203-185711.csv`). La invitación sigue con `publicado,NO` en Fly (el usuario la ocultó el 2-dic).

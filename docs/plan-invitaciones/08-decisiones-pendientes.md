@@ -185,7 +185,7 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 ### XV de Betzabe (tema `vino`, 29-nov)
 
 82. **Fecha límite del RSVP:** la fiesta es el 23-ene-2027; ¿se confirma hasta el 9-ene (provisional)? También falta confirmar los derechos de la imagen del sobre en manos que mandó la clienta.
-83. **Misa:** ¿habrá? Faltan parroquia, hora y mapa.
+83. **Misa:** resuelta el 3-dic: Iglesia Preciosa Sangre de Cristo (Pachuquilla), 17:00, con su mapa; ya está en la ubicación y el programa de Betzabe.
 84. **Canción:** falta el MP3 (se puede subir en el gestor); sin él el botón de música sale apagado.
 85. **Mesa de regalos:** ¿tienda y número de evento? Hoy solo sale el estuche con el mensaje.
 86. **Dress code:** ¿hay colores reservados para ella (rojo, vino)?

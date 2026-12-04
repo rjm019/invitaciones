@@ -1,12 +1,13 @@
 # Créditos de las fotos de la invitación de ejemplo cumple-carlota
 
-Todas tienen licencia CC0 / dominio público: no piden atribución, pero se anotan por cortesía. Las niñas salen de espaldas, sin rostros, porque son menores reales. Cada foto se redujo a un máximo de 1600 px (el pony a 1200) y se convirtió a WebP, con su versión `-480`.
+La portada es de Pexels (`pexels.com`), con la [licencia de Pexels](https://www.pexels.com/license/): uso libre, también comercial, sin atribución obligatoria (se anota por cortesía). No se venden tal cual ni se usan para presentar a las personas de forma ofensiva. Las fotos del sobre cerrado y del sobre abierto son de la misma niña y salen de la misma foto: `vaquerita` es un recorte cuadrado de la cara y el sombrero, y `vaquerita-retrato` es la foto completa.
+
+La galería no muestra rostros. Las fotos se recortaron y convirtieron a WebP (máximo 1500 px), cada una con su versión `-480`.
 
 | Archivo | Autor | Licencia | URL |
 |---|---|---|---|
-| vaqueritas.webp | (sin autor; vía rawpixel) | CC0 | https://www.rawpixel.com/image/5962882/free-public-domain-cc0-photo |
-| vaquerita-rodeo.webp | Alan Levine (cogdogblog) | CC0 | https://www.flickr.com/photos/37996646802@N01/5494521 |
-| botas.webp | Carol M. Highsmith (vía rawpixel) | CC0 | https://www.rawpixel.com/image/434224/free-photo-image-cowboy-boots-shoe-shop |
+| vaquerita.webp, vaquerita-retrato.webp | Daniel Duarte | Pexels | https://www.pexels.com/photo/side-view-portrait-of-a-little-girl-wearing-hat-24828893/ |
+| botas-paja.webp | (Pexels) | Pexels | https://www.pexels.com/photo/close-up-shot-of-a-kid-in-boots-sitting-on-a-haystack-11525086/ |
+| pastel-rosa.webp | Ionela Mat | Pexels | https://www.pexels.com/photo/birthday-girl-pink-cake-28241028/ |
+| botas-silla.webp | (Pexels) | Pexels | https://www.pexels.com/photo/photo-of-a-pair-of-cowboy-shoes-standing-on-a-wooden-chair-14759054/ |
 | pony.webp | Mike Erskine (mikejerskine) | CC0 | https://commons.wikimedia.org/wiki/File:Fluffy_piebald_pony_(Unsplash).jpg |
-| pastel.webp | (sin autor; vía rawpixel) | CC0 | https://www.rawpixel.com/image/5970588/pink-birthday-cake |
-| globo.webp | Florian Klauer | CC0 | https://stocksnap.io/photo/pink-balloon-Z46FSVZ4TJ |
