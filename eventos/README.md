@@ -619,6 +619,7 @@ Adornos nuevos (`imagen_<adorno>`): `cempasuchil`, `nopal`, `saguaro`, `azulejo`
 | `pagina,,orilla` / `<sección>,,orilla` | `holan`: holán fruncido con su pespunte entre las franjas |
 | `pagina,,botones` | `lazo`: píldora con pespunte punteado por dentro (arriba y abajo), como una cinta cosida, con los colores de la paleta (ya no lleva moñito: los botones con brillo recortan lo que sale de su caja) |
 | `pagina,,esquinas` | `ramitas`: ramita de hojas y bayas con una margarita en dos esquinas de los paneles |
+| `pagina,,esquinas` | `buganvilias`: una rama fotorrealista de buganvilia (`buganvilia-esquina.webp`) entra por la esquina de arriba a la derecha de los paneles, detrás del contenido |
 | `pagina,,textura` | `acuarela`: papel de acuarela con grano fino y manchas suaves de pigmento |
 | Dibujos de bebé (`themes/_shared/assets/`, acuarela, sirven en cualquier tema) | `biberon.svg`, `sonaja.svg`, `chupon.svg`, `osito.svg` (de peluche, sentado, con moñito: el protagonista), `zapatitos.svg` (par tejido con listón), `cuna.svg` (con dosel), `patito.svg` (de hule) y `huellitas.svg`; junto con `cubo.svg` y `luna.svg` los usan `juguetes` y `franja_bebe`, y el osito se asoma en la tarjeta de la trivia `juego`. Cada uno con ids propios (`ar-<nombre>-…`) y de 2 a 5 KB |
 

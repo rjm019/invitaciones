@@ -1,0 +1,212 @@
+/*
+ * Buganvilia: papelería fina en arena, beige y marfil. Mismo oficio que `lacre` (papel de
+ * algodón, filete, lacre, textura), con otra paleta: el oro antiguo es el detalle, el azul
+ * marino (el sobre, el lacre, la banda de la cuenta regresiva) y el fiusha de las buganvilias
+ * son los acentos, siempre con medida. Fuera de aquí no hay colores fijos: los diseños de
+ * sección leen estos tokens. Los nombres `olivo` y `borgona` los leen las variantes de
+ * `lacre` (el sobre, los acentos); aquí valen marino y fiusha profundo.
+ */
+:root[data-theme='buganvilia'] {
+  --color-bg: #dccfb9;
+  --color-text: #3a322a;
+  --color-primary: #26304d;
+  --color-primary-strong: #3a322a;
+  --color-primary-soft: #a89a82;
+  --color-accent: #a8884f;
+  --color-accent-soft: #ece3d1;
+  /* Botones del panel del dueño (letra blanca encima) */
+  --color-accent-strong: #26304d;
+  --color-surface: #f7f1e6;
+  --color-frame: #a89a82;
+  --color-lino: #efe6d4;
+  --color-paper: #f7f1e6;
+  --color-panel: #f7f1e6;
+  --color-panel-alt: #efe6d4;
+  --color-panel-warm: #f3ebdb;
+  --color-panel-pearl: #faf6ee;
+  --color-night: #26304d;
+  --color-on-night: #f7f1e6;
+  /* Materiales de la papelería */
+  --color-arena: #cdbb9a;
+  --color-arena-medio: #b9a584;
+  --color-marino: #1f2a47;
+  --color-olivo: #26304d; /* el sobre de la portada y de la mesa de regalos: marino */
+  --color-olivo-medio: #3a4668;
+  --color-taupe: #a89a82;
+  --color-borgona: #9b1b5a; /* los acentos finos de las variantes: fiusha profundo, solo en detalles */
+  --color-fiusha: #b0195e;
+  --color-filete: #a8884f; /* los filetes de tarjetas y portada: oro antiguo, no fiusha */
+  --seal-burgundy: var(--color-lacre, #1d2845); /* el lacre: marino profundo; `lacre` en colores lo cambia */
+  --player-light: var(--color-lacre-claro, #3d4b73);
+  --player-hole: var(--color-lacre-hueco, #18213a);
+  --player-deep: var(--color-lacre-hondo, #111832);
+  --player-ink: var(--color-lacre-tinta, #c9a96a);
+  --color-oro: #a8884f;
+  --color-stone: #dccfb9;
+  --color-cotton: #f7f1e6;
+
+  --shadow-card:
+    0 1px 1px rgb(58 50 42 / 0.08), 0 6px 14px -6px rgb(58 50 42 / 0.28),
+    0 22px 40px -18px rgb(58 50 42 / 0.35);
+  --shadow-button: none;
+  --panel-radius: 2px;
+  --panel-shadow:
+    0 1px 1px rgb(58 50 42 / 0.06), 0 14px 30px -16px rgb(58 50 42 / 0.4);
+  --panel-border: none;
+  --relief-light: rgb(255 255 255 / 0.6);
+  --relief-dark: rgb(58 50 42 / 0.16);
+  --monogram-color: var(--color-marino);
+  --monogram-gap: var(--color-paper);
+  --notch-size: 1.25rem;
+  --notch-a: 1.17rem;
+}
+
+/* La piedra quieta detrás de todo, con una luz cálida que entra por arriba. */
+:root[data-theme='buganvilia'] .invitation__paper {
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 251 243 / 0.55), transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, rgb(120 100 78 / 0.12), transparent 70%),
+    var(--page-bg-image, none) center / cover no-repeat,
+    var(--color-bg);
+}
+
+/*
+ * Las secciones sin tarjeta (solo tipografía sobre la piedra) conservan su aire arriba y
+ * abajo; la portada no (ocupa la pantalla).
+ */
+:root[data-theme='buganvilia'] .section--bare:not(.section--hero-envelope, .section--layer) {
+  padding-block: var(--space-4);
+}
+
+/* Lino arena: la trama de lino sobre la arena, con tinta oscura y oro. */
+:root[data-theme='buganvilia'] .section--bg-arena {
+  --color-text: #3a322a;
+  --color-primary: #26304d;
+  --color-primary-strong: #3a322a;
+  --color-primary-soft: #7d6f58;
+  --color-accent: #8a6d38;
+  --color-surface: #f7f1e6;
+  --color-frame: #a89a82;
+  --color-lino: #e6dbc4;
+  --relief-light: rgb(255 255 255 / 0.35);
+  --relief-dark: rgb(58 50 42 / 0.18);
+  --monogram-gap: var(--color-arena);
+}
+:root[data-theme='buganvilia'] .invitation .section--bg-arena:is(.section--panel, .section--blend) {
+  background:
+    url('../../effects/assets/textura-lino.svg') 0 0 / 200px,
+    radial-gradient(130% 90% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%),
+    var(--color-arena);
+}
+
+/* La banda marino: letra marfil y oro; el relieve, hundido; el fiusha se vuelve oro viejo. */
+:root[data-theme='buganvilia'] .section--bg-marino {
+  --color-text: #f7f1e6;
+  --color-primary: #f7f1e6;
+  --color-primary-strong: #fcf9f2;
+  --color-primary-soft: #c4bfb4;
+  --color-accent: #d6bd8a;
+  --color-borgona: #d6bd8a;
+  --relief-light: rgb(255 255 255 / 0.06);
+  --relief-dark: rgb(0 0 0 / 0.4);
+  --monogram-color: #f7f1e6;
+  --monogram-gap: var(--color-marino);
+  color-scheme: dark;
+}
+:root[data-theme='buganvilia'] .section--bg-marino .section__fill {
+  background:
+    url('../../effects/assets/textura-lino.svg') 0 0 / 200px,
+    linear-gradient(180deg, rgb(0 0 0 / 0.12), transparent 18%, transparent 82%, rgb(0 0 0 / 0.16)),
+    var(--color-marino);
+}
+
+/*
+ * Ritmo compacto: la papelería se lee mejor junta. Menos aire arriba y abajo de cada sección
+ * (sin tocar el interlineado del texto) y un poco menos de espacio entre panel y panel.
+ */
+:root[data-theme='buganvilia'] .invitation__grid {
+  --section-padding-block: 2rem;
+}
+:root[data-theme='buganvilia'] .section--bare:not(.section--hero-envelope, .section--layer) {
+  padding-block: 1.75rem;
+}
+@media (min-width: 64rem) {
+  :root[data-theme='buganvilia'] .invitation__grid {
+    --section-gap: 1.25rem;
+    --section-padding-block: 2.75rem;
+  }
+}
+
+/* El papel marfil: tinta oscura. (La fibra la pone la textura "algodon" de la página.) */
+:root[data-theme='buganvilia'] .section--bg-paper {
+  --color-text: #3a322a;
+  --color-bg: var(--color-paper);
+}
+
+/*
+ * Capas de fotos: la letra es marfil sobre un velo cálido en el centro de la primera
+ * ventana (las fotos se quedan quietas y la página pasa encima: profundidad sin perder la
+ * lectura).
+ */
+:root[data-theme='buganvilia'] .section--layer {
+  --color-primary-strong: #f7f1e6;
+  --color-text: #f7f1e6;
+}
+:root[data-theme='buganvilia'] .section--layer .layer__title {
+  font-family: var(--t-title-font, var(--font-display));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: calc(clamp(1.9rem, 9cqi, 3rem) * var(--t-title-size, 1));
+  margin-right: -0.12em;
+}
+:root[data-theme='buganvilia'] .section--layer .layer__text {
+  max-width: 26rem;
+  font-family: var(--t-text-font, var(--font-serif));
+}
+:root[data-theme='buganvilia'] .section--layer .layer:not(.layer--plain) .layer__window:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 18% 0;
+  background: radial-gradient(60% 55% at 50% 50%, rgb(40 32 26 / 0.5), transparent 75%);
+  pointer-events: none;
+}
+:root[data-theme='buganvilia'] .section--layer .layer__window:first-child > * {
+  z-index: 1;
+}
+
+/*
+ * El botón flotante de la música, como un lacre borgoña pequeño y quieto: orilla irregular,
+ * borde alto con luz arriba a la izquierda, hueco al centro con su pared en sombra y el signo
+ * grabado. Sin ondas ni entrada con movimiento (el estado lo dice solo el signo).
+ */
+:root[data-theme='buganvilia'] .mini-player {
+  border-radius: 53% 47% 51% 49% / 48% 53% 47% 52%;
+  background:
+    radial-gradient(circle at 36% 30%, rgb(214 222 245 / 0.28), transparent 34%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgb(214 222 245 / 0.16) 55%, transparent 58%),
+    radial-gradient(circle at 46% 44%, rgb(6 10 22 / 0.45) 50%, transparent 54%),
+    radial-gradient(circle at 52% 54%, var(--player-hole) 0 52%, transparent 53%),
+    radial-gradient(circle at 38% 32%, var(--player-light) 0%, var(--color-marino) 48%, var(--player-deep) 100%);
+  color: var(--player-ink);
+  box-shadow:
+    inset 1.5px 2px 2px rgb(214 222 245 / 0.35),
+    inset -2px -3px 4px rgb(6 10 22 / 0.6),
+    0 1px 1.5px rgb(30 14 8 / 0.55),
+    0 6px 12px -4px rgb(40 20 20 / 0.45);
+}
+:root[data-theme='buganvilia'] .mini-player .mini-player__icon {
+  filter: drop-shadow(0.6px 0.8px 0 rgb(214 222 245 / 0.3));
+}
+:root[data-theme='buganvilia'] .mini-player::before,
+:root[data-theme='buganvilia'] .mini-player::after {
+  display: none;
+  animation: none;
+}
+:root[data-theme='buganvilia'] .mini-player-enter-active,
+:root[data-theme='buganvilia'] .mini-player-leave-active {
+  transition: opacity calc(0.3s * var(--motion-scale)) ease;
+}
+:root[data-theme='buganvilia'] .mini-player-enter-from,
+:root[data-theme='buganvilia'] .mini-player-leave-to {
+  transform: none;
+}

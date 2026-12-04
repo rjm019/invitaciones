@@ -872,3 +872,9 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Se agregó la misa (Iglesia Preciosa Sangre de Cristo, 17:00, con mapa) como primera ubicación y primer momento del programa (icono `church`); `evento,inicia` pasa a las 17:00 y la recepción sigue a las 19:00.
 - Se quitaron las fotos del vestido largo: galería de 4 (umbral, fachada, banca, umbral ancho), portada con `betzabe-fachada.webp` y capa con `betzabe-umbral-ancho.webp`.
 - En producción solo se subió `invitacion.csv` (editando únicamente esas filas del CSV del servidor; respaldo en `respaldos/invitacion-subida-20261203-185711.csv`). La invitación sigue con `publicado,NO` en Fly (el usuario la ocultó el 2-dic).
+
+## Boda en Centala: tema `buganvilia` (3-dic)
+- Tema `buganvilia` (`web/src/themes/buganvilia/`): la papelería de `lacre` en arena, beige y marfil, filetes en oro antiguo, banda de la cuenta regresiva, sobre y lacre en azul marino y fiusha solo en detalles (`--color-borgona` fiusha profundo; en la banda marino pasa a oro). Reusa los diseños de `lacre`; no es un diseño nuevo.
+- Buganvilias renderizadas con Blender (`web/scripts/render-buganvilia/`, ver su README): `buganvilia-esquina|guirnalda|ramita|bractea|arco.webp` en `_shared/assets`. Opción global nueva `pagina,,esquinas` = `buganvilias` (`CornerStyle` `bougainvillea`, `Catalog::CORNERS`, `effects/options.css`). La guirnalda va como `adorno_arriba` (hay que copiarla a la media del evento).
+- Evento `boda-centala` (ignorado; `eventos/boda-centala/armar.py`, partiendo de `LACRE`): «Novia & Novio», Salón Centala (Pachuca), hoteles y fotos reales de Centala; fecha 20-nov-2027 y RSVP 20-oct-2027 **provisionales**. Sin historia, trivia, bendición ni canción. Sin deploy a Fly.
+- Pruebas: web 1192 OK, lint y build OK. En la API fallan 2 de `DesignFormatTest` por fechas fijas de 2026-11-10 que ya pasaron (no son de este cambio).

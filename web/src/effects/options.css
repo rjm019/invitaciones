@@ -182,6 +182,25 @@
 }
 
 /*
+ * Esquinas de buganvilia (esquinas="buganvilias"): una rama fotorrealista de buganvilia que
+ * entra por la esquina de arriba a la derecha del panel y baja hacia el centro. Detrás del
+ * contenido (nunca tapa textos ni botones), quieta y ligera.
+ */
+.invitation[data-corners='bougainvillea'] .section--panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('../themes/_shared/assets/buganvilia-esquina.webp') top right / var(--corner-size, 8.5rem) auto no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 40rem) {
+  .invitation[data-corners='bougainvillea'] .section--panel::before {
+    --corner-size: 5.6rem;
+  }
+}
+
+/*
  * Textura de tela (textura="..."): el fondo de cada panel (y de cada franja) lleva una
  * trama encima del color o degradado de la sección. Son capas neutras (luz y sombra con
  * transparencia), así que sirven con cualquier paleta. Sin animación.

@@ -325,6 +325,7 @@ final class Catalog
         'encaje' => ['value' => 'lace', 'label' => 'Encaje'],
         'flores' => ['value' => 'flowers', 'label' => 'Ramito de flores'],
         'ramitas' => ['value' => 'sprigs', 'label' => 'Ramita con margarita'],
+        'buganvilias' => ['value' => 'bougainvillea', 'label' => 'Rama de buganvilia'],
         'ninguna' => ['value' => 'none', 'label' => 'Sin adorno'],
     ];
 
@@ -587,6 +588,7 @@ final class Catalog
             ['value' => 'encaje', 'label' => 'Encaje'],
             ['value' => 'flores', 'label' => 'Ramito de flores'],
             ['value' => 'ramitas', 'label' => 'Ramita con margarita'],
+            ['value' => 'buganvilias', 'label' => 'Rama de buganvilia'],
             ['value' => 'ninguna', 'label' => 'Sin adorno'],
         ]],
         ['key' => 'textura', 'label' => 'Textura de tela de los paneles', 'input' => 'select', 'help' => 'El fondo de cada panel con trama de tela: brillo en las crestas y sombra en los valles.', 'options' => [

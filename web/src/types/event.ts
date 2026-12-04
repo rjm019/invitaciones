@@ -110,7 +110,7 @@ export type ButtonStyle =
   | 'leather'
 
 /** Esquinas de los paneles. */
-export type CornerStyle = 'deco' | 'lace' | 'flowers' | 'sprigs' | 'none'
+export type CornerStyle = 'deco' | 'lace' | 'flowers' | 'sprigs' | 'bougainvillea' | 'none'
 
 /** Textura de tela del fondo de los paneles. */
 export type TextureStyle =
