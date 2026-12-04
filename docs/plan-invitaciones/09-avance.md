@@ -859,3 +859,11 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
   - Portada: moño que sella el sobre, estrellitas que titilan, el sobre se sacude cada tanto, estallido de estrellas, moños y sombreros al abrir (`estallido_estrellas`), sombrero que cae, destellos junto al nombre y caballito mecedor. Itinerario: moño en cada herradura, que se mecen, y estrella de sheriff arriba de la reata. Cuenta regresiva: banderines en la paleta (rosa, vichy), con moñito y números que saltan al cambiar.
 - Evento `eventos/cumple-madison` (ignorado: fotos reales de una menor; `armar.py` ahí): Madison, viernes 25-dic-2026 13:00, Salón Franco, Ixmiquilpan; sin confirmación (`rsvp_modo off`), solo `/e/cumple-madison`. Itinerario 1:00 ceremonia, 2:00 comida, 4:00 show de payaso.
 - Pendientes: canción (MP3 en el gestor) y dirección exacta del salón (hoy solo «Ixmiquilpan, Hidalgo»).
+
+### 3-dic · Cumple 3 de Carlota (`cumple-carlota`) y plantilla `rodeo`
+
+- Invitación de ejemplo, igual al cumple de Madison (con lo que se le ajustó del 2 al 3 de dic: marfil con franjas de vichy, sobre de cuero, placa con el nombre arriba, reata que reacciona al scroll), con datos ficticios: Carlota, sábado 20-mar-2027 13:00, Rancho Las Margaritas, Tequisquiapan. Lleva 8 secciones y va sin confirmación (`rsvp_modo off`): no tiene enlaces personales y se comparte solo `/e/cumple-carlota`.
+- La arma `deploy/bodas-ejemplo/armar.py` (`RODEO`, `install` con la lista de invitados vacía). Las fotos son CC0 y sin rostros, de rawpixel, Flickr, Wikimedia Commons y StockSnap, en `media-rodeo/` (créditos en `CREDITOS-rodeo.md`). Va sin canción.
+- Plantilla `deploy/plantillas/rodeo`: el mismo diseño con textos de ejemplo, sin fotos (la galería queda oculta hasta que se pongan fotos).
+- `sobre-vaquero`: sin foto, el aro de reata del sobre cerrado ya no sale vacío.
+- No se ha subido a Fly. Para subirla: `deploy/subir-evento.sh cumple-carlota --forzar` (es un slug nuevo) y `deploy/plantillas/subir.sh rodeo`.

@@ -1,0 +1,56 @@
+﻿seccion,elemento,campo,valor
+evento,,tipo,cumple
+evento,,tema,rodeo
+evento,,festejada,Nombre
+evento,,festejada_corto,Nombre
+evento,,subtitulo,Cumple 3
+evento,,titulo,Cumple 3 de Nombre
+evento,,inicia,2027-03-20 13:00
+evento,,zona_horaria,America/Mexico_City
+evento,,salon,Nombre del salón
+evento,,salon_ciudad,"Ciudad, Estado"
+evento,,salon_maps,https://maps.google.com/?q=Mexico
+evento,,rsvp_modo,off
+portada,,visible,SI
+portada,,titulo,Acompáñanos a celebrar
+portada,,texto,Te invito a celebrar mi cumpleaños
+portada,,boton,Toca el sobre
+musica,,visible,SI
+musica,,titulo,Nuestra canción
+musica,,texto,Para bailar con Nombre
+fecha,,visible,SI
+fecha,,titulo,Guarda la fecha
+fecha,,boton,Guardar la fecha
+fecha,,cuenta,NO
+ubicacion,,visible,SI
+ubicacion,,titulo,¿Dónde?
+ubicacion,,boton,Ver ubicación
+ubicacion,,calendario,SI
+ubicacion,1,tipo,recepcion
+ubicacion,1,etiqueta,Te esperamos en
+ubicacion,1,lugar,Nombre del salón
+ubicacion,1,hora,13:00
+ubicacion,1,direccion,"Calle y número, Ciudad, Estado"
+ubicacion,1,maps,https://maps.google.com/?q=Mexico
+itinerario,,visible,SI
+itinerario,,titulo,Itinerario
+itinerario,,en_vivo,SI
+itinerario,1,hora,13:00
+itinerario,1,actividad,Bienvenida
+itinerario,2,hora,14:00
+itinerario,2,actividad,Comida
+itinerario,3,hora,16:00
+itinerario,3,actividad,Paseo en pony
+itinerario,4,hora,17:00
+itinerario,4,actividad,Pastel
+vestimenta,,visible,SI
+vestimenta,,titulo,Código de vestimenta
+vestimenta,,subtitulo,¡Saca tu sombrero y tus botas!
+vestimenta,,texto,"Ven con tu mejor look de rodeo: sombreros, botas y mucho rosa."
+vestimenta,,colores,#F9D6E0 #E68AA5 #FBE3EA #B9764F
+galeria,,visible,NO
+galeria,,titulo,Mi pequeño rodeo
+galeria,,subtitulo,Nombre
+cuenta_regresiva,,visible,SI
+cuenta_regresiva,,titulo,Faltan
+cuenta_regresiva,,texto,para el cumple de Nombre

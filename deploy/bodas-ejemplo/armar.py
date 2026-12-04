@@ -1344,6 +1344,82 @@ VINO = [
 ]
 
 
+# Cumple 3 de Carlota (tema `rodeo`): el mismo diseño del cumple de Madison con datos
+# ficticios y fotos libres sin rostros (media-rodeo/, CREDITOS-rodeo.md). Formato corto y sin
+# confirmación (rsvp_modo off): se comparte solo /e/cumple-carlota.
+RODEO = [
+    ('evento', 'tipo', 'cumple'),
+    ('evento', 'tema', 'rodeo'),
+    ('evento', 'festejada', 'Carlota'),
+    ('evento', 'festejada_corto', 'Carlota'),
+    ('evento', 'subtitulo', 'Cumple 3'),
+    ('evento', 'titulo', 'Cumple 3 de Carlota'),
+    ('evento', 'inicia', '2027-03-20 13:00'),
+    ('evento', 'zona_horaria', 'America/Mexico_City'),
+    ('evento', 'salon', 'Rancho Las Margaritas'),
+    ('evento', 'salon_ciudad', 'Tequisquiapan, Querétaro'),
+    ('evento', 'salon_maps', 'https://maps.google.com/?q=Tequisquiapan,+Quer%C3%A9taro'),
+    ('evento', 'rsvp_modo', 'off'),
+
+    ('portada', 'visible', 'SI'),
+    ('portada', 'titulo', 'Acompáñanos a celebrar'),
+    ('portada', 'texto', 'Te invito a celebrar mi cumpleaños'),
+    ('portada', 'boton', 'Toca el sobre'),
+    ('portada', 'imagen', 'vaqueritas.webp'),
+    ('portada', 'imagen_foto_abierta', 'vaquerita-rodeo.webp'),
+
+    ('musica', 'visible', 'SI'),
+    ('musica', 'titulo', 'Nuestra canción'),
+    ('musica', 'texto', 'Para bailar con Carlota'),
+
+    ('fecha', 'visible', 'SI'),
+    ('fecha', 'titulo', 'Guarda la fecha'),
+    ('fecha', 'boton', 'Guardar la fecha'),
+    ('fecha', 'cuenta', 'NO'),
+
+    ('ubicacion', 'visible', 'SI'),
+    ('ubicacion', 'titulo', '¿Dónde?'),
+    ('ubicacion', 'boton', 'Ver ubicación'),
+    ('ubicacion', 'calendario', 'SI'),
+    ('ubicacion', 1, 'tipo', 'recepcion'),
+    ('ubicacion', 1, 'etiqueta', 'Te esperamos en'),
+    ('ubicacion', 1, 'lugar', 'Rancho Las Margaritas'),
+    ('ubicacion', 1, 'hora', '13:00'),
+    ('ubicacion', 1, 'direccion', 'Camino a la Presa 12, Tequisquiapan, Querétaro'),
+    ('ubicacion', 1, 'maps', 'https://maps.google.com/?q=Tequisquiapan,+Quer%C3%A9taro'),
+
+    ('itinerario', 'visible', 'SI'),
+    ('itinerario', 'titulo', 'Itinerario'),
+    ('itinerario', 'en_vivo', 'SI'),
+    ('itinerario', 1, 'hora', '13:00'),
+    ('itinerario', 1, 'actividad', 'Bienvenida'),
+    ('itinerario', 2, 'hora', '14:00'),
+    ('itinerario', 2, 'actividad', 'Comida'),
+    ('itinerario', 3, 'hora', '16:00'),
+    ('itinerario', 3, 'actividad', 'Paseo en pony'),
+    ('itinerario', 4, 'hora', '17:00'),
+    ('itinerario', 4, 'actividad', 'Pastel'),
+
+    ('vestimenta', 'visible', 'SI'),
+    ('vestimenta', 'titulo', 'Código de vestimenta'),
+    ('vestimenta', 'subtitulo', '¡Saca tu sombrero y tus botas!'),
+    ('vestimenta', 'texto', 'Ven con tu mejor look de rodeo: sombreros, botas y mucho rosa.'),
+    ('vestimenta', 'colores', '#F9D6E0 #E68AA5 #FBE3EA #B9764F'),
+
+    ('galeria', 'visible', 'SI'),
+    ('galeria', 'titulo', 'Mi pequeño rodeo'),
+    ('galeria', 'subtitulo', 'Carlota'),
+    ('galeria', 1, 'foto', 'botas.webp'),
+    ('galeria', 2, 'foto', 'pony.webp'),
+    ('galeria', 3, 'foto', 'pastel.webp'),
+    ('galeria', 4, 'foto', 'globo.webp'),
+
+    ('cuenta_regresiva', 'visible', 'SI'),
+    ('cuenta_regresiva', 'titulo', 'Faltan'),
+    ('cuenta_regresiva', 'texto', 'para el cumple de Carlota'),
+]
+
+
 # Deseos del muro de baby-shower-emilia: (id del enlace, nombre, mensaje); invitados ficticios.
 ARRULLO_DESEOS = [
     ('1', 'Familia Soto', 'Bienvenida, pequeña Emilia. Ya tienes una casa llena de amor.'),
@@ -1367,5 +1443,6 @@ if __name__ == '__main__':
             [('Familia Méndez Ruiz', 4), ('Sofía Herrera', 2)], 'media-seda', 'CREDITOS-seda.md')
     install('xv-bianca', VINO,
             [('Familia Morales Ortega', 4), ('Sofía Herrera', 2)], 'media-vino', 'CREDITOS-vino.md')
+    install('cumple-carlota', RODEO, [], 'media-rodeo', 'CREDITOS-rodeo.md')
     if '--sin-miniaturas' not in sys.argv:
         print('Si agregas fotos nuevas: docker compose exec -T api php artisan media:miniaturas <slug>')

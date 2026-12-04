@@ -207,8 +207,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
             animationDelay: motionTime(t.d),
           }"
         />
-        <figure class="hr__polaroid hr__polaroid--closed">
-          <img v-if="photo" :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
+        <figure v-if="photo" class="hr__polaroid hr__polaroid--closed">
+          <img :src="photo" alt="" class="hr__photo fx-photo" decoding="async" />
         </figure>
       </div>
       <p class="hr__tap" data-text="button">{{ button }}</p>
