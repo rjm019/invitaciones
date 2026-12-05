@@ -173,6 +173,8 @@
       window.scrollTo(0, 0);
     };
 
+    this.mesas.alAgregarMesa = function () { self.invitados.agregarMesa(); };
+
     this.notas.alIrAInvitado = function (id) {
       var g = self.lista.obtener(id);
       if (!g) return;

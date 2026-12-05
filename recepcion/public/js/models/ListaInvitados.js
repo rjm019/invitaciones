@@ -114,6 +114,28 @@
     return true;
   };
 
+  // Pasa a alguien a otra mesa: usa un lugar disponible de esa mesa o, si no
+  // hay, agrega una silla extra. Devuelve el lugar que ocupó, o null.
+  ListaInvitados.prototype.moverAMesa = function (id, mesa, hostess) {
+    var origen = this.obtener(id);
+    if (!origen || origen.libre || Number(mesa) === origen.mesa) return null;
+    var destino = this.invitados.filter(function (g) {
+      return g.libre && g.mesa === Number(mesa);
+    })[0] || this.agregarLugar(mesa, hostess);
+    if (!destino || !this.mover(id, destino.id, hostess)) return null;
+    return destino;
+  };
+
+  // Mesa nueva: no existe sin lugares, así que se crean `lugares` sillas
+  // disponibles (extra) en ese número. Devuelve false si la mesa ya existe.
+  ListaInvitados.prototype.agregarMesa = function (numero, lugares, hostess) {
+    numero = Number(numero); lugares = Number(lugares);
+    if (!isFinite(numero) || numero < 0 || !(lugares >= 1) || lugares > 50) return false;
+    if (this.numerosDeMesa().indexOf(numero) !== -1) return false;
+    for (var i = 0; i < lugares; i++) this.agregarLugar(numero, hostess);
+    return true;
+  };
+
   // Silla extra: un lugar que no venía en el layout, porque la mesa recibió más
   // gente de la planeada. Nace disponible y marcado como extra, para poder ver
   // de un vistazo cuánto creció cada mesa durante el evento.

@@ -127,15 +127,8 @@
     var lista = this.lista;
     var esc = raiz.ListaView.esc;
 
-    // Solo quien falta por llegar; con buscador porque la lista es larga.
-    var candidatos = lista.candidatosAMover(g ? g.id : null);
-    var filasCandidatos = candidatos.map(function (o) {
-      return '<label class="cand" data-busca="' + esc(normaliza(o.nombre + ' mesa ' + o.mesa)) + '">' +
-               '<input type="radio" name="lg-origen" value="' + o.id + '"' +
-                 ' data-nombre="' + esc(o.nombre) + '" data-mesa="' + o.mesa + '">' +
-               '<span><b>' + esc(o.nombre) + '</b><i>Mesa ' + o.mesa + '</i></span>' +
-             '</label>';
-    }).join('');
+    // Mover de mesa solo aplica a quien ocupa el lugar y aún no llega.
+    var puedeMover = !!g && !g.libre && !g.llego;
 
     var catActual = g ? g.categoria : lista.categoriaPorDefecto();
     var categorias = lista.categorias.map(function (c) {
@@ -167,14 +160,12 @@
           '<select id="lg-categoria">' + categorias + '</select>' +
         '</div>' +
 
-        (candidatos.length
-          ? opcion('mover', 'Se cambia alguien que aún no llega',
-                   'Su lugar anterior queda disponible') +
+        (puedeMover
+          ? opcion('mover', 'Pasarlo a otra mesa',
+                   'Su lugar aquí queda disponible') +
             '<div class="campo" data-de="mover" hidden>' +
-              '<input type="search" id="lg-buscar" autocomplete="off" autocapitalize="off"' +
-                ' spellcheck="false" placeholder="Buscar por nombre o mesa…">' +
-              '<div class="candidatos">' + filasCandidatos + '</div>' +
-              '<p class="cand-pie" id="lg-pie"></p>' +
+              '<input type="number" id="lg-mesa" min="0" inputmode="numeric"' +
+                ' placeholder="Número de mesa">' +
             '</div>'
           : '') +
 
@@ -209,55 +200,12 @@
           Array.prototype.forEach.call(campos, function (c) {
             c.hidden = (c.dataset.de !== op);
           });
-          if (op === 'mover') document.getElementById('lg-buscar').focus();
+          if (op === 'mover') document.getElementById('lg-mesa').focus();
         }
         Array.prototype.forEach.call(
           document.querySelectorAll('.form-lugar input[name="lg-op"]'),
           function (r) { r.addEventListener('change', refrescar); }
         );
-
-        if (candidatos.length) {
-          var buscar = document.getElementById('lg-buscar');
-          var pie = document.getElementById('lg-pie');
-          var filas = document.querySelectorAll('.form-lugar .cand');
-          var visibles = filas.length;
-
-          // El pie dice a quién elegiste; mientras no elijas, cuántos faltan por llegar.
-          function pintaPie() {
-            var sel = document.querySelector('.form-lugar input[name="lg-origen"]:checked');
-            if (sel) {
-              pie.className = 'cand-pie elegido';
-              pie.textContent = '✓ ' + sel.dataset.nombre + ' · mesa ' + sel.dataset.mesa;
-            } else {
-              pie.className = 'cand-pie';
-              pie.textContent = visibles === filas.length
-                ? filas.length + ' por llegar'
-                : visibles + ' de ' + filas.length + ' por llegar';
-            }
-          }
-
-          buscar.addEventListener('input', function () {
-            var partes = normaliza(buscar.value).split(/\s+/).filter(Boolean);
-            visibles = 0;
-            Array.prototype.forEach.call(filas, function (f) {
-              var ok = partes.every(function (p) { return f.dataset.busca.indexOf(p) !== -1; });
-              f.hidden = !ok;
-              if (ok) visibles++;
-            });
-            pintaPie();
-          });
-
-          Array.prototype.forEach.call(filas, function (f) {
-            f.addEventListener('change', function () {
-              // resaltar la elegida por JS: :has() no existe en navegadores viejos
-              Array.prototype.forEach.call(filas, function (x) {
-                x.classList.toggle('elegida', x.querySelector('input').checked);
-              });
-              pintaPie();
-            });
-          });
-          pintaPie();
-        }
 
         refrescar();
         document.getElementById('lg-nombre').focus();
@@ -274,12 +222,13 @@
             return false;
           }
         } else if (op === 'mover') {
-          var sel = document.querySelector('.form-lugar input[name="lg-origen"]:checked');
-          if (!sel) {
-            Swal.showValidationMessage('Elige a quién mover a este lugar');
+          var destino = document.getElementById('lg-mesa').value.trim();
+          datos.mesa = Number(destino);
+          if (destino === '' || !isFinite(datos.mesa) || datos.mesa < 0 || datos.mesa === g.mesa ||
+              lista.numerosDeMesa().indexOf(datos.mesa) === -1) {
+            Swal.showValidationMessage('Escribe una mesa distinta que exista');
             return false;
           }
-          datos.origen = Number(sel.value);
         }
 
         if (document.getElementById('lg-clave').value !== self.clave()) {
@@ -314,13 +263,13 @@
         aviso = v.nombre + ' queda en la mesa ' + mesaDestino + extra +
                 (eraLibre ? '' : ', en lugar de ' + quienEra);
       } else if (v.op === 'mover') {
-        var origen = lista.obtener(v.origen);
-        var mesaAnterior = origen ? origen.mesa : null;
-        var nombre = origen ? origen.nombre : '';
-        if (!lista.mover(v.origen, id, self.hostess())) return;
-        aviso = nombre + ' pasa a la mesa ' + mesaDestino + extra +
-                (mesaAnterior === null ? '' : '; su lugar en la mesa ' + mesaAnterior +
-                 ' queda disponible');
+        var nombre = g.nombre;
+        var mesaAnterior = g.mesa;
+        var nuevo = lista.moverAMesa(id, v.mesa, self.hostess());
+        if (!nuevo) return;
+        aviso = nombre + ' pasa a la mesa ' + v.mesa +
+                (nuevo.extra ? ' (silla extra +1)' : '') +
+                '; su lugar en la mesa ' + mesaAnterior + ' queda disponible';
       } else if (esNuevo) {
         aviso = 'La mesa ' + mesaDestino + ' tiene un lugar disponible más (silla extra +1)';
       } else {
@@ -330,6 +279,65 @@
 
       self.almacen.guardarEstado(lista);
       Swal.fire({ icon: 'success', title: 'Listo', text: aviso, timer: 2600, timerProgressBar: true });
+    });
+  };
+
+  // Mesa nueva con N lugares disponibles; pide el código de autorización.
+  InvitadosController.prototype.agregarMesa = function () {
+    var self = this;
+    var lista = this.lista;
+    var numeros = lista.numerosDeMesa();
+    var siguiente = numeros.length ? numeros[numeros.length - 1] + 1 : 1;
+
+    Swal.fire({
+      title: 'Agregar mesa',
+      html:
+        '<div class="form-lugar">' +
+          '<label class="campo-clave">Número de mesa' +
+            '<input type="number" id="am-mesa" min="0" inputmode="numeric" value="' + siguiente + '">' +
+          '</label>' +
+          '<label class="campo-clave">Lugares' +
+            '<input type="number" id="am-lugares" min="1" max="50" inputmode="numeric" value="10">' +
+          '</label>' +
+          '<label class="campo-clave">Código de autorización' +
+            '<input type="password" id="am-clave" inputmode="numeric" autocomplete="off" placeholder="····">' +
+          '</label>' +
+        '</div>',
+      width: 380,
+      focusConfirm: false,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonText: 'Agregar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#8a6d3b',
+      cancelButtonColor: '#8a8177',
+      preConfirm: function () {
+        var mesa = Number(document.getElementById('am-mesa').value);
+        var lugares = Number(document.getElementById('am-lugares').value);
+        if (!isFinite(mesa) || mesa < 0 || document.getElementById('am-mesa').value.trim() === '') {
+          Swal.showValidationMessage('Escribe el número de mesa');
+          return false;
+        }
+        if (lista.numerosDeMesa().indexOf(mesa) !== -1) {
+          Swal.showValidationMessage('La mesa ' + mesa + ' ya existe');
+          return false;
+        }
+        if (!(lugares >= 1 && lugares <= 50)) {
+          Swal.showValidationMessage('Los lugares van de 1 a 50');
+          return false;
+        }
+        if (document.getElementById('am-clave').value !== self.clave()) {
+          Swal.showValidationMessage('Código de autorización incorrecto');
+          return false;
+        }
+        return { mesa: mesa, lugares: lugares };
+      }
+    }).then(function (r) {
+      if (!r.isConfirmed || !r.value) return;
+      if (!lista.agregarMesa(r.value.mesa, r.value.lugares, self.hostess())) return;
+      self.almacen.guardarEstado(lista);
+      Swal.fire({ icon: 'success', title: 'Listo', timer: 2200, timerProgressBar: true,
+        text: 'Mesa ' + r.value.mesa + ' con ' + r.value.lugares + ' lugares disponibles' });
     });
   };
 

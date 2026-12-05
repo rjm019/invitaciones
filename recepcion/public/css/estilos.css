@@ -215,27 +215,7 @@ li.libre .nombre{color:var(--sutil); font-style:italic}
 .form-lugar .opcion b{display:block; font-weight:600; font-size:15px}
 .form-lugar .opcion i{display:block; font-style:normal; font-size:13px; color:var(--sutil)}
 .form-lugar .campo{display:grid; gap:8px; margin:0 0 6px 27px}
-/* lista buscable de a quién mover: solo los que faltan por llegar */
-.form-lugar .candidatos{
-  max-height:206px; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  border:1px solid var(--linea); border-radius:9px; background:var(--card);
-}
-.form-lugar .cand{
-  display:flex; align-items:center; gap:9px; padding:9px 11px; cursor:pointer;
-  border-bottom:1px solid var(--linea);
-}
-.form-lugar .cand:last-child{border-bottom:0}
-.form-lugar .cand input{flex:0 0 auto; width:17px; height:17px; accent-color:var(--acento)}
-.form-lugar .cand b{display:block; font-weight:600; font-size:15px}
-.form-lugar .cand i{display:block; font-style:normal; font-size:12px; color:var(--sutil)}
-.form-lugar .cand.elegida{background:var(--acento-suave)}
-.form-lugar .cand-pie{margin:6px 2px 0; font-size:12px; color:var(--sutil)}
-.form-lugar .cand-pie.elegido{color:var(--ok); font-weight:700}
-.form-lugar input[type=search]{
-  width:100%; font:inherit; color:var(--ink); background:var(--card);
-  border:1px solid var(--linea); border-radius:9px; padding:10px 11px;
-  -webkit-appearance:none; appearance:none;
-}
+.form-lugar input[type=number],
 .form-lugar input[type=text], .form-lugar input[type=password], .form-lugar select{
   width:100%; font:inherit; color:var(--ink); background:var(--card);
   border:1px solid var(--linea); border-radius:9px; padding:10px 11px;

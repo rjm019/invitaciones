@@ -8,11 +8,16 @@
     this.lista = lista;
     this.vista = vista;
     this.alVerMesa = null;
+    this.alAgregarMesa = null;
 
     var self = this;
 
     vista.alVerMesa = function (mesa) {
       if (self.alVerMesa) self.alVerMesa(mesa);
+    };
+
+    vista.alAgregarMesa = function () {
+      if (self.alAgregarMesa) self.alAgregarMesa();
     };
 
     vista.alCambiarControles = function () {

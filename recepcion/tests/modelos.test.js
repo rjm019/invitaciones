@@ -244,3 +244,26 @@ d.limpiarFiltros();
 
 console.log('\n' + (fallos ? '✗ ' + fallos + ' prueba(s) fallando\n' : '✓ Todas las pruebas pasaron\n'));
 process.exit(fallos ? 1 : 0);
+
+// ---------- pasar a otra mesa (moverAMesa) ----------
+(function () {
+  var t = s.invitados.filter(function (g) { return g.mesa === 5 && !g.libre && !g.llego; })[0];
+  var nombre = t.nombre;
+  var extrasAntes = s.lugaresExtra();
+  var libreEn7 = s.invitados.filter(function (g) { return g.mesa === 7 && g.libre; })[0];
+  var nuevo = s.moverAMesa(t.id, 7, 'Sofía');
+  verifica('moverAMesa devuelve el lugar ocupado en la mesa destino', [nuevo.mesa, nuevo.nombre], [7, nombre]);
+  verifica('usa un lugar libre si lo hay, si no crea silla extra',
+    libreEn7 ? s.lugaresExtra() : s.lugaresExtra() - 1, extrasAntes);
+  verifica('su lugar anterior queda libre', t.libre, true);
+  verifica('misma mesa no se mueve', s.moverAMesa(nuevo.id, 7, 'Sofía'), null);
+})();
+
+// ---------- agregar mesa ----------
+(function () {
+  var antes = s.numerosDeMesa().length, lugaresAntes = s.lugaresLibres();
+  verifica('mesa existente se rechaza', s.agregarMesa(1, 4, 'Sofía'), false);
+  verifica('mesa nueva se crea', s.agregarMesa(99, 4, 'Sofía'), true);
+  verifica('queda una mesa más con 4 lugares libres',
+    [s.numerosDeMesa().length, s.mesa(99).total, s.lugaresLibres() - lugaresAntes], [antes + 1, 4, 4]);
+})();

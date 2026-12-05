@@ -9,6 +9,7 @@
     this.orden = 'numero';   // numero | avance
     this.filtro = 'todas';   // todas | completas | pendientes
     this.alVerMesa = null;
+    this.alAgregarMesa = null;
     this.alCambiarControles = null;
     this.conectar();
   }
@@ -16,6 +17,10 @@
   MesasView.prototype.conectar = function () {
     var self = this;
     this.el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-accion="agregar-mesa"]')) {
+        if (self.alAgregarMesa) self.alAgregarMesa();
+        return;
+      }
       var ctrl = e.target.closest('[data-control]');
       if (ctrl) {
         self[ctrl.dataset.control] = ctrl.dataset.valor;
@@ -65,6 +70,7 @@
         this.botones('filtro', this.filtro, [
           { v: 'todas', t: 'Todas' }, { v: 'completas', t: 'Completas' }, { v: 'pendientes', t: 'Pendientes' }
         ]) +
+        '<button class="pill" data-accion="agregar-mesa">+ Agregar mesa</button>' +
       '</div>';
 
     if (!visibles.length) {
