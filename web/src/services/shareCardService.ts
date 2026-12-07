@@ -1107,14 +1107,16 @@ function drawMedallion(
 }
 
 /**
- * El texto que acompaña al PDF, sin el enlace (va oculto en la invitación): "¡Hola,
- * Familia Pérez! Te compartimos tu invitación (2 pases)".
+ * El texto que acompaña al PDF: "¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)"
+ * y, en una línea aparte y discreta, el enlace por si el PDF no abre en su teléfono (hay
+ * Android y iOS con visores que no siguen el enlace oculto).
  */
 export function shareMessage(invitation: Pick<PanelInvitation, 'message' | 'url'>): string {
-  return invitation.message
+  const text = invitation.message
     .replace(invitation.url, '')
     .replace(/[\s:·,-]+$/u, '')
     .trim()
+  return `${text}\n\nSi no abre el archivo, entra aquí: ${invitation.url}`
 }
 
 /**

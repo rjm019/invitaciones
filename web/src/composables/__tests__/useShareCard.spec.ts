@@ -21,7 +21,8 @@ const card = {
   previewUrl: 'blob:vista',
   pdfUrl: 'blob:pdf',
 }
-const text = '¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)'
+const text =
+  '¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)\n\nSi no abre el archivo, entra aquí: https://x.dev/i/Abc'
 
 function setup() {
   let api!: ReturnType<typeof useShareCard>

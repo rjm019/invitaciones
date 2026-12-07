@@ -483,9 +483,11 @@ describe('shareCardService', () => {
         url,
         message: `¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases): ${url}`,
       }),
-    ).toBe('¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)')
+    ).toBe(
+      `¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)\n\nSi no abre el archivo, entra aquí: ${url}`,
+    )
     expect(shareMessage({ url, message: `Tu invitación: ${url} ¡te esperamos!` })).toBe(
-      'Tu invitación:  ¡te esperamos!',
+      `Tu invitación:  ¡te esperamos!\n\nSi no abre el archivo, entra aquí: ${url}`,
     )
   })
 })
