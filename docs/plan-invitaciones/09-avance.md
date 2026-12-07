@@ -884,6 +884,6 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Evento `cumple-violeta` (ignorado; `eventos/cumple-violeta/armar.py`): sábado 19-dic-2026, 11:30–17:30, con panel y confirmación, dos avisos al abrir (el mensaje de la mamá no cabe en uno de 160) y el mensaje completo en una sección. Sin itinerario. Plantilla `deploy/plantillas/alberca`.
 - En `main` y en Fly (el evento se subió completo por ser un slug nuevo, sin enlaces de prueba). Faltan lugar, fecha límite real y canción (preguntas 90–93).
 
-## Sobre y detalles de playa del tema `alberca` (7-dic; en local)
+## Sobre y detalles de playa del tema `alberca` (7-dic; en Fly, release v72)
 
 Portada `sobre-alberca` (7-dic): sobre apaisado con la fiesta impresa en la solapa, sello de lacre con la inicial y la foto asomando, sobre mármol; al abrir entra `flotador` con detalles de playa. Efectos nuevos `calcomanias_playa` (`beach-stickers`), `sol_playa` (`beach-sun`) y `convertible`; diez dibujos propios en `_shared/assets` (sin marcas).
