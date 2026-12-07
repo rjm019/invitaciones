@@ -1108,15 +1108,15 @@ function drawMedallion(
 
 /**
  * El texto que acompaña al PDF: "¡Hola, Familia Pérez! Te compartimos tu invitación (2 pases)"
- * y, en una línea aparte y discreta, el enlace por si el PDF no abre en su teléfono (hay
- * Android y iOS con visores que no siguen el enlace oculto).
+ * y, debajo, el recordatorio de confirmar con el enlace suelto en su línea (por si el PDF no
+ * abre en su teléfono: hay Android y iOS con visores que no siguen el enlace oculto).
  */
 export function shareMessage(invitation: Pick<PanelInvitation, 'message' | 'url'>): string {
   const text = invitation.message
     .replace(invitation.url, '')
     .replace(/[\s:·,-]+$/u, '')
     .trim()
-  return `${text}\n\nSi no abre el archivo, entra aquí: ${invitation.url}`
+  return `${text}\n\nNo olvides confirmar tu asistencia 🤍\n${invitation.url}`
 }
 
 /**
