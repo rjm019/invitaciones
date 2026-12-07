@@ -57,9 +57,6 @@
   inset: auto 0 0;
   min-height: 5.2rem;
 }
-.fx-pool-strip > .section__content {
-  padding-bottom: 6.2rem;
-}
 
 /* reflejo_agua (water-light): la red de luz del agua, muy tenue, deslizándose. */
 .fab-water {
@@ -80,9 +77,120 @@
   }
 }
 
+/* calcomanias_playa (beach-stickers): en las esquinas, medio fuera para no pisar el texto. */
+.fab-sticker {
+  position: absolute;
+  width: clamp(2.6rem, 13cqi, 4.4rem);
+  height: auto;
+  max-height: 4rem;
+  object-fit: contain;
+  animation: fab-sticker calc(4s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+/* El contenido deja libres las franjas de arriba y abajo, donde van las calcomanías. */
+.fx-beach-stickers > .section__content {
+  padding-block: 4.2rem;
+}
+.fx-beach-sun > .fab .fab-sticker--tr,
+.fx-beach-sun > .ambience .fab-sticker--tr {
+  top: 30%;
+}
+.fab-sticker--tl {
+  left: 0.2rem;
+  top: 2%;
+}
+.fab-sticker--tr {
+  right: 0.2rem;
+  top: 6%;
+}
+.fab-sticker--bl {
+  left: 0.3rem;
+  bottom: 5%;
+}
+.fab-sticker--br {
+  right: 0.3rem;
+  bottom: 2%;
+}
+.fx-pool-strip > .fab .fab-sticker--bl,
+.fx-pool-strip > .fab .fab-sticker--br,
+.fx-pool-strip > .ambience .fab-sticker--bl,
+.fx-pool-strip > .ambience .fab-sticker--br {
+  bottom: 5.6rem;
+}
+@keyframes fab-sticker {
+  from {
+    translate: 0 0;
+    rotate: -8deg;
+  }
+  to {
+    translate: 0 -0.4rem;
+    rotate: 7deg;
+  }
+}
+
+/* sol_playa (beach-sun): asoma en la esquina y gira despacio. */
+.fab-sun {
+  position: absolute;
+  right: -2.4rem;
+  top: -2.4rem;
+  width: clamp(6rem, 30cqi, 9rem);
+  animation: fab-sun calc(40s * var(--motion-scale)) linear infinite;
+}
+@keyframes fab-sun {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* convertible: cruza al pie; el contenido le deja su alto. */
+.fab-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4.4rem;
+  animation: fab-drive calc(12s * var(--motion-scale)) linear infinite;
+}
+.fab-car {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  width: clamp(6rem, 30cqi, 9rem);
+}
+.fx-pool-strip > .section__content {
+  padding-bottom: 6.2rem;
+}
+.fx-pool-strip.fx-convertible > .section__content {
+  padding-bottom: 8rem;
+}
+.fx-convertible > .section__content {
+  padding-bottom: 5.6rem;
+}
+.fx-pool-strip > .fab .fab-road,
+.fx-pool-strip > .ambience .fab-road {
+  bottom: 2.6rem;
+}
+.fx-convertible.fx-beach-stickers > .section__content {
+  padding-bottom: 5.6rem;
+}
+.fx-pool-strip.fx-beach-stickers > .section__content {
+  padding-bottom: 6.2rem;
+}
+@keyframes fab-drive {
+  from {
+    translate: -34% 0;
+  }
+  to {
+    translate: 104% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fab-palm,
-  .fab-water {
+  .fab-water,
+  .fab-sticker,
+  .fab-sun {
     animation: none;
+  }
+  .fab-road {
+    animation: none;
+    translate: 60% 0;
   }
 }

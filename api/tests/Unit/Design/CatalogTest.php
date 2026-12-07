@@ -29,7 +29,7 @@ class CatalogTest extends TestCase
         'garland', 'stork-flight', 'baby-icons', 'baby-strip',
         'shooting-stars', 'star-burst', 'metal-glint', 'seal-stamp', 'crown-drop', 'slide-alternate', 'drop-in', 'star-pop',
         'rodeo-icons', 'rodeo-strip', 'pennants', 'rocking-horse',
-        'palm-trees', 'pool-strip', 'water-light', 'pool-icons',
+        'palm-trees', 'pool-strip', 'water-light', 'pool-icons', 'beach-stickers', 'beach-sun', 'convertible',
     ];
 
     public function test_every_effect_maps_to_an_effect_the_web_paints(): void

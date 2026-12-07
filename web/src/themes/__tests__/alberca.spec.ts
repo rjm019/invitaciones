@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { sectionVariants, skinVariants } from '@/components/sectionVariants'
+import { beachStickers } from '@/services/effectsService'
 import { listThemes, loadTheme, themeAssets } from '../index'
 
 describe('tema alberca', () => {
@@ -31,8 +32,25 @@ describe('tema alberca', () => {
       'lentes-corazon.svg',
       'chancla.svg',
       'traje-bano.svg',
+      'convertible.svg',
+      'tabla-surf.svg',
+      'sombrilla.svg',
+      'sol-playa.svg',
+      'concha.svg',
+      'estrella-mar.svg',
+      'coco-bebida.svg',
+      'helado.svg',
+      'patin.svg',
+      'bolsa-playa.svg',
     ]) {
       expect(assets[file], file).toBeTruthy()
     }
+  })
+
+  it('cada sección lleva una calcomanía distinta en cada esquina', () => {
+    const stickers = beachStickers('galeria')
+    expect(stickers.map((s) => s.corner)).toEqual(['tl', 'tr', 'bl', 'br'])
+    expect(new Set(stickers.map((s) => s.name)).size).toBe(4)
+    expect(beachStickers('galeria')).toEqual(stickers)
   })
 })

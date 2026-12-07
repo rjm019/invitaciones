@@ -23,6 +23,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     lazo: () => import('./sections/variants/HeroBow.vue'),
     'sobre-vaquero': () => import('./sections/variants/HeroRodeoEnvelope.vue'),
     flotador: () => import('./sections/variants/HeroPoolFloat.vue'),
+    'sobre-alberca': () => import('./sections/variants/HeroPoolEnvelope.vue'),
   },
   'music-player': {
     vinilo: () => import('./sections/variants/MusicVinyl.vue'),

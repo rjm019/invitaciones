@@ -580,6 +580,9 @@ export const FABRIC_EFFECTS = [
   'pool-strip',
   'water-light',
   'pool-icons',
+  'beach-stickers',
+  'beach-sun',
+  'convertible',
 ] as const
 
 export interface LaceDoily {
@@ -1155,6 +1158,31 @@ export const POOL_ICONS = [
   'traje-bano',
   'lazo-rosa',
 ] as const
+
+/** Calcomanías de playa de `beach-stickers`. */
+export const BEACH_ICONS = [
+  'concha',
+  'estrella-mar',
+  'coco-bebida',
+  'helado',
+  'patin',
+  'bolsa-playa',
+  'tabla-surf',
+  'sombrilla',
+] as const
+
+/**
+ * Cuatro calcomanías por sección, dos arriba y dos abajo, pegadas a las orillas; cada sección
+ * empieza en otro dibujo para que no se repitan seguidas.
+ */
+export function beachStickers(seed: string) {
+  const start = [...seed].reduce((sum, c) => sum + c.charCodeAt(0), 0)
+  return (['tl', 'tr', 'bl', 'br'] as const).map((corner, i) => ({
+    corner,
+    name: BEACH_ICONS[(start + i * 3) % BEACH_ICONS.length]!,
+    delay: -i * 1.1,
+  }))
+}
 
 /** Los dibujos que dan un saltito en la repisa (los demás se mecen). */
 const HOPPERS = new Set(['patito', 'sonaja', 'cubo', 'herradura-rosa', 'estrella-sheriff'])

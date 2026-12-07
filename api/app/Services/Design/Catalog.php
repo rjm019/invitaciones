@@ -177,6 +177,9 @@ final class Catalog
         'franja_alberca' => ['effect' => 'pool-strip', 'label' => 'Alberca al pie', 'help' => 'Una franja de alberca al pie de la sección, con la pelota de playa y el flamenco inflable flotando.'],
         'reflejo_agua' => ['effect' => 'water-light', 'label' => 'Reflejo de agua', 'help' => 'La red de luz del agua, muy tenue, se desliza detrás del contenido.'],
         'iconos_alberca' => ['effect' => 'pool-icons', 'label' => 'Cosas de alberca a los lados', 'help' => 'Dona inflable, lentes de corazón, chancla, pelota, traje de baño y moño, chicos, a los costados.'],
+        'calcomanias_playa' => ['effect' => 'beach-stickers', 'label' => 'Calcomanías de playa', 'help' => 'Conchas, estrella de mar, helado, patín, tabla de surf, sombrilla y bolsa en las esquinas.'],
+        'sol_playa' => ['effect' => 'beach-sun', 'label' => 'Sol de playa', 'help' => 'Un sol con carita asoma girando en la esquina de arriba.'],
+        'convertible' => ['effect' => 'convertible', 'label' => 'Convertible rosa', 'help' => 'Un convertible rosa cruza al pie de la sección.'],
         'estrellas_estallan' => ['effect' => 'star-pop', 'label' => 'Estrellas que estallan al encenderse', 'help' => 'En el itinerario de constelación, cada estrella suelta chispas cuando se enciende.'],
     ];
 
@@ -673,6 +676,7 @@ final class Catalog
                     ['value' => 'lazo', 'label' => 'Medallón amarrado con un moño'],
                     ['value' => 'sobre-vaquero', 'label' => 'Sobre rosa con foto y sombrero'],
                     ['value' => 'flotador', 'label' => 'Pool party: palmeras y alberca con flamenco'],
+                    ['value' => 'sobre-alberca', 'label' => 'Pool party: sobre con alberca, sello y foto'],
                 ]],
                 ['key' => 'costura', 'label' => 'Costura del sobre', 'input' => 'select', 'help' => 'La usa "Sobre con forro". Sin elegir: lo que ponga el tema.', 'options' => [
                     ['value' => 'puntos', 'label' => 'Puntitos dorados'],

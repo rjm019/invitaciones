@@ -17,13 +17,14 @@ import type { ResolvedSection } from '@/types/event'
  * corazón. Con "menos movimiento" (o en la vista previa) ya aparece abierta y quieta. Solo
  * transform y opacity. Sirve en cualquier tema.
  */
-const props = defineProps<{ section: ResolvedSection }>()
+// `opened`: llega abierta (la pone `sobre-alberca`); `beach`: más detalles de playa.
+const props = defineProps<{ section: ResolvedSection; opened?: boolean; beach?: boolean }>()
 const { event, resolveAsset } = useEvent()
 const music = useMusic()
 const reduced = useReducedMotion()
 const preview = usePreview()
 
-const open = ref(preview.value ? !!preview.value.envelopeOpen : reduced.value)
+const open = ref(props.opened || (preview.value ? !!preview.value.envelopeOpen : reduced.value))
 useScrollLock(() => !open.value)
 
 const name = computed(
@@ -59,10 +60,22 @@ function enter() {
     @keydown.enter.prevent="enter"
     @keydown.space.prevent="enter"
   >
-    <div class="hp__sky">
+    <div class="hp__sky" :class="{ 'hp__sky--beach': beach }">
       <template v-for="side in ['left', 'right']" :key="side">
         <img :src="art('palmera-clara.svg') ?? ''" alt="" class="hp__palm hp__palm--far" :class="`is-${side}`" />
         <img :src="art('palmera.svg') ?? ''" alt="" class="hp__palm hp__palm--near" :class="`is-${side}`" />
+      </template>
+
+      <template v-if="beach">
+        <img :src="art('sol-playa.svg') ?? ''" alt="" class="hp__deco hp__deco--sun" />
+        <img :src="art('sombrilla.svg') ?? ''" alt="" class="hp__deco hp__deco--umbrella" />
+        <img :src="art('tabla-surf.svg') ?? ''" alt="" class="hp__deco hp__deco--board" />
+        <img :src="art('coco-bebida.svg') ?? ''" alt="" class="hp__deco hp__deco--drink" />
+        <img :src="art('estrella-mar.svg') ?? ''" alt="" class="hp__deco hp__deco--star" />
+        <img :src="art('concha.svg') ?? ''" alt="" class="hp__deco hp__deco--shell" />
+        <span class="hp__road" aria-hidden="true">
+          <img :src="art('convertible.svg') ?? ''" alt="" class="hp__car" />
+        </span>
       </template>
 
       <h1 class="hp__title" data-text="title">{{ title }}</h1>
@@ -108,6 +121,10 @@ function enter() {
   justify-content: center;
   gap: 0.35rem;
   padding: 2.5rem 15% 1.5rem;
+}
+/* El convertible pasa por debajo de la fecha. */
+.hp__sky--beach {
+  padding-bottom: 4.6rem;
 }
 .hp__palm {
   position: absolute;
@@ -228,6 +245,82 @@ function enter() {
   text-transform: none;
   letter-spacing: 0.04em;
 }
+/* Detalles de playa: a las orillas, sin tapar el texto ni la cara. */
+.hp__deco {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  animation: hp-float calc(4.2s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+.hp__deco--sun {
+  right: -1.4rem;
+  top: -1.2rem;
+  width: min(30%, 8.5rem);
+  animation: hp-spin calc(40s * var(--motion-scale)) linear infinite;
+}
+.hp__deco--umbrella {
+  left: -1.6rem;
+  top: 0.4rem;
+  width: min(27%, 8rem);
+}
+.hp__deco--board {
+  left: 1%;
+  top: 40%;
+  width: min(12%, 3.6rem);
+  animation-delay: -1.2s;
+}
+.hp__deco--drink {
+  right: 2%;
+  top: 38%;
+  width: min(15%, 4.4rem);
+  animation-delay: -2.4s;
+}
+.hp__deco--star {
+  left: 4%;
+  top: 66%;
+  width: min(14%, 4rem);
+  animation-delay: -3s;
+}
+.hp__deco--shell {
+  right: 4%;
+  top: 63%;
+  width: min(13%, 3.8rem);
+  animation-delay: -0.6s;
+}
+.hp__road {
+  position: absolute;
+  inset: auto 0 0.2rem;
+  z-index: 2;
+  height: 0;
+  pointer-events: none;
+}
+.hp__road {
+  animation: hp-drive calc(11s * var(--motion-scale)) linear infinite;
+}
+.hp__car {
+  position: absolute;
+  left: 0;
+  bottom: -0.6rem;
+  width: min(30%, 8rem);
+}
+@keyframes hp-drive {
+  from {
+    translate: -34% 0;
+  }
+  to {
+    translate: 104% 0;
+  }
+}
+@keyframes hp-float {
+  from {
+    translate: 0 0;
+    rotate: -6deg;
+  }
+  to {
+    translate: 0 -0.45rem;
+    rotate: 5deg;
+  }
+}
 @keyframes hp-sway {
   from {
     rotate: -2.5deg;
@@ -260,8 +353,13 @@ function enter() {
   .hp__palm,
   .hp__photo,
   .hp__donut,
+  .hp__deco,
   .hp__tap {
     animation: none !important;
+  }
+  .hp__road {
+    animation: none !important;
+    translate: 62% 0;
   }
 }
 </style>

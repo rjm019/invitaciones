@@ -602,3 +602,7 @@ Globales; `alberca` los reparte en su manifest. Solo transform y opacity (y tran
 - **Diseños de sección:** `flotador` (portada), `lentes`, `toalla` (`texto` = horario), `escalerilla`, `traje-bano`, `arco-globos`, `pelotas` y la piel de confirmación `pulsera`.
 - **Imagen para WhatsApp `alberca`** (`tarjeta_diseno`): palmeras, alberca y el QR en un flotador (`drawPoolCard` en `shareCardService.ts`). Leída con jsQR en 30 de 30 enlaces al azar, a tamaño completo y a la mitad.
 - **Dibujos** en `themes/_shared/assets`: `palmera`, `palmera-clara`, `flamenco-inflable`, `pelota-playa`, `escalerilla`, `dona-inflable`, `lentes-corazon`, `chancla`, `traje-bano` (SVG propios).
+
+## Sobre de alberca y playa (7-dic)
+
+Portada `sobre-alberca` (7-dic): sobre apaisado con la fiesta impresa en la solapa, sello de lacre con la inicial y la foto asomando, sobre mármol; al abrir entra `flotador` con detalles de playa. Efectos nuevos `calcomanias_playa` (`beach-stickers`), `sol_playa` (`beach-sun`) y `convertible`; diez dibujos propios en `_shared/assets` (sin marcas).

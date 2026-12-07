@@ -67,6 +67,7 @@ import {
   pennantRow,
   RODEO_ICONS,
   POOL_ICONS,
+  beachStickers,
   musicNotes,
   pearlBeads,
   pearlStrands,
@@ -123,6 +124,9 @@ import type { ResolvedSection } from '@/types/event'
  * - palmeras (palm-trees): palmeras rosas en las dos orillas, meciéndose (pool.css).
  * - franja_alberca (pool-strip): la alberca al pie, con pelota y flamenco (PoolBand).
  * - reflejo_agua (water-light): la red de luz del agua, muy tenue.
+ * - calcomanias_playa (beach-stickers): conchas, helado, patín, tabla… en las cuatro esquinas.
+ * - sol_playa (beach-sun): un sol con carita que asoma girando en la esquina de arriba.
+ * - convertible (convertible): un convertible rosa que cruza al pie de la sección.
  * - iconos_alberca (pool-icons): dona, lentes de corazón, chancla, pelota, traje de baño y moño.
  * - estrellas_fugaces (shooting-stars): cada tanto una estrella cruza en diagonal con su estela
  *   (toma la ranura `estrella`; sin ella, el destello dibujado).
@@ -202,6 +206,15 @@ const poolArt: Record<string, string> = {
   'lazo-rosa': rodeoBow,
 }
 const toyArt = (name: string) => poolArt[name] ?? babyArt[name] ?? rodeoArt[name]
+const beachArt = import.meta.glob<string>(
+  '@/themes/_shared/assets/{concha,estrella-mar,coco-bebida,helado,patin,bolsa-playa,tabla-surf,sombrilla,sol-playa,convertible}.svg',
+  { query: '?url', import: 'default', eager: true },
+)
+const beachUrl = (name: string) =>
+  Object.entries(beachArt).find(([path]) => path.endsWith(`/${name}.svg`))?.[1] ?? ''
+const stickers = computed(() => (has('beach-stickers') ? beachStickers(seed.value) : []))
+const sun = computed(() => has('beach-sun'))
+const car = computed(() => has('convertible'))
 const palms = computed(() => has('palm-trees'))
 const pool = computed(() => has('pool-strip'))
 const water = computed(() => has('water-light'))
@@ -735,6 +748,24 @@ const tileArt = [tile1, tile2, tile3, tile4]
   </div>
   <div v-if="pool" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
     <PoolBand class="fab-pool" :ladder="false" />
+  </div>
+
+  <div v-if="sun" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <img :src="beachUrl('sol-playa')" alt="" class="fab-sun" />
+  </div>
+  <div v-if="stickers.length" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <img
+      v-for="s in stickers"
+      :key="s.corner"
+      :src="beachUrl(s.name)"
+      alt=""
+      class="fab-sticker"
+      :class="`fab-sticker--${s.corner}`"
+      :style="{ animationDelay: motionTime(s.delay) }"
+    />
+  </div>
+  <div v-if="car" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <span class="fab-road"><img :src="beachUrl('convertible')" alt="" class="fab-car" /></span>
   </div>
 
   <div v-if="horse" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
