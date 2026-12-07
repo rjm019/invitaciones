@@ -1159,7 +1159,7 @@ export const POOL_ICONS = [
   'lazo-rosa',
 ] as const
 
-/** Calcomanías de playa de `beach-stickers`. */
+/** Calcomanías de playa y spa de `beach-stickers`. */
 export const BEACH_ICONS = [
   'concha',
   'estrella-mar',
@@ -1169,6 +1169,11 @@ export const BEACH_ICONS = [
   'bolsa-playa',
   'tabla-surf',
   'sombrilla',
+  'bata-spa',
+  'mascarilla-pepino',
+  'esmalte',
+  'toallas-flor',
+  'flor-tropical',
 ] as const
 
 /**

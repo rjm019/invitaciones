@@ -42,6 +42,11 @@ describe('tema alberca', () => {
       'helado.svg',
       'patin.svg',
       'bolsa-playa.svg',
+      'bata-spa.svg',
+      'mascarilla-pepino.svg',
+      'esmalte.svg',
+      'toallas-flor.svg',
+      'flor-tropical.svg',
     ]) {
       expect(assets[file], file).toBeTruthy()
     }

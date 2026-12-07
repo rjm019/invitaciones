@@ -76,6 +76,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     lamina: () => import('./sections/variants/QuoteSheet.vue'),
     picado: () => import('./sections/variants/QuotePicado.vue'),
     nube: () => import('./sections/variants/QuoteCloud.vue'),
+    spa: () => import('./sections/variants/QuoteSpaSign.vue'),
   },
   itinerary: {
     avenida: () => import('./sections/variants/ItineraryAvenue.vue'),
@@ -127,6 +128,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     clip: () => import('./sections/variants/GalleryClip.vue'),
     cartel: () => import('./sections/variants/GalleryPosters.vue'),
     'arco-globos': () => import('./sections/variants/GalleryPoolBalloons.vue'),
+    'capas-globos': () => import('./sections/variants/GalleryPoolLayers.vue'),
   },
   hotels: {
     colgantes: () => import('./sections/variants/HotelsHangers.vue'),

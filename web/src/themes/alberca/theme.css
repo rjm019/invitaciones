@@ -34,8 +34,9 @@
   --panel-radius: 22px;
   --panel-shadow: var(--shadow-card);
   --panel-border: none;
-  --section-padding-block: var(--space-4);
-  --section-padding-inline: var(--space-2);
+  /* Con aire: más espacio arriba y abajo de cada sección y a los lados. */
+  --section-padding-block: var(--space-5);
+  --section-padding-inline: var(--space-3);
 }
 :root[data-theme='alberca'] .section--bare,
 :root[data-theme='alberca'] .section--bg-paper,
@@ -48,7 +49,7 @@
 
 /* Títulos y subtítulos de todas las secciones. */
 :root[data-theme='alberca'] .section h2[data-text='title'] {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   font-family: var(--t-title-font, var(--font-script));
   font-weight: 400;
   font-size: calc(clamp(2rem, 9.6cqi, 2.7rem) * var(--t-title-size, 1));

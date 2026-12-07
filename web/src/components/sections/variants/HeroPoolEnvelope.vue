@@ -4,6 +4,7 @@ import HeroPoolFloat from './HeroPoolFloat.vue'
 import { useEvent } from '@/composables/useEvent'
 import { motionScale } from '@/composables/useMotionScale'
 import { useMusic } from '@/composables/useMusic'
+import { usePointerLayers } from '@/composables/usePointerLayers'
 import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
@@ -15,8 +16,11 @@ import type { ResolvedSection } from '@/types/event'
  * Portada de sobre de alberca (`sobre-alberca`). Cerrada: sobre una mesa de mármol, un sobre
  * rosa apaisado cuya solapa curva trae impresa la fiesta (palmeras, destellos, la alberca, la
  * pelota, el flamenco, el nombre y «cumple N») y la cierra un sello de lacre rosa con la
- * inicial; detrás asoma la foto (`imagen_foto_sobre`, o la de la portada) en un marco de arco, y alrededor hay pelota, lentes, sombrilla,
- * conchas, estrella de mar y bebida. Al tocar empieza la música, el sello salta, la solapa se
+ * inicial. Arriba va el título de la portada; detrás del sobre asoma la foto (`imagen_foto_sobre`,
+ * o la de la portada) en un marco de arco, recortada hacia la festejada, y alrededor, con aire,
+ * hay pelota, lentes, sombrilla, bebida, flor, esmalte, toallas, concha y estrella de mar. Todo
+ * va en capas que siguen al dedo o al cursor (`usePointerLayers`): la foto, el sobre y los
+ * adornos se mueven a distinta profundidad. Al tocar empieza la música, el sello salta, la solapa se
  * dobla, la foto sale del sobre y entra la portada abierta de `flotador` con sus detalles de
  * playa. Con "menos movimiento" (o en la vista previa) ya aparece abierta. Solo transform,
  * opacity y translate/rotate/scale. Sirve en cualquier tema.
@@ -44,9 +48,12 @@ const name = computed(
 )
 const initial = computed(() => name.value.trim().charAt(0).toUpperCase())
 const age = computed(() => props.section.subtitle || event.value.subtitle || '')
-// «Cumplo 5» → el número va grande; sin número, la frase va tal cual.
+// «Cumple 5» → el número va grande; sin número, la frase va tal cual.
 const years = computed(() => age.value.match(/\d+/)?.[0] ?? '')
 const button = computed(() => props.section.button ?? 'Toca el sobre')
+const title = computed(() => props.section.title ?? '')
+const root = ref<HTMLElement | null>(null)
+usePointerLayers(root)
 // La foto que asoma del sobre (`imagen_foto_sobre`); sin ella, la de la portada.
 const photo = computed(
   () =>
@@ -87,6 +94,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   <HeroPoolFloat v-if="phase === 'open'" :section="section" opened beach />
   <div
     v-else
+    ref="root"
     class="pe"
     :class="`pe--${phase}`"
     role="button"
@@ -96,16 +104,27 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     @keydown.enter.prevent="open"
     @keydown.space.prevent="open"
   >
-    <img :src="art('sombrilla.svg')" alt="" class="pe__prop pe__prop--umbrella" />
-    <img :src="art('coco-bebida.svg')" alt="" class="pe__prop pe__prop--drink" />
-    <img :src="art('estrella-mar.svg')" alt="" class="pe__prop pe__prop--star" />
-    <img :src="art('concha.svg')" alt="" class="pe__prop pe__prop--shell" />
+    <!-- Cada capa se mueve con el dedo según su profundidad (--d). -->
+    <span class="pe__layer pe__layer--flower" style="--d: -0.7"><img :src="art('flor-tropical.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--polish" style="--d: -0.5"><img :src="art('esmalte.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--umbrella" style="--d: -0.9"><img :src="art('sombrilla.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--drink" style="--d: -0.8"><img :src="art('coco-bebida.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--towels" style="--d: -0.6"><img :src="art('toallas-flor.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--star" style="--d: -0.4"><img :src="art('estrella-mar.svg')" alt="" class="pe__prop" /></span>
+    <span class="pe__layer pe__layer--shell" style="--d: -0.3"><img :src="art('concha.svg')" alt="" class="pe__prop" /></span>
+
+    <h1 v-if="title" class="pe__kicker" data-text="title">{{ title }}</h1>
 
     <div class="pe__stage">
-      <figure v-if="photo" class="pe__photo">
-        <img :src="photo" :alt="name" class="pe__img fx-photo" decoding="async" />
-      </figure>
+      <span v-if="photo" class="pe__layer pe__layer--photo" style="--d: 1.1">
+        <figure class="pe__photo">
+          <span class="pe__crop">
+            <img :src="photo" :alt="name" class="pe__img fx-photo" decoding="async" />
+          </span>
+        </figure>
+      </span>
 
+      <span class="pe__layer pe__layer--env" style="--d: 0.35">
       <div class="pe__env">
         <img :src="art('pelota-playa.svg')" alt="" class="pe__ball" />
         <span class="pe__body">
@@ -175,6 +194,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
         </span>
         <img :src="art('lentes-corazon.svg')" alt="" class="pe__glasses" />
       </div>
+      </span>
     </div>
 
     <p class="pe__tap" data-text="button">{{ button }}</p>
@@ -193,9 +213,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.6rem;
+  gap: clamp(1.8rem, 5svh, 3rem);
   min-height: 100svh;
-  padding: 1.5rem 0;
+  padding: clamp(2.6rem, 7svh, 4rem) 0 clamp(3.4rem, 9svh, 5rem);
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -210,13 +230,57 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(94cqi, 29rem, 56svh);
+  width: min(84cqi, 27rem, 48svh);
+}
+/* Las capas: cada una se corre con el dedo según su profundidad (--d; negativa, al revés). */
+.pe__layer {
+  translate: calc(var(--px, 0) * var(--d) * 0.9rem) calc(var(--py, 0) * var(--d) * 0.6rem);
+}
+.pe__layer--photo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: -12%;
+  rotate: calc(-3deg + var(--px, 0) * 2deg);
+}
+.pe__layer--env {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+}
+/* El título de la portada, arriba, con destellos a los lados. */
+.pe__kicker {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--t-title-font, var(--font-script));
+  font-weight: 400;
+  font-size: calc(clamp(1.7rem, 8.4cqi, 2.6rem) * var(--t-title-size, 1));
+  line-height: 1.25;
+  color: var(--t-title-color, var(--pe-deep));
+}
+.pe__kicker::before,
+.pe__kicker::after {
+  content: '';
+  width: 0.75rem;
+  aspect-ratio: 1;
+  background: var(--pe-agua);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.pe__kicker::after {
+  background: var(--pe-sun);
 }
 /* La foto en arco, metida detrás del sobre: al abrirlo sale hacia arriba. */
 .pe__photo {
   position: relative;
-  width: 64%;
-  margin: 0 0 -13%;
+  width: 58%;
+  margin: 0;
   padding: 0.4rem;
   border-radius: 999px 999px 1rem 1rem;
   background: #fff;
@@ -225,13 +289,20 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     0 0.8rem 1.6rem rgb(120 30 80 / 0.22);
   animation: pe-peek calc(4.6s * var(--motion-scale)) ease-in-out infinite alternate;
 }
+/* Recortada hacia la festejada: la foto se acerca a ella dentro del arco. */
+.pe__crop {
+  display: block;
+  overflow: hidden;
+  border-radius: 999px 999px 0.7rem 0.7rem;
+}
 .pe__img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 50% 30%;
-  border-radius: 999px 999px 0.7rem 0.7rem;
+  object-position: 46% 58%;
+  scale: 1.4;
+  transform-origin: 46% 58%;
 }
 .pe__env {
   position: relative;
@@ -416,32 +487,71 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   rotate: -12deg;
   filter: drop-shadow(0 0.4rem 0.4rem rgb(120 20 80 / 0.25));
 }
-.pe__prop {
+.pe__layer--flower,
+.pe__layer--polish,
+.pe__layer--umbrella,
+.pe__layer--drink,
+.pe__layer--towels,
+.pe__layer--star,
+.pe__layer--shell {
   position: absolute;
+  z-index: 0;
   pointer-events: none;
+}
+.pe__prop {
+  display: block;
+  width: 100%;
+  height: auto;
   animation: pe-bob calc(4.4s * var(--motion-scale)) ease-in-out infinite alternate;
 }
-.pe__prop--umbrella {
-  left: -7cqi;
-  top: 1.5rem;
-  width: min(32cqi, 9.5rem);
+.pe__layer--flower {
+  left: 5cqi;
+  top: 1.2rem;
+  width: min(12cqi, 3.6rem);
 }
-.pe__prop--drink {
-  right: 2cqi;
-  top: 2.4rem;
-  width: min(19cqi, 5.6rem);
+.pe__layer--polish {
+  right: 7cqi;
+  top: 1.4rem;
+  width: min(7cqi, 2.2rem);
+}
+.pe__layer--polish .pe__prop {
+  animation-delay: -1.4s;
+}
+.pe__layer--umbrella {
+  left: -6cqi;
+  top: 27%;
+  width: min(25cqi, 8rem);
+}
+.pe__layer--drink {
+  right: 3cqi;
+  top: 31%;
+  width: min(15cqi, 4.8rem);
+}
+.pe__layer--drink .pe__prop {
   animation-delay: -1.6s;
 }
-.pe__prop--star {
-  left: 3cqi;
-  bottom: 2.2rem;
-  width: min(20cqi, 6rem);
+.pe__layer--towels {
+  left: 4cqi;
+  bottom: 1.6rem;
+  width: min(24cqi, 7.4rem);
+}
+.pe__layer--towels .pe__prop {
+  animation-delay: -2s;
+}
+.pe__layer--star {
+  right: 5cqi;
+  bottom: 4.6rem;
+  width: min(12cqi, 3.8rem);
+}
+.pe__layer--star .pe__prop {
   animation-delay: -2.4s;
 }
-.pe__prop--shell {
-  right: 4cqi;
+.pe__layer--shell {
+  right: 19cqi;
   bottom: 1.6rem;
-  width: min(15cqi, 4.6rem);
+  width: min(10cqi, 3.2rem);
+}
+.pe__layer--shell .pe__prop {
   animation-delay: -0.8s;
 }
 .pe__tap {

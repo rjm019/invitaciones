@@ -207,7 +207,7 @@ const poolArt: Record<string, string> = {
 }
 const toyArt = (name: string) => poolArt[name] ?? babyArt[name] ?? rodeoArt[name]
 const beachArt = import.meta.glob<string>(
-  '@/themes/_shared/assets/{concha,estrella-mar,coco-bebida,helado,patin,bolsa-playa,tabla-surf,sombrilla,sol-playa,convertible}.svg',
+  '@/themes/_shared/assets/{concha,estrella-mar,coco-bebida,helado,patin,bolsa-playa,tabla-surf,sombrilla,sol-playa,convertible,bata-spa,mascarilla-pepino,esmalte,toallas-flor,flor-tropical}.svg',
   { query: '?url', import: 'default', eager: true },
 )
 const beachUrl = (name: string) =>

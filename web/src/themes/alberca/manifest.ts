@@ -7,7 +7,8 @@ import type { ThemeManifest } from '../types'
  * y los títulos, Quicksand para lo demás; los botones son de plástico inflable.
  *
  * Cada sección tiene diseño propio (portada de tarjeta con alberca, música en lentes, fecha en
- * toalla, letrero con escalerilla, tendedero, arco de globos, pelotas y pulsera), todos
+ * toalla, letrero con escalerilla, tendedero, arco de globos con fotos en capas, pelotas y
+ * pulsera; la frase puede ir en letrero de spa), todos
  * globales: cualquier otro tema puede usarlos (los dibujos están en `_shared/assets`).
  */
 const theme: ThemeManifest = {
@@ -56,7 +57,7 @@ const theme: ThemeManifest = {
       variant: 'traje-bano',
       effects: ['reveal-zoom', 'ink', 'pool-icons', 'convertible', 'shine'],
     },
-    gallery: { variant: 'arco-globos', effects: ['reveal-zoom', 'ink', 'bubbles', 'beach-stickers', 'shine'] },
+    gallery: { variant: 'capas-globos', effects: ['reveal-zoom', 'ink', 'bubbles', 'beach-stickers', 'shine'] },
     countdown: {
       background: { color: 'panel-alt' },
       variant: 'pelotas',

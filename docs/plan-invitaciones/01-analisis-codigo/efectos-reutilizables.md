@@ -606,3 +606,5 @@ Globales; `alberca` los reparte en su manifest. Solo transform y opacity (y tran
 ## Sobre de alberca y playa (7-dic)
 
 Portada `sobre-alberca` (7-dic): sobre apaisado con la fiesta impresa en la solapa, sello de lacre con la inicial y la foto asomando, sobre mármol; al abrir entra `flotador` con detalles de playa. Efectos nuevos `calcomanias_playa` (`beach-stickers`), `sol_playa` (`beach-sun`) y `convertible`; diez dibujos propios en `_shared/assets` (sin marcas).
+
+Reestructura «pool party & spa» (7-dic): pantalla del sobre con título arriba, foto recortada hacia la festejada y adornos repartidos con aire; capas que siguen al dedo (`usePointerLayers` + `parallaxService`); portada abierta con fotos en capas que se cambian al tocar; galería `capas-globos` (abanico con `deckService`, puntos y arrastre); frase `spa` (letrero que cuelga, `headlineService` separa el arranque); cinco calcomanías de spa en `beach-stickers`; más aire en el tema (`--section-padding-block: var(--space-5)`).
