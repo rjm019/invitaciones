@@ -173,6 +173,10 @@ final class Catalog
         'franja_rodeo' => ['effect' => 'rodeo-strip', 'label' => 'Hilera de rodeo', 'help' => 'Una hilera de sombreros, botas, herraduras y moños al pie de la sección; cada uno se mece o da un saltito a su tiempo.'],
         'banderitas' => ['effect' => 'pennants', 'label' => 'Banderines de feria', 'help' => 'Una guirnalda de banderines (rosa, vichy y cuero) cruza la parte alta de la sección; se despliegan al llegar y se mecen.'],
         'caballito' => ['effect' => 'rocking-horse', 'label' => 'Caballito mecedor', 'help' => 'Un caballito mecedor rosa con su silla entra por una esquina de abajo y se mece.'],
+        'palmeras' => ['effect' => 'palm-trees', 'label' => 'Palmeras rosas a los lados', 'help' => 'Palmeras rosas en las dos orillas de la sección, meciéndose despacio.'],
+        'franja_alberca' => ['effect' => 'pool-strip', 'label' => 'Alberca al pie', 'help' => 'Una franja de alberca al pie de la sección, con la pelota de playa y el flamenco inflable flotando.'],
+        'reflejo_agua' => ['effect' => 'water-light', 'label' => 'Reflejo de agua', 'help' => 'La red de luz del agua, muy tenue, se desliza detrás del contenido.'],
+        'iconos_alberca' => ['effect' => 'pool-icons', 'label' => 'Cosas de alberca a los lados', 'help' => 'Dona inflable, lentes de corazón, chancla, pelota, traje de baño y moño, chicos, a los costados.'],
         'estrellas_estallan' => ['effect' => 'star-pop', 'label' => 'Estrellas que estallan al encenderse', 'help' => 'En el itinerario de constelación, cada estrella suelta chispas cuando se enciende.'],
     ];
 
@@ -317,6 +321,7 @@ final class Catalog
         'fino' => ['value' => 'fine', 'label' => 'Contorno fino (papelería)'],
         'talavera' => ['value' => 'talavera', 'label' => 'Azulejo de talavera'],
         'lazo' => ['value' => 'bow', 'label' => 'Lazo (pespunte y moñito)'],
+        'inflable' => ['value' => 'inflatable', 'label' => 'Inflable (plástico brillante)'],
     ];
 
     /** Esquinas de los paneles. */
@@ -521,6 +526,7 @@ final class Catalog
             ['key' => 'tarjeta_diseno', 'label' => 'Diseño de la tarjeta para WhatsApp', 'input' => 'select', 'options' => [
                 ['value' => 'sobre', 'label' => 'Sobre al centro (o enmarcada, con marco)'],
                 ['value' => 'papeleria', 'label' => 'Tarjeta de papelería (muesca, filete, lacre y QR en medallón)'],
+                ['value' => 'alberca', 'label' => 'Pool party (palmeras, alberca y QR en un flotador)'],
             ], 'help' => 'Sin elegir: el del tema. En papelería, el fondo va detrás de la tarjeta y el sello es su lacre.'],
             ['key' => 'tarjeta_fondo', 'label' => 'Fondo de la tarjeta para WhatsApp', 'input' => 'image'],
             ['key' => 'tarjeta_marco', 'label' => 'Marco de la tarjeta (imagen con transparencia)', 'input' => 'image', 'help' => 'Con marco, la tarjeta usa el diseño con papel grabado: fondo a toda la hoja y los datos dentro del marco.'],
@@ -569,6 +575,7 @@ final class Catalog
             ['value' => 'talavera', 'label' => 'Azulejo de talavera'],
             ['value' => 'lazo', 'label' => 'Lazo (pespunte y moñito)'],
             ['value' => 'cuero', 'label' => 'Cuero con pespunte'],
+            ['value' => 'inflable', 'label' => 'Inflable (plástico brillante)'],
         ]],
         ['key' => 'petalos', 'label' => 'Pétalos que caen (sutiles)', 'input' => 'select', 'help' => 'Ocho pétalos con los colores de la paleta, o estrellitas doradas que titilan, bajan despacio por toda la invitación.', 'options' => [
             ['value' => 'SI', 'label' => 'Pétalos'],
@@ -665,6 +672,7 @@ final class Catalog
                     ['value' => 'papel-picado', 'label' => 'Collage tapado por papel picado'],
                     ['value' => 'lazo', 'label' => 'Medallón amarrado con un moño'],
                     ['value' => 'sobre-vaquero', 'label' => 'Sobre rosa con foto y sombrero'],
+                    ['value' => 'flotador', 'label' => 'Pool party: palmeras y alberca con flamenco'],
                 ]],
                 ['key' => 'costura', 'label' => 'Costura del sobre', 'input' => 'select', 'help' => 'La usa "Sobre con forro". Sin elegir: lo que ponga el tema.', 'options' => [
                     ['value' => 'puntos', 'label' => 'Puntitos dorados'],
@@ -690,7 +698,7 @@ final class Catalog
         'musica' => [
             'type' => 'music-player', 'label' => 'Música', 'icon' => 'music',
             'description' => 'El reproductor con la canción que suena al abrir el sobre.',
-            'fields' => [['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Dale play', 'max_length' => 60], ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'controles-oro', 'label' => 'Controles dorados'], ['value' => 'vinilo', 'label' => 'Tocadiscos'], ['value' => 'lacre', 'label' => 'Lacre como botón de play'], ['value' => 'mariachi', 'label' => 'Trío de mariachis'], ['value' => 'movil', 'label' => 'Móvil de cuna'], ['value' => 'herradura', 'label' => 'Herradura con moño'], ['value' => 'saxofon', 'label' => 'Talón con saxofón y lacre']]]],
+            'fields' => [['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Dale play', 'max_length' => 60], ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'controles-oro', 'label' => 'Controles dorados'], ['value' => 'vinilo', 'label' => 'Tocadiscos'], ['value' => 'lacre', 'label' => 'Lacre como botón de play'], ['value' => 'mariachi', 'label' => 'Trío de mariachis'], ['value' => 'movil', 'label' => 'Móvil de cuna'], ['value' => 'herradura', 'label' => 'Herradura con moño'], ['value' => 'lentes', 'label' => 'Lentes de corazón'], ['value' => 'saxofon', 'label' => 'Talón con saxofón y lacre']]]],
             'linked' => ['musica_fuente', 'musica_audio', 'musica_inicio', 'spotify'],
             'slots' => ['saxofon', 'lacre_play', 'lacre_pausa'],
             'texts' => ['titulo' => 'Título'],
@@ -713,7 +721,7 @@ final class Catalog
         'fecha' => [
             'type' => 'save-the-date', 'label' => 'Fecha', 'icon' => 'calendar-days',
             'description' => 'La fecha grande, el calendario del mes y "Agregar a mi calendario".',
-            'fields' => [['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Save the date', 'max_length' => 60], ['key' => 'texto', 'label' => 'Texto del talón (diseño Boleto)', 'input' => 'text', 'max_length' => 60], ['key' => 'subtitulo', 'label' => 'Palabra grande (diseño Tarjeta con cuenta)', 'input' => 'text', 'placeholder' => 'XV', 'help' => 'Vacío: XV si el evento es de quince años.', 'max_length' => 20], ['key' => 'boton', 'label' => 'Texto del botón (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'text', 'placeholder' => 'Guardar la fecha', 'max_length' => 40], ['key' => 'cuenta', 'label' => 'Cuenta regresiva (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'toggle', 'help' => 'Sin elegir: se muestra. Escribe NO para quitarla.'], ['key' => 'hora', 'label' => 'Hora (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'toggle', 'help' => 'Sin elegir: se muestra. Escribe NO para quitarla (p. ej. si la misa y la recepción van a horas distintas).'], ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'boleto', 'label' => 'Boleto de Broadway'], ['value' => 'calendario', 'label' => 'Calendario en un sobre'], ['value' => 'editorial', 'label' => 'Tarjeta editorial (número grande y filetes)'], ['value' => 'loteria', 'label' => 'Carta de lotería que se voltea'], ['value' => 'globos', 'label' => 'Racimo de globos'], ['value' => 'tarjeta-cuenta', 'label' => 'Tarjeta con palabra en foil y cuenta regresiva'], ['value' => 'sobre-celeste', 'label' => 'Sobre cerrado con estrellas']]]],
+            'fields' => [['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Save the date', 'max_length' => 60], ['key' => 'texto', 'label' => 'Texto del talón (diseño Boleto)', 'input' => 'text', 'max_length' => 60], ['key' => 'subtitulo', 'label' => 'Palabra grande (diseño Tarjeta con cuenta)', 'input' => 'text', 'placeholder' => 'XV', 'help' => 'Vacío: XV si el evento es de quince años.', 'max_length' => 20], ['key' => 'boton', 'label' => 'Texto del botón (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'text', 'placeholder' => 'Guardar la fecha', 'max_length' => 40], ['key' => 'cuenta', 'label' => 'Cuenta regresiva (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'toggle', 'help' => 'Sin elegir: se muestra. Escribe NO para quitarla.'], ['key' => 'hora', 'label' => 'Hora (diseños Tarjeta con cuenta y Sobre con estrellas)', 'input' => 'toggle', 'help' => 'Sin elegir: se muestra. Escribe NO para quitarla (p. ej. si la misa y la recepción van a horas distintas).'], ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'boleto', 'label' => 'Boleto de Broadway'], ['value' => 'calendario', 'label' => 'Calendario en un sobre'], ['value' => 'toalla', 'label' => 'Toalla de playa'], ['value' => 'editorial', 'label' => 'Tarjeta editorial (número grande y filetes)'], ['value' => 'loteria', 'label' => 'Carta de lotería que se voltea'], ['value' => 'globos', 'label' => 'Racimo de globos'], ['value' => 'tarjeta-cuenta', 'label' => 'Tarjeta con palabra en foil y cuenta regresiva'], ['value' => 'sobre-celeste', 'label' => 'Sobre cerrado con estrellas']]]],
             'linked' => ['inicia', 'zona_horaria'],
             'slots' => ['destellos', 'corazon', 'sobre_cerrado', 'lacre', 'estrella', 'estrella_cinco'],
             'texts' => ['titulo' => 'Título', 'texto' => 'Talón del boleto', 'subtitulo' => 'Palabra grande', 'fecha' => ['block' => 'date', 'label' => 'Fecha grande'], 'anio' => ['block' => 'year', 'label' => 'Año y hora (diseño Tarjeta con cuenta)'], 'numeros' => ['block' => 'digits', 'label' => 'Números de la cuenta'], 'unidades' => ['block' => 'units', 'label' => 'Días, h, min'], 'calendario' => ['block' => 'calendar', 'label' => 'Calendario'], 'boton' => 'Botón'],
@@ -736,7 +744,7 @@ final class Catalog
             'fields' => [
                 ['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Galería', 'max_length' => 60],
                 ['key' => 'subtitulo', 'label' => 'Subtítulo', 'input' => 'text', 'max_length' => 120],
-                ['key' => 'variante', 'label' => 'Presentación', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Cuadrícula'], ['value' => 'marcos', 'label' => 'Marcos de plata'], ['value' => 'carrusel', 'label' => 'Carrusel (se desliza de lado)'], ['value' => 'diapositivas', 'label' => 'Se cambian solas (como un gif)'], ['value' => 'bastidor', 'label' => 'Bastidores de bordado'], ['value' => 'editorial', 'label' => 'Editorial (marcos finos y pies de foto)'], ['value' => 'collage', 'label' => 'Collage de polaroids con washi'], ['value' => 'medallones', 'label' => 'Medallones en un listón'], ['value' => 'cartel', 'label' => 'Carteles de rancho'], ['value' => 'mazo', 'label' => 'Mazo de polaroids que se deslizan'], ['value' => 'clip', 'label' => 'Polaroids con clip dorado (se desliza de lado)']]],
+                ['key' => 'variante', 'label' => 'Presentación', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Cuadrícula'], ['value' => 'marcos', 'label' => 'Marcos de plata'], ['value' => 'carrusel', 'label' => 'Carrusel (se desliza de lado)'], ['value' => 'diapositivas', 'label' => 'Se cambian solas (como un gif)'], ['value' => 'bastidor', 'label' => 'Bastidores de bordado'], ['value' => 'editorial', 'label' => 'Editorial (marcos finos y pies de foto)'], ['value' => 'collage', 'label' => 'Collage de polaroids con washi'], ['value' => 'medallones', 'label' => 'Medallones en un listón'], ['value' => 'cartel', 'label' => 'Carteles de rancho'], ['value' => 'arco-globos', 'label' => 'Arco de globos'], ['value' => 'mazo', 'label' => 'Mazo de polaroids que se deslizan'], ['value' => 'clip', 'label' => 'Polaroids con clip dorado (se desliza de lado)']]],
             ],
             'list' => ['key' => 'fotos', 'label' => 'Fotos', 'item_label' => 'Foto', 'max' => 24, 'fields' => [
                 ['key' => 'foto', 'label' => 'Foto', 'input' => 'image', 'required' => true],
@@ -784,7 +792,7 @@ final class Catalog
             'fields' => [
                 ['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Ubicación', 'max_length' => 60],
                 ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'placeholder' => 'Ver en Maps', 'max_length' => 40],
-                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'metro', 'label' => 'Letrero del metro'], ['value' => 'grabado', 'label' => 'Hacienda en grabado'], ['value' => 'papeleria', 'label' => 'Tarjetitas de papel con dibujo de línea'], ['value' => 'placa', 'label' => 'Placa de talavera con corazón de encaje'], ['value' => 'caminito', 'label' => 'Caminito con carriola'], ['value' => 'letrero', 'label' => 'Letrero de rancho'], ['value' => 'bolsillo', 'label' => 'Tarjeta que sale de un bolsillo de sobre'], ['value' => 'boleto', 'label' => 'Boleto perforado (uno por lugar)']]],
+                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'metro', 'label' => 'Letrero del metro'], ['value' => 'grabado', 'label' => 'Hacienda en grabado'], ['value' => 'papeleria', 'label' => 'Tarjetitas de papel con dibujo de línea'], ['value' => 'placa', 'label' => 'Placa de talavera con corazón de encaje'], ['value' => 'caminito', 'label' => 'Caminito con carriola'], ['value' => 'letrero', 'label' => 'Letrero de rancho'], ['value' => 'escalerilla', 'label' => 'Letrero de alberca con escalerilla'], ['value' => 'bolsillo', 'label' => 'Tarjeta que sale de un bolsillo de sobre'], ['value' => 'boleto', 'label' => 'Boleto perforado (uno por lugar)']]],
                 ['key' => 'acomodo', 'label' => 'Acomodo de los lugares', 'input' => 'select', 'help' => 'Lado a lado (en el celular se apilan) o uno debajo del otro.', 'options' => [['value' => 'lado a lado', 'label' => 'Lado a lado'], ['value' => 'uno debajo del otro', 'label' => 'Uno debajo del otro']]],
                 ['key' => 'calendario', 'label' => 'Botón "Agregar al calendario"', 'input' => 'select', 'options' => [['value' => 'SI', 'label' => 'Sí'], ['value' => 'NO', 'label' => 'No']]],
             ],
@@ -873,7 +881,7 @@ final class Catalog
                 ['key' => 'accesorio_titulo', 'label' => 'Accesorio especial: título', 'input' => 'text', 'placeholder' => 'Toque vaquero', 'max_length' => 60, 'help' => 'Un recuadro aparte para pedir algo especial (un accesorio, un color, un disfraz). Sin título ni texto no aparece.'],
                 ['key' => 'accesorio_texto', 'label' => 'Accesorio especial: texto', 'input' => 'textarea', 'max_length' => 300],
                 ['key' => 'accesorio_dibujos', 'label' => 'Accesorio especial: dibujos', 'input' => 'text', 'placeholder' => 'sombrero bota paliacate', 'max_length' => 80, 'help' => 'Hasta 4, separados por espacio: sombrero, bota, paliacate, herradura, tiara, vestido, traje, zapatilla, flor, corazon.'],
-                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'vitrinas', 'label' => 'Escaparates de la Quinta Avenida'], ['value' => 'muestrario', 'label' => 'Muestrario de telas'], ['value' => 'editorial', 'label' => 'Página de revista'], ['value' => 'sarape', 'label' => 'Sarape con listones de colores'], ['value' => 'lazos', 'label' => 'Un moño por color'], ['value' => 'botas', 'label' => 'Sombrero y botas colgando'], ['value' => 'cintas', 'label' => 'Cintas colgantes por color'], ['value' => 'nota-clip', 'label' => 'Polaroid con tiara y nota prendida con clip']]],
+                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'vitrinas', 'label' => 'Escaparates de la Quinta Avenida'], ['value' => 'muestrario', 'label' => 'Muestrario de telas'], ['value' => 'editorial', 'label' => 'Página de revista'], ['value' => 'sarape', 'label' => 'Sarape con listones de colores'], ['value' => 'lazos', 'label' => 'Un moño por color'], ['value' => 'botas', 'label' => 'Sombrero y botas colgando'], ['value' => 'traje-bano', 'label' => 'Tendedero de alberca'], ['value' => 'cintas', 'label' => 'Cintas colgantes por color'], ['value' => 'nota-clip', 'label' => 'Polaroid con tiara y nota prendida con clip']]],
                 ['key' => 'enlace', 'label' => 'Enlace de ejemplos', 'input' => 'url', 'placeholder' => 'https://…', 'help' => 'Un tablero o una galería con ideas de vestimenta. Solo https. Sin enlace, el botón no aparece.'],
                 ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'placeholder' => 'Ver ejemplos', 'max_length' => 40],
             ],
@@ -1030,7 +1038,7 @@ final class Catalog
             'fields' => [
                 ['key' => 'titulo', 'label' => 'Título', 'input' => 'text', 'placeholder' => 'Inicia la cuenta regresiva', 'max_length' => 60],
                 ['key' => 'texto', 'label' => 'Frase', 'input' => 'textarea', 'max_length' => 400],
-                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'tablero', 'label' => 'Tablero de Grand Central'], ['value' => 'corazon', 'label' => 'Corazón de encaje'], ['value' => 'banda', 'label' => 'Banda con números en serif'], ['value' => 'azulejos', 'label' => 'Azulejos de talavera'], ['value' => 'cubos', 'label' => 'Cubos de juguete'], ['value' => 'banderines', 'label' => 'Banderines de feria'], ['value' => 'lacres', 'label' => 'Cuatro lacres dorados'], ['value' => 'deckle', 'label' => 'Tarjeta de papel de barba con ramita']]],
+                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'tablero', 'label' => 'Tablero de Grand Central'], ['value' => 'corazon', 'label' => 'Corazón de encaje'], ['value' => 'banda', 'label' => 'Banda con números en serif'], ['value' => 'azulejos', 'label' => 'Azulejos de talavera'], ['value' => 'cubos', 'label' => 'Cubos de juguete'], ['value' => 'banderines', 'label' => 'Banderines de feria'], ['value' => 'pelotas', 'label' => 'Pelotas de playa'], ['value' => 'lacres', 'label' => 'Cuatro lacres dorados'], ['value' => 'deckle', 'label' => 'Tarjeta de papel de barba con ramita']]],
             ],
             'linked' => ['inicia'],
             'slots' => ['corona', 'mariposa', 'encaje', 'azulejo', 'flores', 'lacre'],
@@ -1044,7 +1052,7 @@ final class Catalog
                 ['key' => 'subtitulo', 'label' => 'Subtítulo', 'input' => 'text', 'max_length' => 160],
                 ['key' => 'boton', 'label' => 'Texto del botón', 'input' => 'text', 'placeholder' => '¡Confirma aquí!', 'max_length' => 40],
                 ['key' => 'boton_enviar', 'label' => 'Texto del botón de envío', 'input' => 'text', 'placeholder' => 'Enviar', 'max_length' => 40],
-                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'pase', 'label' => 'Pase VIP'], ['value' => 'tarjeta-rsvp', 'label' => 'Tarjeta de respuesta con lacre'], ['value' => 'carpeta', 'label' => 'Tarjeta sobre una carpeta de encaje'], ['value' => 'vichy', 'label' => 'Tarjeta con orilla vichy'], ['value' => 'deckle', 'label' => 'Tarjeta de papel de barba con ramita'], ['value' => 'perforado', 'label' => 'Boleto de respuesta con talón y lacre']]],
+                ['key' => 'variante', 'label' => 'Diseño', 'input' => 'select', 'options' => [['value' => 'clasica', 'label' => 'Clásica'], ['value' => 'pase', 'label' => 'Pase VIP'], ['value' => 'tarjeta-rsvp', 'label' => 'Tarjeta de respuesta con lacre'], ['value' => 'carpeta', 'label' => 'Tarjeta sobre una carpeta de encaje'], ['value' => 'vichy', 'label' => 'Tarjeta con orilla vichy'], ['value' => 'deckle', 'label' => 'Tarjeta de papel de barba con ramita'], ['value' => 'perforado', 'label' => 'Boleto de respuesta con talón y lacre'], ['value' => 'pulsera', 'label' => 'Tarjeta con pulsera de fiesta']]],
             ],
             'linked' => ['rsvp_modo', 'rsvp_limite', 'rsvp_whatsapp'],
             'slots' => ['tarjeta', 'flores', 'cempasuchil', 'lacre'],

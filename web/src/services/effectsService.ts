@@ -576,6 +576,10 @@ export const FABRIC_EFFECTS = [
   'rodeo-strip',
   'pennants',
   'rocking-horse',
+  'palm-trees',
+  'pool-strip',
+  'water-light',
+  'pool-icons',
 ] as const
 
 export interface LaceDoily {
@@ -1140,6 +1144,16 @@ export const RODEO_ICONS = [
   'lazo-rosa',
   'estrella-sheriff',
   'caballito-mecedor',
+] as const
+
+/** Dibujos de alberca (`_shared/assets/<nombre>.svg`) que usa `pool-icons`. */
+export const POOL_ICONS = [
+  'dona-inflable',
+  'lentes-corazon',
+  'chancla',
+  'pelota-playa',
+  'traje-bano',
+  'lazo-rosa',
 ] as const
 
 /** Los dibujos que dan un saltito en la repisa (los demás se mecen). */

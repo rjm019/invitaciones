@@ -37,6 +37,14 @@ import rodeoShoe from '@/themes/_shared/assets/herradura-rosa.svg?url'
 import rodeoBow from '@/themes/_shared/assets/lazo-rosa.svg?url'
 import rodeoStar from '@/themes/_shared/assets/estrella-sheriff.svg?url'
 import rodeoHorse from '@/themes/_shared/assets/caballito-mecedor.svg?url'
+import poolDonut from '@/themes/_shared/assets/dona-inflable.svg?url'
+import poolGlasses from '@/themes/_shared/assets/lentes-corazon.svg?url'
+import poolSandal from '@/themes/_shared/assets/chancla.svg?url'
+import poolBall from '@/themes/_shared/assets/pelota-playa.svg?url'
+import poolSuit from '@/themes/_shared/assets/traje-bano.svg?url'
+import palmFar from '@/themes/_shared/assets/palmera-clara.svg?url'
+import palmNear from '@/themes/_shared/assets/palmera.svg?url'
+import PoolBand from '@/components/ui/PoolBand.vue'
 import laceBottomUrl from '@/effects/assets/encaje-abajo.svg?url'
 import laceTopUrl from '@/effects/assets/encaje-arriba.svg?url'
 import {
@@ -58,6 +66,7 @@ import {
   PENNANT_TOP,
   pennantRow,
   RODEO_ICONS,
+  POOL_ICONS,
   musicNotes,
   pearlBeads,
   pearlStrands,
@@ -111,6 +120,10 @@ import type { ResolvedSection } from '@/types/event'
  *   franja_bebe, con sombrero, botas, herradura, moño, estrella de sheriff y caballito.
  * - banderitas (pennants): guirnalda de banderines de feria arriba, que se despliegan y se mecen.
  * - caballito (rocking-horse): un caballito mecedor entra por la esquina de abajo y se mece.
+ * - palmeras (palm-trees): palmeras rosas en las dos orillas, meciéndose (pool.css).
+ * - franja_alberca (pool-strip): la alberca al pie, con pelota y flamenco (PoolBand).
+ * - reflejo_agua (water-light): la red de luz del agua, muy tenue.
+ * - iconos_alberca (pool-icons): dona, lentes de corazón, chancla, pelota, traje de baño y moño.
  * - estrellas_fugaces (shooting-stars): cada tanto una estrella cruza en diagonal con su estela
  *   (toma la ranura `estrella`; sin ella, el destello dibujado).
  * Solo se anima transform, opacity y las propiedades individuales translate/rotate/scale
@@ -180,14 +193,27 @@ const rodeoArt: Record<string, string> = {
   'estrella-sheriff': rodeoStar,
   'caballito-mecedor': rodeoHorse,
 }
-const toyArt = (name: string) => babyArt[name] ?? rodeoArt[name]
+const poolArt: Record<string, string> = {
+  'dona-inflable': poolDonut,
+  'lentes-corazon': poolGlasses,
+  chancla: poolSandal,
+  'pelota-playa': poolBall,
+  'traje-bano': poolSuit,
+  'lazo-rosa': rodeoBow,
+}
+const toyArt = (name: string) => poolArt[name] ?? babyArt[name] ?? rodeoArt[name]
+const palms = computed(() => has('palm-trees'))
+const pool = computed(() => has('pool-strip'))
+const water = computed(() => has('water-light'))
 // Los de bebé y los de rodeo comparten acomodo y CSS; si una sección pide los dos, ganan los de bebé.
 const toys = computed(() =>
   has('baby-icons')
     ? babyIcons(seed.value)
     : has('rodeo-icons')
       ? babyIcons(seed.value, 6, RODEO_ICONS)
-      : [],
+      : has('pool-icons')
+        ? babyIcons(seed.value, 6, POOL_ICONS)
+        : [],
 )
 const shelf = computed(() =>
   has('baby-strip')
@@ -696,6 +722,19 @@ const tileArt = [tile1, tile2, tile3, tile4]
     >
       <span class="fab-pennant__flag" :class="`fab-pennant__flag--c${p.color}`" />
     </span>
+  </div>
+
+  <div v-if="water" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <span class="fab-water" />
+  </div>
+  <div v-if="palms" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <template v-for="side in ['left', 'right']" :key="side">
+      <img :src="palmFar" alt="" class="fab-palm fab-palm--far" :class="`is-${side}`" />
+      <img :src="palmNear" alt="" class="fab-palm fab-palm--near" :class="`is-${side}`" />
+    </template>
+  </div>
+  <div v-if="pool" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">
+    <PoolBand class="fab-pool" :ladder="false" />
   </div>
 
   <div v-if="horse" class="ambience fab" :class="[bleed, stateClass]" aria-hidden="true">

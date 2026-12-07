@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CARD_HEIGHT,
+  POOL_CARD,
+  QR_LEVEL,
+  twoLines,
   addressLines,
   cardStyle,
   drawQr,
@@ -489,5 +493,21 @@ describe('shareCardService', () => {
     expect(shareMessage({ url, message: `Tu invitación: ${url} ¡te esperamos!` })).toBe(
       `Tu invitación:  ¡te esperamos!\n\nNo olvides confirmar tu asistencia 🤍\n${url}`,
     )
+  })
+})
+
+describe('tarjeta de alberca', () => {
+  it('se elige por evento o por tema y parte la frase en dos renglones parejos', () => {
+    expect(shareCardDesign(undefined, 'alberca')).toBe('alberca')
+    expect(QR_LEVEL.alberca).toBe('L')
+    expect(twoLines('¡Vamos a la alberca!')).toEqual(['¡Vamos a', 'la alberca!'])
+    expect(twoLines('Fiesta')).toEqual(['Fiesta'])
+  })
+
+  it('el flotador cabe en la hoja, bajo la orilla del agua, y rodea al QR', () => {
+    const { water, floatY, floatR, plateR, qr } = POOL_CARD
+    expect(floatY - floatR).toBeGreaterThan(water)
+    expect(floatY + floatR).toBeLessThan(CARD_HEIGHT)
+    expect((qr / 2) * Math.SQRT2).toBeLessThan(plateR)
   })
 })

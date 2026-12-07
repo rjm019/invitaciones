@@ -1,0 +1,58 @@
+﻿seccion,elemento,campo,valor
+evento,,tipo,cumple
+evento,,tema,alberca
+evento,,festejada,Nombre
+evento,,festejada_corto,Nombre
+evento,,subtitulo,Cumplo 5
+evento,,titulo,Cumple 5 de Nombre
+evento,,inicia,2027-04-17 11:30
+evento,,zona_horaria,America/Mexico_City
+evento,,salon,Nombre del salón
+evento,,rsvp_modo,token
+evento,,rsvp_limite,2027-04-10
+evento,,tarjeta_frase,¡Vamos a la alberca!
+evento,,tarjeta_texto,Te invito a mi pool party
+evento,,musica_fuente,archivo
+portada,,visible,SI
+portada,,titulo,¡Pool party!
+portada,,texto,Te invito a mi fiesta
+portada,,boton,Toca para entrar
+musica,,visible,SI
+musica,,titulo,Mi canción
+musica,,texto,Para bailar en la alberca
+fecha,,visible,SI
+fecha,,titulo,Guarda la fecha
+fecha,,texto,De 11:30 am a 5:30 pm
+fecha,,boton,Guardar la fecha
+fecha,,cuenta,NO
+ubicacion,,visible,SI
+ubicacion,,titulo,¿Dónde?
+ubicacion,,boton,Ver ubicación
+ubicacion,1,tipo,recepcion
+ubicacion,1,etiqueta,Te esperamos en
+ubicacion,1,lugar,Nombre del salón
+ubicacion,1,hora,11:30
+vestimenta,,visible,SI
+vestimenta,,titulo,¿Qué me pongo?
+vestimenta,,subtitulo,Look de alberca en rosa
+vestimenta,,texto,"Trae tu traje de baño, sandalias, toalla y muchas ganas de chapotear."
+vestimenta,,colores,#D22F7D #EF4F96 #FBC4DB #52C3CF
+galeria,,visible,NO
+galeria,,titulo,Nombre
+galeria,,subtitulo,Mis cinco años
+cuenta_regresiva,,visible,SI
+cuenta_regresiva,,titulo,Faltan
+cuenta_regresiva,,texto,para mi pool party
+frase,,visible,SI
+frase,,texto,"💕 ¡Tu confirmación es muy importante!
+
+Estamos preparando cada detalle con mucho cariño y de manera personalizada para cada invitada, por lo que te pedimos confirmar su asistencia con anticipación.
+
+¡Queremos que todas disfruten de una experiencia muy especial junto a Nombre! 🌴🩷"
+confirmacion,,visible,SI
+confirmacion,,titulo,¿Vienes a nadar?
+confirmacion,,subtitulo,Confirma tu asistencia
+confirmacion,,boton_enviar,Confirmar asistencia
+cierre,,visible,SI
+cierre,,titulo,¡Te espero!
+cierre,,texto,"Con cariño, Nombre"

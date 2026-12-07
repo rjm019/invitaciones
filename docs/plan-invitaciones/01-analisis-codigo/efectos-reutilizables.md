@@ -586,3 +586,19 @@ Globales; `rodeo` los reparte en su manifest. Solo transform y opacity; con «me
 - **Portada `sobre-vaquero`, sobre de cuero**: papel rosa con orillas de cuero (pespunte, estoperoles, esquinas con conchas, flecos que se mecen), forro de vichy, moño con estrella de sheriff, placa de cuero con nombre y edad, foto redonda en reata trenzada y tarjeta que sale al abrir. Las solapas se doblan en 2D (`scaleY` 1 → 0 y 0 → -1), sin 3D: Safari pinta mal `rotateX` + `backface-visibility` bajo un `filter`. Adentro, foto en arco de cuero; la ranura `imagen_foto_abierta` (`open_photo`) pone otra foto (sin ella, la misma de la portada).
 - **Itinerario `reata`** con `linea` (`timeline-fill`): reacciona al scroll como los otros itinerarios (`useTimelineProgress`): la reata se pinta de rosa al bajar y cada herradura, tenue hasta entonces, cae con rebote cuando la cuerda llega a ella. Sin el efecto, caen todas al aparecer.
 
+
+## Tema `alberca` (pool party rosa, 7-dic): efectos y detalles
+
+Globales; `alberca` los reparte en su manifest. Solo transform y opacity (y translate/rotate); con «menos movimiento» quedan quietos.
+
+| En el CSV | Id | Qué hace | Dónde vive |
+|---|---|---|---|
+| `palmeras` | `palm-trees` | Palmeras rosas (clara alta y fucsia) en las dos orillas, meciéndose | `FabricAmbience` + `effects/pool.css` |
+| `franja_alberca` | `pool-strip` | La alberca al pie con pelota y flamenco; el contenido le deja 6.2 rem | `components/ui/PoolBand.vue` |
+| `reflejo_agua` | `water-light` | Red de luz del agua, muy tenue, que se desliza | `effects/pool.css` |
+| `iconos_alberca` | `pool-icons` | Acomodo de `juguetes` con dona, lentes, chancla, pelota, traje de baño y moño (`POOL_ICONS`) | `FabricAmbience` |
+
+- **Botón `inflable`** (`pagina,,botones`): píldora de plástico brillante (`effects/buttons.css`).
+- **Diseños de sección:** `flotador` (portada), `lentes`, `toalla` (`texto` = horario), `escalerilla`, `traje-bano`, `arco-globos`, `pelotas` y la piel de confirmación `pulsera`.
+- **Imagen para WhatsApp `alberca`** (`tarjeta_diseno`): palmeras, alberca y el QR en un flotador (`drawPoolCard` en `shareCardService.ts`). Leída con jsQR en 30 de 30 enlaces al azar, a tamaño completo y a la mitad.
+- **Dibujos** en `themes/_shared/assets`: `palmera`, `palmera-clara`, `flamenco-inflable`, `pelota-playa`, `escalerilla`, `dona-inflable`, `lentes-corazon`, `chancla`, `traje-bano` (SVG propios).

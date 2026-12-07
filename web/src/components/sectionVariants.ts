@@ -22,6 +22,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     'papel-picado': () => import('./sections/variants/HeroPapelPicado.vue'),
     lazo: () => import('./sections/variants/HeroBow.vue'),
     'sobre-vaquero': () => import('./sections/variants/HeroRodeoEnvelope.vue'),
+    flotador: () => import('./sections/variants/HeroPoolFloat.vue'),
   },
   'music-player': {
     vinilo: () => import('./sections/variants/MusicVinyl.vue'),
@@ -30,6 +31,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     movil: () => import('./sections/variants/MusicMobile.vue'),
     saxofon: () => import('./sections/variants/MusicSax.vue'),
     herradura: () => import('./sections/variants/MusicHorseshoe.vue'),
+    lentes: () => import('./sections/variants/MusicGlasses.vue'),
   },
   blessing: {
     programa: () => import('./sections/variants/BlessingPlaybill.vue'),
@@ -47,6 +49,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     globos: () => import('./sections/variants/SaveTheDateBalloons.vue'),
     'tarjeta-cuenta': () => import('./sections/variants/SaveTheDateCard.vue'),
     'sobre-celeste': () => import('./sections/variants/SaveTheDateCelestial.vue'),
+    toalla: () => import('./sections/variants/SaveTheDateTowel.vue'),
   },
   'photo-arch': {
     ventana: () => import('./sections/variants/PhotoTower.vue'),
@@ -65,6 +68,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     bolsillo: () => import('./sections/variants/LocationPocket.vue'),
     boleto: () => import('./sections/variants/LocationTicket.vue'),
     letrero: () => import('./sections/variants/LocationSignpost.vue'),
+    escalerilla: () => import('./sections/variants/LocationPoolSign.vue'),
   },
   quote: {
     neon: () => import('./sections/variants/QuoteNeon.vue'),
@@ -92,6 +96,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     cintas: () => import('./sections/variants/DressCodeRibbons.vue'),
     'nota-clip': () => import('./sections/variants/DressCodeClipped.vue'),
     botas: () => import('./sections/variants/DressCodeBoots.vue'),
+    'traje-bano': () => import('./sections/variants/DressCodeSwim.vue'),
   },
   'no-kids': { cordon: () => import('./sections/variants/NoKidsRope.vue') },
   countdown: {
@@ -102,6 +107,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     cubos: () => import('./sections/variants/CountdownBlocks.vue'),
     lacres: () => import('./sections/variants/CountdownSeals.vue'),
     banderines: () => import('./sections/variants/CountdownBunting.vue'),
+    pelotas: () => import('./sections/variants/CountdownBeachBalls.vue'),
   },
   'envelope-rain': {
     sobre: () => import('./sections/variants/EnvelopeRainShower.vue'),
@@ -119,6 +125,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     mazo: () => import('./sections/variants/GalleryDeck.vue'),
     clip: () => import('./sections/variants/GalleryClip.vue'),
     cartel: () => import('./sections/variants/GalleryPosters.vue'),
+    'arco-globos': () => import('./sections/variants/GalleryPoolBalloons.vue'),
   },
   hotels: {
     colgantes: () => import('./sections/variants/HotelsHangers.vue'),
@@ -156,7 +163,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
  * `.section--<tipo>--<variante>`): no se descargan, pero cuentan como registrados.
  */
 export const skinVariants: Record<string, string[]> = {
-  rsvp: ['pase', 'carpeta', 'vichy', 'deckle', 'perforado'],
+  rsvp: ['pase', 'carpeta', 'vichy', 'deckle', 'perforado', 'pulsera'],
   dedications: ['postal', 'muro', 'exvoto', 'deseos', 'deckle', 'carta'],
   hotels: ['azulejo', 'deckle', 'perforado'],
   'no-kids': ['deckle'],

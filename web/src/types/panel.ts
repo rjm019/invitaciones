@@ -29,7 +29,7 @@ export interface PanelBrand {
     seal?: string
     frame_zone?: { top?: number; right?: number; bottom?: number; left?: number }
     /** `tarjeta_diseno`: `papeleria` (tarjeta con muesca y lacre) o `sobre` (el de siempre). */
-    design?: 'sobre' | 'papeleria'
+    design?: 'sobre' | 'papeleria' | 'alberca'
   }
 }
 

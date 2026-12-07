@@ -2141,3 +2141,43 @@
     animation: none !important;
   }
 }
+
+/*
+ * Confirmación "pulsera": la tarjeta de la fiesta con una pulsera de acceso de rayas cruzando
+ * arriba, con su broche. Para pool party, ferias y fiestas de día. Sirve en cualquier tema.
+ */
+.section.section--rsvp--pulsera .rsvp__card {
+  max-width: 20rem;
+  margin: 0 auto;
+  padding-top: 3.4rem;
+  overflow: hidden;
+  border: 0.4rem solid var(--color-agua, #52c3cf);
+  border-radius: 1.6rem;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+.section.section--rsvp--pulsera .rsvp__card::before {
+  content: '';
+  position: absolute;
+  inset: 0.9rem -1rem auto;
+  height: 1.7rem;
+  rotate: -2deg;
+  background:
+    radial-gradient(circle at 82% 50%, #fff 0 0.38rem, var(--color-primary-strong) 0.4rem 0.55rem, transparent 0.57rem),
+    repeating-linear-gradient(115deg, var(--color-primary) 0 0.8rem, var(--color-primary-soft) 0.8rem 1.6rem);
+  box-shadow: 0 0.2rem 0.4rem rgb(150 20 90 / 0.25);
+}
+.section.section--rsvp--pulsera .rsvp__body {
+  padding: 0.6rem 1.3rem 1.6rem;
+}
+.section.section--rsvp--pulsera .rsvp__button {
+  margin-top: 1rem;
+  padding: 0.7rem 1.5rem;
+  background: var(--btn-bg, var(--button-gradient));
+  color: var(--t-button-color, var(--btn-color, var(--color-on-button)));
+  font-family: var(--t-button-font, var(--font-button));
+  font-weight: 700;
+  border: var(--btn-border, 0);
+  border-radius: var(--btn-radius, 999px);
+  box-shadow: var(--btn-shadow, none);
+}

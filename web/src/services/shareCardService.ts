@@ -151,13 +151,18 @@ export interface CardArt {
   design?: ShareCardDesign
   /** Fibras del papel de la tarjeta de papelería (una baldosa que se repite). */
   texture?: CardImage | null
+  /** Los dibujos de la tarjeta de alberca (ver drawPoolCard). */
+  pool?: Partial<Record<PoolArt, CardImage | null>>
 }
+
+export type PoolArt = 'palm' | 'palmLight' | 'ladder' | 'ball' | 'flamingo'
 
 /**
  * Diseños de la tarjeta para WhatsApp (`tarjeta_diseno`): `sobre`, el de siempre (sobre al
- * centro, o enmarcado con `tarjeta_marco`), y `papeleria`, la tarjeta con muesca.
+ * centro, o enmarcado con `tarjeta_marco`), `papeleria`, la tarjeta con muesca, y `alberca`,
+ * la de pool party (palmeras y alberca con el QR en un flotador).
  */
-export const SHARE_CARD_DESIGNS = ['sobre', 'papeleria'] as const
+export const SHARE_CARD_DESIGNS = ['sobre', 'papeleria', 'alberca'] as const
 export type ShareCardDesign = (typeof SHARE_CARD_DESIGNS)[number]
 
 /**
@@ -165,7 +170,11 @@ export type ShareCardDesign = (typeof SHARE_CARD_DESIGNS)[number]
  * QR se lee mejor de lejos con el lector de la recepción; en pantalla no hay daño que corregir.
  * El de siempre sigue en Q (aguanta 25 %).
  */
-export const QR_LEVEL: Record<ShareCardDesign, 'L' | 'Q'> = { sobre: 'Q', papeleria: 'L' }
+export const QR_LEVEL: Record<ShareCardDesign, 'L' | 'Q'> = {
+  sobre: 'Q',
+  papeleria: 'L',
+  alberca: 'L',
+}
 
 /** El diseño de la tarjeta: el del evento (`tarjeta_diseno`), si no el del tema, si no `sobre`. */
 export function shareCardDesign(
@@ -431,6 +440,10 @@ export function drawShareCard(
 ): void {
   if (art.design === 'papeleria') {
     drawStationeryCard(ctx, art, text, style)
+    return
+  }
+  if (art.design === 'alberca') {
+    drawPoolCard(ctx, art, text, style)
     return
   }
   if (art.frame) {
@@ -1104,6 +1117,157 @@ function drawMedallion(
     ctx.arc(cx + Math.cos(t) * ring, cy + Math.sin(t) * ring, 2.4, 0, Math.PI * 2)
     ctx.fill()
   }
+}
+
+/** Medidas de la tarjeta de alberca: la orilla del agua y el flotador que lleva el QR. */
+export const POOL_CARD = { water: 1040, floatY: 1412, floatR: 182, plateR: 150, qr: 192, dot: 0.46 }
+
+/** La frase en dos renglones parejos ("¡Vamos a / la alberca!"); una sola palabra va entera. */
+export function twoLines(phrase: string): string[] {
+  const words = phrase.trim().split(/\s+/).filter(Boolean)
+  if (words.length < 2) return words
+  let best: string[] = []
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')]
+    const longest = Math.max(...lines.map((l) => l.length))
+    if (!best.length || longest < Math.max(...best.map((l) => l.length))) best = lines
+  }
+  return best
+}
+
+/**
+ * La tarjeta de pool party (`alberca`): papel rosa con palmeras a los lados, la frase en
+ * manuscrita, el nombre, la edad y la fecha; abajo, la alberca con su orilla, la escalerilla,
+ * la pelota y el flamenco, con el lugar y para quién es en blanco sobre el agua. El QR va en
+ * el centro de un flotador (puntos sobre blanco, para que el lector tenga contraste).
+ */
+function drawPoolCard(ctx: CardContext, art: CardArt, text: ShareCardText, style: CardStyle): void {
+  const W = CARD_WIDTH
+  const H = CARD_HEIGHT
+  const cx = W / 2
+  const P = POOL_CARD
+  const script = (size: number) => `400 ${size}px ${family(style.script, 'cursive')}`
+  const sans = (size: number, weight = 600) =>
+    `${weight} ${size}px ${family(style.serif, 'sans-serif')}`
+  const strong = style.primaryStrong ?? style.primary
+  // El QR, en un fucsia más hondo que los títulos: el lector de un celular pide contraste.
+  const a = normalizeHex(style.primary)
+  const b = normalizeHex(style.text)
+  const ink = a && b ? mix(a, b, 0.5) : strong
+  const image = (img: CardImage | null | undefined, x: number, y: number, w: number) => {
+    if (!img) return
+    const h = (w * img.height) / img.width
+    ctx.drawImage(img.image, 0, 0, img.width, img.height, x, y, w, h)
+  }
+  const line = (
+    value: string,
+    y: number,
+    font: (size: number) => string,
+    size: number,
+    color: string,
+    width = 640,
+  ) => {
+    if (!value) return
+    ctx.font = font(fitFont(ctx, value, font, size, width))
+    ctx.fillStyle = color
+    ctx.fillText(value, cx, y)
+  }
+
+  ctx.fillStyle = style.bg
+  ctx.fillRect(0, 0, W, H)
+
+  // Palmeras: la alta y clara detrás, la fucsia delante, y en la derecha las mismas.
+  const art2 = art.pool ?? {}
+  for (const [img, w, x, bottom] of [
+    [art2.palmLight, 330, -110, P.water - 130],
+    [art2.palm, 250, -70, P.water + 10],
+    [art2.palmLight, 330, W - 220, P.water - 130],
+    [art2.palm, 250, W - 180, P.water + 10],
+  ] as const) {
+    if (img) image(img, x, bottom - (w * img.height) / img.width, w)
+  }
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = style.primarySoft
+  for (const [x, y, r] of [
+    [268, 150, 20],
+    [236, 205, 11],
+    [818, 262, 22],
+    [854, 214, 12],
+  ] as const) {
+    star(ctx, x, y, r)
+  }
+  const title = twoLines(text.phrase || '¡Pool party!')
+  title.forEach((t, i) => line(t, 190 + i * 150, script, 138, strong, 700))
+  let y = title.length > 1 ? 440 : 300
+  line(text.text, y, (s) => sans(s), 38, style.text, 560)
+  y += 175
+  line(text.name, y, script, 150, style.primary, 600)
+  y += 90
+  line(upper(text.kicker), y, (s) => sans(s, 700), 44, style.text, 560)
+  y += 105
+  line(text.date, y, script, 52, strong, 620)
+
+  // La alberca: la orilla fucsia con su filo blanco, el agua en dos tonos y sus brillos.
+  const water = ctx.createLinearGradient(0, P.water, 0, H)
+  water.addColorStop(0, '#59c6d1')
+  water.addColorStop(1, '#2a9db3')
+  ctx.fillStyle = water
+  ctx.fillRect(0, P.water, W, H - P.water)
+  ctx.fillStyle = style.primary
+  ctx.fillRect(0, P.water - 8, W, 26)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, P.water - 16, W, 10)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'
+  for (const [x, ly, w] of [
+    [70, 1250, 170],
+    [820, 1180, 190],
+    [120, 1580, 230],
+    [760, 1596, 150],
+  ] as const) {
+    roundedRect(ctx, x, ly, w, 12, 6)
+    ctx.fill()
+  }
+  image(art2.ladder, 55, P.water - 100, 140)
+
+  line(text.venue, 1108, (s) => sans(s, 700), 44, '#ffffff', 640)
+  line(text.city, 1152, (s) => sans(s), 32, '#ffffff', 640)
+  const guest = [text.guest, text.passes].filter(Boolean).join(' · ')
+  line(guest, 1206, script, 40, '#ffffff', 700)
+
+  image(art2.ball, 80, 1370, 190)
+  image(art2.flamingo, 740, 1300, 320)
+
+  // El flotador: aro rosa con cuatro gajos blancos y, en medio, el QR sobre blanco.
+  const circle = (r: number, color: string) => {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(cx, P.floatY, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  circle(P.floatR, style.primary)
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = P.floatR - P.plateR
+  for (let i = 0; i < 4; i++) {
+    const from = (i * Math.PI) / 2 + Math.PI / 4 - 0.2
+    ctx.beginPath()
+    ctx.arc(cx, P.floatY, (P.floatR + P.plateR) / 2, from, from + 0.4)
+    ctx.stroke()
+  }
+  circle(P.plateR, '#ffffff')
+  drawQr(
+    ctx,
+    art.qr,
+    cx - P.qr / 2,
+    P.floatY - P.qr / 2,
+    P.qr,
+    ink,
+    undefined,
+    false,
+    P.dot,
+    'round',
+  )
 }
 
 /**

@@ -183,6 +183,28 @@
  * cuelga sobre el borde tampoco cabe, porque los botones con brillo (.btn-shine) recortan todo
  * lo que sale de su caja. Todo va en `--btn-bg`, así que no necesita elementos extra.
  */
+/* Inflable: píldora de plástico brillante, con su brillo arriba, como un flotador. */
+.invitation[data-buttons='inflatable'] .inv-btn {
+  --btn-bg:
+    radial-gradient(60% 34% at 32% 20%, rgb(255 255 255 / 0.7), transparent 70%) no-repeat,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-primary) 80%, #fff),
+      var(--color-primary) 55%,
+      var(--color-primary-strong, var(--color-primary))
+    );
+  --btn-color: var(--color-on-button, #fff);
+  --btn-border: 0;
+  --btn-radius: 999px;
+  --btn-shadow:
+    inset 0 -0.18rem 0.3rem rgb(120 0 60 / 0.28),
+    0 0.3rem 0.7rem color-mix(in srgb, var(--color-primary-strong, var(--color-primary)) 34%, transparent);
+  --btn-case: none;
+  --btn-tracking: 0.02em;
+  --btn-decoration: none;
+  --btn-clip: none;
+  --btn-glow: none;
+}
 .invitation[data-buttons='leather'] .inv-btn {
   --btn-stitch: rgb(255 240 225 / 0.8);
   --btn-bg:

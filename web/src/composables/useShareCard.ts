@@ -105,6 +105,20 @@ export function useShareCard() {
       loadImage(resolve(brand.card?.seal)),
       loadImage(stationery ? cottonTexture : null),
     ])
+    const pool =
+      design === 'alberca'
+        ? Object.fromEntries(
+            await Promise.all(
+              Object.entries({
+                palm: 'palmera.svg',
+                palmLight: 'palmera-clara.svg',
+                ladder: 'escalerilla.svg',
+                ball: 'pelota-playa.svg',
+                flamingo: 'flamenco-inflable.svg',
+              }).map(async ([key, file]) => [key, await loadImage(resolve(file))] as const),
+            ),
+          )
+        : undefined
     await fontsReady
 
     // Corrección por diseño (ver QR_LEVEL): Q en la de siempre, L en la de papelería.
@@ -128,6 +142,7 @@ export function useShareCard() {
         frameZone: brand.card?.frame_zone,
         design,
         texture,
+        pool,
       },
       shareCardText(brand, invitation),
       style,

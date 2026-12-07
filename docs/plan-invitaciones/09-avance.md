@@ -878,3 +878,8 @@ Ojo: la carpeta `borrador/` del servidor puede quedar con solo `.invitacion.csv.
 - Buganvilias renderizadas con Blender (`web/scripts/render-buganvilia/`, ver su README): `buganvilia-esquina|guirnalda|ramita|bractea|arco.webp` en `_shared/assets`. Opción global nueva `pagina,,esquinas` = `buganvilias` (`CornerStyle` `bougainvillea`, `Catalog::CORNERS`, `effects/options.css`). La guirnalda va como `adorno_arriba` (hay que copiarla a la media del evento).
 - Evento `boda-centala` (ignorado; `eventos/boda-centala/armar.py`, partiendo de `LACRE`): «Novia & Novio», Salón Centala (Pachuca), hoteles y fotos reales de Centala; fecha 20-nov-2027 y RSVP 20-oct-2027 **provisionales**. Sin historia, trivia, bendición ni canción. Sin deploy a Fly.
 - Pruebas: web 1192 OK, lint y build OK. En la API fallan 2 de `DesignFormatTest` por fechas fijas de 2026-11-10 que ya pasaron (no son de este cambio).
+
+## Cumple 5 de Violeta: tema `alberca` (7-dic)
+- Tema `alberca` («Pool party rosa») con diseño propio en cada sección, cuatro efectos, botón `inflable` e imagen para WhatsApp `alberca` (ver `efectos-reutilizables.md`). La referencia que mandaron tiene derechos: se tomó el estilo, los dibujos son propios y no usan la marca Barbie.
+- Evento `cumple-violeta` (ignorado; `eventos/cumple-violeta/armar.py`): sábado 19-dic-2026, 11:30–17:30, con panel y confirmación, dos avisos al abrir (el mensaje de la mamá no cabe en uno de 160) y el mensaje completo en una sección. Sin itinerario. Plantilla `deploy/plantillas/alberca`.
+- En `main` y en Fly (el evento se subió completo por ser un slug nuevo, sin enlaces de prueba). Faltan lugar, fecha límite real y canción (preguntas 90–93).

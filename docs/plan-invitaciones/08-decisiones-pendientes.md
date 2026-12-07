@@ -194,3 +194,8 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 88. **Madison:** ¿calle y número del Salón Franco? Hoy solo sale «Ixmiquilpan, Hidalgo» y el mapa. ¿La ceremonia es en el mismo salón?
 
 89. **Boda en Centala:** nombres de la pareja, fecha y hora, ¿hay misa aparte (dónde)?, papás y padrinos, canción, mesa de regalos y datos bancarios, preguntas frecuentes (niños, estacionamiento) y fecha límite del RSVP. Hoy todo es relleno en `eventos/boda-centala/armar.py`.
+
+90. **Violeta (cumple 5):** ¿lugar, dirección y enlace de Maps? Hoy dice «Lugar por confirmar».
+91. **Violeta:** ¿fecha límite para confirmar? Quedó 15-dic (provisional).
+92. **Violeta:** ¿canción? Falta el MP3 (se sube en el gestor).
+93. **Violeta:** «cada invitada»: ¿confirman solo las niñas o también el adulto que acompaña? Cambia cuántos pases se generan.

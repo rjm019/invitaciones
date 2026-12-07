@@ -1,0 +1,88 @@
+/*
+ * Efectos de alberca (tema `alberca`, pero globales). Los pinta FabricAmbience detrás del
+ * contenido; los dibujos de los costados (iconos_alberca) usan el CSS de juguetes
+ * (arrullo.css). Lejos de la pantalla (.is-idle) todo se pausa (effects.css). Solo transform,
+ * opacity y las propiedades individuales translate/rotate.
+ */
+
+/* palmeras (palm-trees): una alta clara y una fucsia más baja en cada orilla, meciéndose. */
+.fab-palm {
+  position: absolute;
+  bottom: 0;
+  height: auto;
+  transform-origin: 43% 100%;
+  animation: fab-palm-sway calc(5.5s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+.fab-palm--far {
+  width: clamp(5rem, 30cqi, 9rem);
+  opacity: 0.55;
+}
+.fab-palm--near {
+  width: clamp(3.8rem, 22cqi, 7rem);
+  opacity: 0.8;
+  animation-delay: -2.6s;
+}
+.fab-palm--far.is-left {
+  left: -11cqi;
+  bottom: 22%;
+}
+.fab-palm--near.is-left {
+  left: -9cqi;
+}
+.fab-palm--far.is-right {
+  right: -11cqi;
+  bottom: 22%;
+  scale: -1 1;
+}
+.fab-palm--near.is-right {
+  right: -9cqi;
+  scale: -1 1;
+}
+.fx-pool-strip > .fab .fab-palm--near,
+.fx-pool-strip > .ambience .fab-palm--near {
+  bottom: 4.6rem;
+}
+@keyframes fab-palm-sway {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+
+/* franja_alberca (pool-strip): la alberca al pie; el contenido le deja su alto. */
+.fab .fab-pool.pool {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 5.2rem;
+}
+.fx-pool-strip > .section__content {
+  padding-bottom: 6.2rem;
+}
+
+/* reflejo_agua (water-light): la red de luz del agua, muy tenue, deslizándose. */
+.fab-water {
+  position: absolute;
+  inset: -15%;
+  opacity: 0.5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%237fd6df' stroke-width='3' stroke-linecap='round' opacity='.5'%3E%3Cpath d='M0 40q20-22 40 0t40 0 40 0 40 0M0 120q20 22 40 0t40 0 40 0 40 0M40 0q-18 20 0 40t0 40 0 40 0 40M120 0q18 20 0 40t0 40 0 40 0 40'/%3E%3C/svg%3E")
+    0 0 / 10rem 10rem;
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  animation: fab-water-drift calc(14s * var(--motion-scale)) ease-in-out infinite alternate;
+}
+@keyframes fab-water-drift {
+  from {
+    translate: -3% -2%;
+  }
+  to {
+    translate: 3% 2%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-palm,
+  .fab-water {
+    animation: none;
+  }
+}
