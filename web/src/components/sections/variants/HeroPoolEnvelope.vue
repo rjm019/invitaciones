@@ -7,6 +7,7 @@ import { useMusic } from '@/composables/useMusic'
 import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
+import { decorOr } from '@/services/decorService'
 import { motionTime } from '@/services/effectsService'
 import type { ResolvedSection } from '@/types/event'
 
@@ -14,7 +15,7 @@ import type { ResolvedSection } from '@/types/event'
  * Portada de sobre de alberca (`sobre-alberca`). Cerrada: sobre una mesa de mármol, un sobre
  * rosa apaisado cuya solapa curva trae impresa la fiesta (palmeras, destellos, la alberca, la
  * pelota, el flamenco, el nombre y «cumple N») y la cierra un sello de lacre rosa con la
- * inicial; detrás asoma la foto en un marco de arco, y alrededor hay pelota, lentes, sombrilla,
+ * inicial; detrás asoma la foto (`imagen_foto_sobre`, o la de la portada) en un marco de arco, y alrededor hay pelota, lentes, sombrilla,
  * conchas, estrella de mar y bebida. Al tocar empieza la música, el sello salta, la solapa se
  * dobla, la foto sale del sobre y entra la portada abierta de `flotador` con sus detalles de
  * playa. Con "menos movimiento" (o en la vista previa) ya aparece abierta. Solo transform,
@@ -46,7 +47,12 @@ const age = computed(() => props.section.subtitle || event.value.subtitle || '')
 // «Cumplo 5» → el número va grande; sin número, la frase va tal cual.
 const years = computed(() => age.value.match(/\d+/)?.[0] ?? '')
 const button = computed(() => props.section.button ?? 'Toca el sobre')
-const photo = computed(() => resolveAsset.value(props.section.image ?? null))
+// La foto que asoma del sobre (`imagen_foto_sobre`); sin ella, la de la portada.
+const photo = computed(
+  () =>
+    decorOr(props.section.decor ?? {}, 'envelope_photo', null) ??
+    resolveAsset.value(props.section.image ?? null),
+)
 const art = (file: string) => resolveAsset.value(file) ?? ''
 
 // Destellos de la solapa: posición en %, tamaño en cqi, color y retraso.
@@ -209,8 +215,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 /* La foto en arco, metida detrás del sobre: al abrirlo sale hacia arriba. */
 .pe__photo {
   position: relative;
-  width: 60%;
-  margin: 0 0 -17%;
+  width: 64%;
+  margin: 0 0 -13%;
   padding: 0.4rem;
   border-radius: 999px 999px 1rem 1rem;
   background: #fff;
@@ -222,9 +228,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .pe__img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: 50% 45%;
+  object-position: 50% 30%;
   border-radius: 999px 999px 0.7rem 0.7rem;
 }
 .pe__env {
@@ -403,7 +409,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .pe__glasses {
   position: absolute;
-  right: -3%;
+  right: 0;
   bottom: -13%;
   z-index: 4;
   width: 38%;
