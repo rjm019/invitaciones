@@ -16,14 +16,16 @@ import type { ResolvedSection } from '@/types/event'
  * Portada de sobre de alberca (`sobre-alberca`). Cerrada: sobre una mesa de mármol, un sobre
  * rosa apaisado cuya solapa curva trae impresa la fiesta (palmeras, destellos, la alberca, la
  * pelota, el flamenco, el nombre y «cumple N») y la cierra un sello de lacre rosa con la
- * inicial. Arriba va el título de la portada; detrás del sobre asoma la foto (`imagen_foto_sobre`,
- * o la de la portada) en un marco de arco, recortada hacia la festejada, y alrededor, con aire,
- * hay pelota, lentes, sombrilla, bebida, flor, esmalte, toallas, concha y estrella de mar. Todo
- * va en capas que siguen al dedo o al cursor (`usePointerLayers`): la foto, el sobre y los
- * adornos se mueven a distinta profundidad. Al tocar empieza la música, el sello salta, la solapa se
- * dobla, la foto sale del sobre y entra la portada abierta de `flotador` con sus detalles de
- * playa. Con "menos movimiento" (o en la vista previa) ya aparece abierta. Solo transform,
- * opacity y translate/rotate/scale. Sirve en cualquier tema.
+ * inicial. Arriba, chico, va el título de la portada. La foto (`imagen_foto_sobre`, o la de la
+ * portada) va redonda en un aro de flotador, medio encimada en la esquina de abajo a la derecha,
+ * como en `sobre-vaquero`; los lentes, abajo a la izquierda. Alrededor, con aire, hay sombrilla,
+ * bebida, flor, esmalte, toallas, concha y estrella de mar, en capas que siguen al dedo o al
+ * cursor (`usePointerLayers`). El sobre también va en capas (interior, foto de adentro, bolsillo
+ * y solapa) para que, al tocar, la foto se guarde en él: empieza la música, el sello salta, la
+ * solapa se abre, la foto vuela a la boca del sobre y se mete, la solapa se cierra, el sello
+ * vuelve y entra la portada abierta de `flotador` con sus detalles de playa. Con "menos
+ * movimiento" (o en la vista previa) ya aparece abierta. Solo transform, opacity y
+ * translate/rotate/scale. Sirve en cualquier tema.
  */
 const props = defineProps<{ section: ResolvedSection }>()
 const { event, resolveAsset } = useEvent()
@@ -85,7 +87,7 @@ function open() {
     return
   }
   phase.value = 'opening'
-  timers.push(setTimeout(() => (phase.value = 'open'), 1900 * motionScale()))
+  timers.push(setTimeout(() => (phase.value = 'open'), 2750 * motionScale()))
 }
 onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
@@ -116,21 +118,24 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     <h1 v-if="title" class="pe__kicker" data-text="title">{{ title }}</h1>
 
     <div class="pe__stage">
-      <span v-if="photo" class="pe__layer pe__layer--photo" style="--d: 1.1">
-        <figure class="pe__photo">
-          <span class="pe__crop">
-            <img :src="photo" :alt="name" class="pe__img fx-photo" decoding="async" />
-          </span>
-        </figure>
-      </span>
-
       <span class="pe__layer pe__layer--env" style="--d: 0.35">
       <div class="pe__env">
         <img :src="art('pelota-playa.svg')" alt="" class="pe__ball" />
+        <!-- Capas del sobre: interior, la foto que se guarda, el bolsillo y la solapa. -->
+        <span class="pe__back" aria-hidden="true" />
+        <figure v-if="photo" class="pe__round pe__round--inside" aria-hidden="true">
+          <span class="pe__crop"><img :src="photo" alt="" class="pe__img fx-photo" decoding="async" /></span>
+        </figure>
         <span class="pe__body">
           <svg viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true">
-            <path class="pe__side" d="M0 40 520 450 0 780Z" />
-            <path class="pe__side" d="M1200 40 680 450 1200 780Z" />
+            <defs>
+              <linearGradient id="pe-paper" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="780">
+                <stop offset="0" stop-color="#ffbbd8" />
+                <stop offset="1" stop-color="#ffa6cd" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#pe-paper)" d="M0 40 520 450 0 780Z" />
+            <path fill="url(#pe-paper)" d="M1200 40 680 450 1200 780Z" />
             <path class="pe__bottom" d="M0 780 520 415Q600 365 680 415L1200 780Z" />
             <path class="pe__fold" d="M8 776 520 415Q600 365 680 415L1192 776" />
           </svg>
@@ -193,6 +198,10 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           <span class="pe__initial">{{ initial }}</span>
         </span>
         <img :src="art('lentes-corazon.svg')" alt="" class="pe__glasses" />
+        <!-- La foto, redonda en un aro de flotador, medio encimada en la esquina. -->
+        <figure v-if="photo" class="pe__round pe__round--corner">
+          <span class="pe__crop"><img :src="photo" :alt="name" class="pe__img fx-photo" decoding="async" /></span>
+        </figure>
       </div>
       </span>
     </div>
@@ -227,23 +236,18 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     linear-gradient(160deg, #fdf8f9, #f6eaef 55%, #fcf6f7);
 }
 .pe__stage {
+  --pe-w: min(82cqi, 30rem, 60svh);
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(84cqi, 27rem, 48svh);
+  width: var(--pe-w);
+  /* Corrido a la izquierda y con espacio abajo: la foto sobresale por la esquina. */
+  margin-right: 7cqi;
+  padding: calc(var(--pe-w) * 0.1) 0 calc(var(--pe-w) * 0.15);
 }
 /* Las capas: cada una se corre con el dedo según su profundidad (--d; negativa, al revés). */
 .pe__layer {
   translate: calc(var(--px, 0) * var(--d) * 0.9rem) calc(var(--py, 0) * var(--d) * 0.6rem);
-}
-.pe__layer--photo {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: -12%;
-  rotate: calc(-3deg + var(--px, 0) * 2deg);
 }
 .pe__layer--env {
   position: relative;
@@ -257,18 +261,18 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   margin: 0;
   font-family: var(--t-title-font, var(--font-script));
   font-weight: 400;
-  font-size: calc(clamp(1.7rem, 8.4cqi, 2.6rem) * var(--t-title-size, 1));
+  font-size: calc(clamp(1.3rem, 5.8cqi, 1.9rem) * var(--t-title-size, 1));
   line-height: 1.25;
   color: var(--t-title-color, var(--pe-deep));
 }
 .pe__kicker::before,
 .pe__kicker::after {
   content: '';
-  width: 0.75rem;
+  width: 0.5rem;
   aspect-ratio: 1;
   background: var(--pe-agua);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
@@ -276,33 +280,48 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .pe__kicker::after {
   background: var(--pe-sun);
 }
-/* La foto en arco, metida detrás del sobre: al abrirlo sale hacia arriba. */
-.pe__photo {
-  position: relative;
-  width: 58%;
+/*
+ * La foto redonda en un aro de flotador (gajos rosa y blanco). Afuera va medio encimada en la
+ * esquina; la copia de adentro espera en la boca del sobre, invisible, y aparece cuando la de
+ * afuera llega a ese lugar, para meterse detrás del bolsillo.
+ */
+.pe__round {
+  position: absolute;
+  width: 40%;
   margin: 0;
-  padding: 0.4rem;
-  border-radius: 999px 999px 1rem 1rem;
-  background: #fff;
+  padding: 3.4%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--pe-pink) 0 30deg, #fff 30deg 60deg);
   box-shadow:
-    0 0 0 0.2rem var(--pe-pink),
-    0 0.8rem 1.6rem rgb(120 30 80 / 0.22);
-  animation: pe-peek calc(4.6s * var(--motion-scale)) ease-in-out infinite alternate;
+    0 0 0 0.12rem #fff,
+    0 0.5rem 1rem rgb(120 30 80 / 0.28);
 }
-/* Recortada hacia la festejada: la foto se acerca a ella dentro del arco. */
+.pe__round--corner {
+  right: -12%;
+  bottom: -26%;
+  z-index: 6;
+  rotate: 6deg;
+}
+.pe__round--inside {
+  left: 30%;
+  top: -20%;
+  z-index: 2;
+  opacity: 0;
+}
 .pe__crop {
   display: block;
   overflow: hidden;
-  border-radius: 999px 999px 0.7rem 0.7rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.16rem #fff;
 }
 .pe__img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   object-fit: cover;
-  object-position: 46% 58%;
-  scale: 1.4;
-  transform-origin: 46% 58%;
+  object-position: 46% 56%;
+  scale: 1.25;
+  transform-origin: 46% 56%;
 }
 .pe__env {
   position: relative;
@@ -311,21 +330,27 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   width: 100%;
   aspect-ratio: 1200 / 780;
 }
-.pe__body {
+/* El interior del sobre (se ve cuando la solapa se abre) y su sombra en la mesa. */
+.pe__back {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 0.5rem;
-  background: linear-gradient(170deg, #ffb3d4, #ff9cc7);
+  background: linear-gradient(180deg, #f27bb2, #ff9cc7 60%);
   box-shadow: 0 1.1rem 1.6rem -0.5rem rgb(120 30 80 / 0.35);
+}
+/* El bolsillo: laterales y fondo, por encima de la foto de adentro. */
+.pe__body {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 0.5rem;
 }
 .pe__body svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-.pe__side {
-  fill: rgb(255 255 255 / 0.1);
 }
 .pe__bottom {
   fill: #ffa9ce;
@@ -338,7 +363,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .pe__flap {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 2;
+  z-index: 4;
   transform-origin: 50% 0;
 }
 .pe__flap svg {
@@ -436,7 +461,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   position: absolute;
   left: 50%;
   top: 70%;
-  z-index: 3;
+  z-index: 5;
   width: 23%;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -480,11 +505,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .pe__glasses {
   position: absolute;
-  right: 0;
-  bottom: -13%;
-  z-index: 4;
-  width: 38%;
-  rotate: -12deg;
+  left: -4%;
+  bottom: -14%;
+  z-index: 5;
+  width: 36%;
+  rotate: 10deg;
   filter: drop-shadow(0 0.4rem 0.4rem rgb(120 20 80 / 0.25));
 }
 .pe__layer--flower,
@@ -570,51 +595,103 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   animation: pe-pulse calc(1.5s * var(--motion-scale)) ease-in-out infinite alternate;
 }
 
-/* Apertura: el sello salta, la solapa se dobla, la foto sale y todo se va. */
+/*
+ * Apertura (2.75 s): el sello salta, la solapa se abre, la foto de la esquina vuela a la boca
+ * del sobre, la de adentro toma su lugar y se mete detrás del bolsillo, la solapa se cierra, el
+ * sello vuelve, el sobre late y todo se desvanece.
+ */
 .pe--opening .pe__seal {
-  animation: pe-seal calc(0.45s * var(--motion-scale)) ease-in forwards;
+  animation: pe-seal calc(2.3s * var(--motion-scale)) ease-in-out forwards;
 }
 .pe--opening .pe__flap {
-  animation: pe-flap calc(0.5s * var(--motion-scale)) calc(0.3s * var(--motion-scale)) ease-in forwards;
+  animation: pe-flap calc(1.85s * var(--motion-scale)) calc(0.25s * var(--motion-scale)) ease-in-out
+    forwards;
 }
-.pe--opening .pe__photo {
-  animation: pe-out calc(0.8s * var(--motion-scale)) calc(0.65s * var(--motion-scale))
-    cubic-bezier(0.25, 1.2, 0.4, 1) forwards;
+.pe--opening .pe__round--corner {
+  animation:
+    pe-fly calc(0.6s * var(--motion-scale)) calc(0.6s * var(--motion-scale)) cubic-bezier(0.3, 0.9, 0.4, 1)
+      forwards,
+    pe-hide 0s calc(1.2s * var(--motion-scale)) forwards;
+}
+.pe--opening .pe__round--inside {
+  animation: pe-tuck calc(0.5s * var(--motion-scale)) calc(1.2s * var(--motion-scale)) ease-in forwards;
+}
+.pe--opening .pe__env {
+  animation: pe-beat calc(0.3s * var(--motion-scale)) calc(2.1s * var(--motion-scale)) ease-out;
 }
 .pe--opening {
-  animation: pe-leave calc(0.45s * var(--motion-scale)) calc(1.45s * var(--motion-scale)) ease-in
+  animation: pe-leave calc(0.4s * var(--motion-scale)) calc(2.35s * var(--motion-scale)) ease-in
     forwards;
 }
 .pe--opening .pe__tap {
-  animation: none;
-  opacity: 0;
+  animation: pe-leave calc(0.3s * var(--motion-scale)) ease-in forwards;
 }
 @keyframes pe-seal {
-  to {
+  0% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  15%,
+  86% {
     opacity: 0;
-    scale: 1.6;
-    rotate: 25deg;
+    scale: 1.5;
+    rotate: 20deg;
+  }
+  94% {
+    opacity: 1;
+    scale: 0.9;
+    rotate: -4deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
   }
 }
+/* La solapa se dobla hacia arriba, espera abierta y se vuelve a cerrar. */
 @keyframes pe-flap {
-  to {
+  0% {
+    transform: scaleY(1);
+  }
+  24%,
+  78% {
     transform: scaleY(0);
   }
+  100% {
+    transform: scaleY(1);
+  }
 }
-@keyframes pe-out {
+/* De la esquina a la boca del sobre (el lugar de la copia de adentro), derecha. */
+@keyframes pe-fly {
   to {
-    translate: 0 -34%;
-    scale: 1.18;
+    translate: -105% -137.5%;
+    rotate: 0deg;
+  }
+}
+@keyframes pe-hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pe-tuck {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 46%;
+  }
+}
+@keyframes pe-beat {
+  50% {
+    scale: 1.04;
   }
 }
 @keyframes pe-leave {
   to {
     opacity: 0;
-  }
-}
-@keyframes pe-peek {
-  to {
-    translate: 0 -0.55rem;
   }
 }
 @keyframes pe-bob {
@@ -644,7 +721,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pe__photo,
   .pe__ball,
   .pe__prop,
   .pe__spark,

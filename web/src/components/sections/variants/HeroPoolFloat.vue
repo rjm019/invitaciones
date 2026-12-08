@@ -8,7 +8,6 @@ import { usePreview } from '@/composables/usePreview'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { dateParts, hourMinute, time12h } from '@/services/dateFormatService'
-import { decorOr } from '@/services/decorService'
 import type { ResolvedSection } from '@/types/event'
 
 /**
@@ -19,9 +18,9 @@ import type { ResolvedSection } from '@/types/event'
  * corazón. Con "menos movimiento" (o en la vista previa) ya aparece abierta y quieta. Solo
  * transform y opacity. Sirve en cualquier tema.
  *
- * Con `beach` las fotos van en capas: la de la portada al frente y, si hay `imagen_foto_sobre`,
- * esa detrás, girada y asomando; al tocarlas cambian de lugar. La página entera sigue al dedo o
- * al cursor (`usePointerLayers`): fotos y adornos se mueven a distinta profundidad.
+ * Con `beach` (la que abre `sobre-alberca`) lleva detalles de playa y la página sigue al dedo o
+ * al cursor (`usePointerLayers`): la foto y los adornos se mueven a distinta profundidad. La foto
+ * es siempre una sola: la de la portada.
  */
 // `opened`: llega abierta (la pone `sobre-alberca`); `beach`: más detalles de playa.
 const props = defineProps<{ section: ResolvedSection; opened?: boolean; beach?: boolean }>()
@@ -40,17 +39,8 @@ const title = computed(() => props.section.title ?? '¡Vamos a la alberca!')
 const age = computed(() => props.section.subtitle || event.value.subtitle || '')
 const button = computed(() => props.section.button ?? 'Toca para entrar')
 const photo = computed(() => resolveAsset.value(props.section.image ?? null))
-// Las fotos en capas (solo con `beach`): la de la portada y, detrás, la del sobre.
-const layered = computed(() => {
-  const back = props.beach ? decorOr(props.section.decor ?? {}, 'envelope_photo', null) : null
-  return back && back !== photo.value ? [photo.value!, back] : []
-})
-const front = ref(0)
 const root = ref<HTMLElement | null>(null)
 usePointerLayers(root)
-function swap() {
-  if (layered.value.length) front.value = 1 - front.value
-}
 const when = computed(() => {
   const iso = event.value.starts_at
   if (!iso) return ''
@@ -99,30 +89,7 @@ function enter() {
       <h1 class="hp__title" data-text="title">{{ title }}</h1>
       <p v-if="section.text" class="hp__text" data-text="text">{{ section.text }}</p>
 
-      <div
-        v-if="open && layered.length"
-        class="hp__photo hp__stack"
-        role="button"
-        tabindex="0"
-        :aria-label="`Ver la otra foto de ${name}`"
-        @click.stop="swap"
-        @keydown.enter.prevent.stop="swap"
-      >
-        <figure
-          v-for="(src, i) in layered"
-          :key="src"
-          class="hp__layer"
-          :class="i === front ? 'is-front' : 'is-back'"
-        >
-          <img :src="src" :alt="i === front ? name : ''" class="hp__img fx-photo" decoding="async" />
-        </figure>
-        <span class="hp__swap" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4" /></svg>
-        </span>
-        <img :src="art('lentes-corazon.svg') ?? ''" alt="" class="hp__glasses" />
-        <img :src="art('dona-inflable.svg') ?? ''" alt="" class="hp__donut" />
-      </div>
-      <figure v-else-if="open && photo" class="hp__photo">
+      <figure v-if="open && photo" class="hp__photo">
         <img :src="photo" :alt="name" class="hp__img fx-photo" decoding="async" />
         <img :src="art('lentes-corazon.svg') ?? ''" alt="" class="hp__glasses" />
         <img :src="art('dona-inflable.svg') ?? ''" alt="" class="hp__donut" />
@@ -286,56 +253,10 @@ function enter() {
   text-transform: none;
   letter-spacing: 0.04em;
 }
-/* Fotos en capas: la de atrás asoma girada; al tocar, cambian de lugar. Siguen al dedo. */
-.hp__stack {
-  display: grid;
-  margin-top: 1.4rem;
-  cursor: pointer;
-  /* transform, no translate: translate es de la entrada (hp-rise) */
-  transform: translate(calc(var(--px, 0) * 0.8rem), calc(var(--py, 0) * 0.5rem));
-  -webkit-tap-highlight-color: transparent;
-}
-.hp__layer {
-  grid-area: 1 / 1;
-  margin: 0;
-  transition:
-    transform calc(0.6s * var(--motion-scale)) cubic-bezier(0.3, 1.25, 0.5, 1),
-    opacity calc(0.4s * var(--motion-scale)) ease;
-}
-.hp__layer.is-front {
-  z-index: 2;
-  transform: translate(-9%, 4%) rotate(calc(-4deg + var(--px, 0) * 1.5deg)) scale(0.9);
-}
-.hp__layer.is-back {
-  z-index: 1;
-  transform: translate(17%, -9%) rotate(calc(9deg - var(--px, 0) * 2deg)) scale(0.8);
-}
-/* Un circulito con flechas avisa que las fotos se cambian. */
-.hp__swap {
-  position: absolute;
-  right: -2%;
-  top: -6%;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-primary);
-  box-shadow: 0 0 0 0.2rem #fff, 0 0.3rem 0.6rem rgb(150 20 90 / 0.3);
-  animation: hp-pulse calc(1.6s * var(--motion-scale)) ease-in-out infinite alternate;
-}
-.hp__swap svg {
-  width: 58%;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hp__stack .hp__glasses,
-.hp__stack .hp__donut {
-  z-index: 3;
+/* La foto sigue al dedo (transform: translate es de la entrada, hp-rise). */
+.hp__sky--beach .hp__photo {
+  transform: translate(calc(var(--px, 0) * 0.8rem), calc(var(--py, 0) * 0.5rem))
+    rotate(calc(var(--px, 0) * 1.5deg));
 }
 /* Más aire entre bloques cuando llega desde el sobre. */
 .hp__sky--beach {
@@ -458,12 +379,8 @@ function enter() {
   .hp__photo,
   .hp__donut,
   .hp__deco,
-  .hp__swap,
   .hp__tap {
     animation: none !important;
-  }
-  .hp__layer {
-    transition: none;
   }
   .hp__road {
     animation: none !important;
