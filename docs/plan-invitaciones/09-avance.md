@@ -892,3 +892,5 @@ Reestructura «pool party & spa» (7-dic): pantalla del sobre con título arriba
 
 
 Corrección del sobre (7-dic, a pedido del usuario): título de la portada más chico; la foto del sobre va redonda en un aro de flotador, medio encimada abajo a la derecha (como `sobre-vaquero`) y los lentes abajo a la izquierda; el sobre va en capas (interior `.pe__back`, foto de adentro, bolsillo `.pe__body`, solapa, sello) y al abrir la foto vuela a la boca del sobre y se guarda en él (2.75 s). `flotador` con `beach` vuelve a una sola foto (la de la portada). En Violeta, las fotos en capas son la sección `capa` (tres fotos, después de vestimenta).
+
+Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las orillas de la pantalla (sin el espacio de la página ni ancho máximo) y en escritorio las franjas van a todo lo ancho (`theme.css`); el contenido sigue centrado.

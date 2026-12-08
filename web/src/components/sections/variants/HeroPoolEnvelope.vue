@@ -543,7 +543,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   animation-delay: -1.4s;
 }
 .pe__layer--umbrella {
-  left: -6cqi;
+  left: max(-6cqi, -2rem);
   top: 27%;
   width: min(25cqi, 8rem);
 }

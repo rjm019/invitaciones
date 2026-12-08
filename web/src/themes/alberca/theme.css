@@ -82,3 +82,21 @@
   white-space: pre-line;
   color: var(--t-text-color, var(--color-text));
 }
+
+/*
+ * Un solo fondo de orilla a orilla: la portada (sobre y portada abierta) se come el espacio de
+ * la página y llega a los bordes de la pantalla, sin recuadro ni adornos cortados; en
+ * escritorio las franjas también van a todo lo ancho (el contenido sigue centrado a su ancho).
+ */
+:root[data-theme='alberca'] .section--hero-envelope {
+  margin: calc(-1 * var(--section-gap)) calc(-1 * var(--section-gap)) 0;
+  padding-inline: 0;
+}
+:root[data-theme='alberca'] .section--hero-envelope .section__content {
+  max-width: none;
+}
+@media (min-width: 64rem) {
+  :root[data-theme='alberca'] .invitation__grid {
+    max-width: none;
+  }
+}
