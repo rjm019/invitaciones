@@ -1423,7 +1423,7 @@ RODEO = [
 
 
 # Cumple 6 de Renata (tema `alberca`): el mismo diseño del cumple de Violeta (pool party & spa)
-# con datos ficticios y fotos libres (media-alberca/, CREDITOS-alberca.md; sin rostros). Con
+# con datos ficticios y fotos libres de niñas en la alberca (media-alberca/, CREDITOS-alberca.md). Con
 # confirmación por invitación (panel y /i/); la canción se sube en el gestor.
 ALBERCA = [
     ('evento', 'tipo', 'cumple'),
@@ -1446,7 +1446,7 @@ ALBERCA = [
     ('portada', 'titulo', '¡Pool party & Spa!'),
     ('portada', 'texto', 'Te invito a mi fiesta'),
     ('portada', 'boton', 'Toca para entrar'),
-    ('portada', 'imagen', 'renata-flamingo.webp'),
+    ('portada', 'imagen', 'renata-portada.webp'),
     ('portada', 'imagen_foto_sobre', 'renata-sobre.webp'),
 
     ('frase-2', 'visible', 'SI'),
@@ -1480,20 +1480,20 @@ ALBERCA = [
     ('vestimenta', 'colores', '#D22F7D #EF4F96 #FBC4DB #52C3CF'),
 
     ('capa', 'visible', 'SI'),
-    ('capa', 'imagen', 'lentes.webp'),
+    ('capa', 'imagen', 'risas.webp'),
     ('capa', 'variante', 'alta'),
     ('capa', 'sin_oscurecer', 'SI'),
-    ('capa', 1, 'foto', 'flotadores.webp'),
-    ('capa', 2, 'foto', 'pastel.webp'),
+    ('capa', 1, 'foto', 'gemela-der.webp'),
+    ('capa', 2, 'foto', 'bajo-el-agua.webp'),
 
     ('galeria', 'visible', 'SI'),
     ('galeria', 'titulo', 'Renata'),
     ('galeria', 'subtitulo', 'Mis seis años'),
-    ('galeria', 1, 'foto', 'renata-flamingo.webp'),
-    ('galeria', 2, 'foto', 'lentes.webp'),
-    ('galeria', 3, 'foto', 'flotadores.webp'),
-    ('galeria', 4, 'foto', 'pastel.webp'),
-    ('galeria', 5, 'foto', 'chapoteo.webp'),
+    ('galeria', 1, 'foto', 'renata-portada.webp'),
+    ('galeria', 2, 'foto', 'risas.webp'),
+    ('galeria', 3, 'foto', 'gemela-izq.webp'),
+    ('galeria', 4, 'foto', 'reese.webp'),
+    ('galeria', 5, 'foto', 'bajo-el-agua.webp'),
 
     ('cuenta_regresiva', 'visible', 'SI'),
     ('cuenta_regresiva', 'titulo', 'Faltan'),

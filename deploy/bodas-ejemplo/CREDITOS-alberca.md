@@ -1,10 +1,11 @@
 # Créditos de las fotos de la invitación de ejemplo cumple-renata
 
-Todas son de Wikimedia Commons, con licencias libres que permiten el uso comercial (se atribuye a la persona autora). Ninguna foto muestra un rostro reconocible: la portada y el sobre son recortes de un niño chapoteando sobre un flotador, con la cara cortada. Se recortaron y convirtieron a WebP (máximo 1500 px de origen), cada una con su versión `-480`.
+Fotos de niñas en la alberca con licencia libre **CC BY 2.0** (se permite el uso comercial con atribución a quien las tomó). Se recortaron en vertical y convirtieron a WebP, cada una con su versión `-480`. Son personas reales que sus familias o una campaña pública publicaron con esa licencia; no se usan para presentarlas de forma ofensiva y se retiran si lo piden.
 
 | Archivo | Autor | Licencia | URL |
 |---|---|---|---|
-| renata-flamingo.webp, renata-sobre.webp, chapoteo.webp | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:A_cheerful_child_is_splashing_in_a_pool_while_sitting_on_a_bright_pink_flamingo_float.jpg |
-| lentes.webp | lilivanili (Londres) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pink_kids_sunglasses_(2284066055).jpg |
-| flotadores.webp | PattayaPatrol | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:DFC_1862_Two_colorful_inflatable_pool_floats_-_a_pink_flamingo_and_a_green_turtle_-_resting_on_the_sandy_shore_as_gentle_waves_lap_nearby.jpg |
-| pastel.webp | Marycollinsc | CC0 | https://commons.wikimedia.org/wiki/File:Light_pink_sparkly_birthday_cake.jpg |
+| renata-portada.webp | donnierayjones («Amelia in the Pool») | CC BY 2.0 | https://www.flickr.com/photos/11946169@N00/18443918061 |
+| renata-sobre.webp, reese.webp | donnierayjones («Reese in the Pool») | CC BY 2.0 | https://www.flickr.com/photos/11946169@N00/18437942782 |
+| gemela-izq.webp, gemela-der.webp | donnierayjones («Cheeesin») | CC BY 2.0 | https://www.flickr.com/photos/11946169@N00/18599287184 |
+| risas.webp | PoolSafely (U.S. Consumer Product Safety Commission), «All smiles while blowing bubbles» | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:All_smiles_while_blowing_bubbles_(34741833963).jpg |
+| bajo-el-agua.webp | peasap («Let's Go Swimming!») | CC BY 2.0 | https://www.flickr.com/photos/21314760@N00/825059658 |
