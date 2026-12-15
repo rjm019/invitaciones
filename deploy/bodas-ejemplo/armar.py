@@ -54,7 +54,7 @@ def panel_key():
     return '-'.join(''.join(secrets.choice(alphabet) for _ in range(4)) for _ in range(3))
 
 
-def install(slug, design, guests, media, credits='CREDITOS.md', dedications=None):
+def install(slug, design, guests, media, credits='CREDITOS.md', dedications=None, extra_settings=None):
     d = os.path.join(ROOT, 'eventos', slug)
     os.makedirs(os.path.join(d, 'media'), exist_ok=True)
     rows = [list(i) if len(i) == 4 else [i[0], '', i[1], i[2]] for i in design]
@@ -65,6 +65,8 @@ def install(slug, design, guests, media, credits='CREDITOS.md', dedications=None
     settings.pop('demo', None)
     settings['publicado'] = 'SI'
     settings.setdefault('clave_panel', panel_key())
+    for k, v in (extra_settings or {}).items():
+        settings.setdefault(k, v)
     write(os.path.join(d, 'ajustes.csv'), ['clave', 'valor'], list(settings.items()))
 
     # Invitaciones: solo la primera vez (después las maneja el panel).
@@ -1420,6 +1422,106 @@ RODEO = [
 ]
 
 
+# Cumple 6 de Renata (tema `alberca`): el mismo diseño del cumple de Violeta (pool party & spa)
+# con datos ficticios y fotos libres (media-alberca/, CREDITOS-alberca.md; sin rostros). Con
+# confirmación por invitación (panel y /i/); la canción se sube en el gestor.
+ALBERCA = [
+    ('evento', 'tipo', 'cumple'),
+    ('evento', 'tema', 'alberca'),
+    ('evento', 'festejada', 'Renata'),
+    ('evento', 'festejada_corto', 'Renata'),
+    ('evento', 'subtitulo', 'Cumple 6'),
+    ('evento', 'titulo', 'Cumple 6 de Renata'),
+    ('evento', 'inicia', '2027-04-17 12:00'),
+    ('evento', 'zona_horaria', 'America/Mexico_City'),
+    ('evento', 'salon', 'Jardín Las Palmas'),
+    ('evento', 'salon_ciudad', 'Cuernavaca, Morelos'),
+    ('evento', 'salon_maps', 'https://maps.google.com/?q=Cuernavaca,+Morelos'),
+    ('evento', 'rsvp_modo', 'token'),
+    ('evento', 'rsvp_limite', '2027-04-03'),
+    ('evento', 'tarjeta_frase', '¡Vamos a la alberca!'),
+    ('evento', 'tarjeta_texto', 'Te invito a mi pool party & spa'),
+
+    ('portada', 'visible', 'SI'),
+    ('portada', 'titulo', '¡Pool party & Spa!'),
+    ('portada', 'texto', 'Te invito a mi fiesta'),
+    ('portada', 'boton', 'Toca para entrar'),
+    ('portada', 'imagen', 'renata-flamingo.webp'),
+    ('portada', 'imagen_foto_sobre', 'renata-sobre.webp'),
+
+    ('frase-2', 'visible', 'SI'),
+    ('frase-2', 'variante', 'spa'),
+    ('frase-2', 'texto', 'Girls only! 💕 Un día de sol, diversión y mucho pink para disfrutar entre mamás y niñas.'),
+
+    ('musica', 'visible', 'SI'),
+    ('musica', 'titulo', 'Mi canción'),
+    ('musica', 'texto', 'Para bailar en la alberca'),
+
+    ('fecha', 'visible', 'SI'),
+    ('fecha', 'titulo', 'Guarda la fecha'),
+    ('fecha', 'texto', 'De 12:00 pm a 6:00 pm'),
+    ('fecha', 'boton', 'Guardar la fecha'),
+    ('fecha', 'cuenta', 'NO'),
+
+    ('ubicacion', 'visible', 'SI'),
+    ('ubicacion', 'titulo', '¿Dónde?'),
+    ('ubicacion', 'boton', 'Ver ubicación'),
+    ('ubicacion', 1, 'tipo', 'recepcion'),
+    ('ubicacion', 1, 'etiqueta', 'Te esperamos en'),
+    ('ubicacion', 1, 'lugar', 'Jardín Las Palmas'),
+    ('ubicacion', 1, 'hora', '12:00'),
+    ('ubicacion', 1, 'direccion', 'Av. de las Palmas 45, Cuernavaca, Morelos'),
+    ('ubicacion', 1, 'maps', 'https://maps.google.com/?q=Cuernavaca,+Morelos'),
+
+    ('vestimenta', 'visible', 'SI'),
+    ('vestimenta', 'titulo', '¿Qué me pongo?'),
+    ('vestimenta', 'subtitulo', 'Look de alberca en rosa'),
+    ('vestimenta', 'texto', 'Trae tu traje de baño, sandalias, toalla y muchas ganas de chapotear.'),
+    ('vestimenta', 'colores', '#D22F7D #EF4F96 #FBC4DB #52C3CF'),
+
+    ('capa', 'visible', 'SI'),
+    ('capa', 'imagen', 'lentes.webp'),
+    ('capa', 'variante', 'alta'),
+    ('capa', 'sin_oscurecer', 'SI'),
+    ('capa', 1, 'foto', 'flotadores.webp'),
+    ('capa', 2, 'foto', 'pastel.webp'),
+
+    ('galeria', 'visible', 'SI'),
+    ('galeria', 'titulo', 'Renata'),
+    ('galeria', 'subtitulo', 'Mis seis años'),
+    ('galeria', 1, 'foto', 'renata-flamingo.webp'),
+    ('galeria', 2, 'foto', 'lentes.webp'),
+    ('galeria', 3, 'foto', 'flotadores.webp'),
+    ('galeria', 4, 'foto', 'pastel.webp'),
+    ('galeria', 5, 'foto', 'chapoteo.webp'),
+
+    ('cuenta_regresiva', 'visible', 'SI'),
+    ('cuenta_regresiva', 'titulo', 'Faltan'),
+    ('cuenta_regresiva', 'texto', 'para mi pool party & spa'),
+
+    ('frase', 'visible', 'SI'),
+    ('frase', 'texto', '💕 ¡Tu confirmación es muy importante!\n\nEstamos preparando cada detalle con mucho cariño y de manera personalizada para cada invitada, por lo que te pedimos confirmar su asistencia con anticipación.\n\n¡Queremos que todas disfruten de una experiencia muy especial junto a Renata! 🌴🩷'),
+
+    ('confirmacion', 'visible', 'SI'),
+    ('confirmacion', 'titulo', '¿Vienes a nadar?'),
+    ('confirmacion', 'subtitulo', 'Confirma tu asistencia'),
+    ('confirmacion', 'boton_enviar', 'Confirmar asistencia'),
+
+    ('cierre', 'visible', 'SI'),
+    ('cierre', 'titulo', '¡Te espero!'),
+    ('cierre', 'texto', 'Con cariño, Renata'),
+]
+
+# Avisos al abrir de cumple-renata (≤ 160 caracteres cada uno).
+ALBERCA_AVISOS = {
+    'avisos_max': '2',
+    'aviso_1_tipo': 'personalizable',
+    'aviso_1_texto': '💕 ¡Tu confirmación es muy importante! Preparamos cada detalle con cariño y de manera personalizada para cada invitada.',
+    'aviso_2_tipo': 'personalizable',
+    'aviso_2_texto': 'Confirma su asistencia con anticipación. ¡Queremos que todas disfruten una experiencia muy especial junto a Renata! 🌴🩷',
+}
+
+
 # Deseos del muro de baby-shower-emilia: (id del enlace, nombre, mensaje); invitados ficticios.
 ARRULLO_DESEOS = [
     ('1', 'Familia Soto', 'Bienvenida, pequeña Emilia. Ya tienes una casa llena de amor.'),
@@ -1444,5 +1546,8 @@ if __name__ == '__main__':
     install('xv-bianca', VINO,
             [('Familia Morales Ortega', 4), ('Sofía Herrera', 2)], 'media-vino', 'CREDITOS-vino.md')
     install('cumple-carlota', RODEO, [], 'media-rodeo', 'CREDITOS-rodeo.md')
+    install('cumple-renata', ALBERCA,
+            [('Familia Torres Vega', 3), ('Sofía Herrera', 2)], 'media-alberca', 'CREDITOS-alberca.md',
+            None, ALBERCA_AVISOS)
     if '--sin-miniaturas' not in sys.argv:
         print('Si agregas fotos nuevas: docker compose exec -T api php artisan media:miniaturas <slug>')
