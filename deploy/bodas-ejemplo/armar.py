@@ -1447,7 +1447,7 @@ ALBERCA = [
     ('portada', 'texto', 'Te invito a mi fiesta'),
     ('portada', 'boton', 'Toca para entrar'),
     ('portada', 'imagen', 'renata-portada.webp'),
-    ('portada', 'imagen_foto_sobre', 'renata-sobre.webp'),
+    ('portada', 'imagen_foto_sobre', 'renata-portada.webp'),
 
     ('frase-2', 'visible', 'SI'),
     ('frase-2', 'variante', 'spa'),
