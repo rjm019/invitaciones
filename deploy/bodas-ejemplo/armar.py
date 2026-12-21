@@ -89,10 +89,13 @@ def install(slug, design, guests, media, credits='CREDITOS.md', dedications=None
         write(path, ['invitacion', 'para', 'nombre', 'dedicatoria', 'fecha'],
               [[i, by_id[i]['para'], name, text, now] for i, name, text in dedications if i in by_id])
 
-    src = os.path.join(HERE, media)
-    for name in sorted(os.listdir(src)):
-        shutil.copy2(os.path.join(src, name), os.path.join(d, 'media', name))
-    shutil.copy2(os.path.join(HERE, credits), os.path.join(d, 'CREDITOS.md'))
+    # Sin `media` ni `credits`: el evento trae sus propias fotos y no se copian las de ejemplo.
+    if media:
+        src = os.path.join(HERE, media)
+        for name in sorted(os.listdir(src)):
+            shutil.copy2(os.path.join(src, name), os.path.join(d, 'media', name))
+    if credits:
+        shutil.copy2(os.path.join(HERE, credits), os.path.join(d, 'CREDITOS.md'))
 
     print('eventos/%s listo' % slug)
     print('  panel:  /panel/%s  clave: %s' % (slug, settings['clave_panel']))

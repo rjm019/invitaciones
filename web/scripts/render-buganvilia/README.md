@@ -14,4 +14,4 @@ deja los webp transparentes en `src/themes/_shared/assets/` (`buganvilia-esquina
     docker run --rm --platform linux/amd64 -v "$PWD/..":/w -w /w/scripts/render-buganvilia buganvilia-render \
       sh -c "python buganvilia.py [esquina guirnalda ramita bractea arco] && python exportar.py"
 
-`adorno_arriba` busca el archivo en la **media del evento**: hay que copiar `buganvilia-guirnalda.webp` ahí (lo hace el `armar.py` de `boda-centala`).
+`adorno_arriba` busca el archivo en la **media del evento**: hay que copiar `buganvilia-guirnalda.webp` ahí (lo hace el `armar.py` de `boda-jose-maria`).

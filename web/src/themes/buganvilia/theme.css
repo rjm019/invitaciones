@@ -137,6 +137,11 @@
   }
 }
 
+/* Con guirnalda arriba, la mitad que cuelga no tapa el título (ni sus acentos). */
+:root[data-theme='buganvilia'] .section.section--ornamented {
+  padding-top: calc(var(--ornament-h, clamp(4.6rem, 24vw, 8rem)) / 2 + 0.75rem);
+}
+
 /* El papel marfil: tinta oscura. (La fibra la pone la textura "algodon" de la página.) */
 :root[data-theme='buganvilia'] .section--bg-paper {
   --color-text: #3a322a;

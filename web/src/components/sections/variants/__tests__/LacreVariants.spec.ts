@@ -115,6 +115,13 @@ describe('diseños de papelería (tema lacre)', () => {
     expect(wrapper.find('.lh__place').text()).toBe('San Miguel de Allende')
   })
 
+  it('sobre-lacre: la foto solo sale en la tarjeta si se pide', () => {
+    const asked = render(HeroSealedEnvelope, { image: 'portada.webp', photo_card: true })
+    expect(asked.find('.lh__photo').attributes('src')).toBe('/portada.webp')
+    const plain = render(HeroSealedEnvelope, { image: 'portada.webp' })
+    expect(plain.find('.lh__photo').exists()).toBe(false)
+  })
+
   it('sobre-lacre: al tocar empieza a abrir; con "reducir movimiento" ya llega abierto', async () => {
     reduceMotion(false)
     const guest = render(HeroSealedEnvelope, {})

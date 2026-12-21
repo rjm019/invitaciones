@@ -31,7 +31,8 @@ import type { ResolvedSection } from '@/types/event'
  * 5. al final, si la portada ya no ocupa la pantalla, la tarjeta se acomoda arriba con un
  *    deslizamiento (FLIP, solo transform).
  *
- * La tarjeta es la portada: el encabezado (`titulo`), los papás (los grupos de la
+ * La tarjeta es la portada: la foto (opcional: `imagen` con `foto_tarjeta`; con ella los
+ * nombres van en un renglón), el encabezado (`titulo`), los papás (los grupos de la
  * bendición), los nombres en mayúsculas espaciadas con el "&" caligráfico, la frase
  * (`texto`), la fecha y la ciudad. Los efectos de texto de la sección (FxText) arrancan
  * cuando la tarjeta llega: máquina de escribir en el encabezado, letras estampadas, tinta o
@@ -78,6 +79,10 @@ const date = computed(() =>
 )
 const place = computed(() => event.value.venue.city || event.value.venue.display_name || '')
 const family = computed(() => invitation?.invitation.value?.label ?? null)
+// La foto de la tarjeta (opción `photo_card` con foto de portada).
+const photo = computed(() =>
+  props.section.photo_card ? resolveAsset.value(props.section.image) : null,
+)
 // La palabra más larga fija un tope a la letra de los nombres: así no se parten.
 const longest = computed(() =>
   Math.max(6, ...names.value.flatMap((n) => n.split(/\s+/)).map((w) => Array.from(w).length)),
@@ -192,9 +197,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
       <div class="lh__card" @animationend="onCardEnd">
         <div
           class="lh__paper paper-notched"
+          :class="{ 'lh__paper--photo': photo }"
           data-fillet="burgundy"
           :style="{ '--lh-chars': String(longest) }"
         >
+          <img v-if="photo" class="lh__photo" :src="photo" :alt="names.join(' y ')" />
           <p v-if="section.title" class="lh__kicker" data-text="title">
             <FxText :text="section.title" v-bind="typeProps('title', ['gold-leaf'])" />
           </p>
@@ -476,6 +483,36 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   --notch-size: 7cqi;
   --notch-a: 6.6cqi;
   --fillet-inset: 3cqi;
+}
+/* Con foto: ocupa lo alto que sobre (se recorta antes que los textos) y los nombres se juntan. */
+.lh__paper--photo {
+  gap: 2.6cqi;
+  padding: 11cqi 8cqi 9cqi;
+}
+.lh__photo {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  padding: 1.2cqi;
+  border: 1px solid var(--color-filete, var(--color-oro, var(--color-primary)));
+}
+.lh__paper--photo .lh__names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 2.6cqi;
+  margin: 0;
+}
+.lh__paper--photo .lh__name {
+  font-size: min(calc(8.6cqi * var(--t-name-size, 1)), calc(118cqi / var(--lh-chars, 8)));
+}
+.lh__paper--photo .lh__amp {
+  margin: -3cqi 0;
+  font-size: 13cqi;
 }
 .lh__kicker,
 .lh__role,

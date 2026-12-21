@@ -899,3 +899,10 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - Invitación de ejemplo con el mismo diseño del cumple de Violeta y datos ficticios: Renata, sábado 17-abr-2027 12:00, Jardín Las Palmas, Cuernavaca; RSVP con límite 3-abr-2027, dos enlaces (Familia Torres Vega, 3 pases; Sofía Herrera, 2) y dos avisos al abrir. 12 secciones, regular (panel y clave, se arman al instalar y no se versionan).
 - Se arma con `deploy/bodas-ejemplo/armar.py` (`ALBERCA`; `install` ahora acepta `extra_settings` con `setdefault`, para los avisos sin pisar lo del panel). Fotos de Wikimedia Commons en `media-alberca/` (créditos en `CREDITOS-alberca.md`): niño chapoteando en un flotador de flamenco con la cara cortada (portada, foto redonda del sobre y galería), lentes rosas, flotadores de playa y pastel rosa. No se encontró una niña de Pexels descargable (Pexels bloquea las descargas automáticas), así que no hay rostros.
 - Sin canción: el MP3 se sube en el gestor. La plantilla `deploy/plantillas/alberca` no cambió.
+
+## 21-dic · Boda en Centala: `boda-centala` pasa a `boda-jose-maria`
+- `eventos/boda-jose-maria` (ignorado): fecha real, hora provisional (5:00 pm) y RSVP provisional (25-ene), sus fotos en portada, capa (recorte vertical, sin texto para no tapar las caras) y galería. Se quitaron las fotos de ejemplo de la vestimenta y el marfil de la paleta.
+- `sobre-lacre` admite foto en la tarjeta (`portada,,imagen` + `foto_tarjeta,SI`); sin esas filas no cambia.
+- `buganvilia`: más aire arriba en las secciones con guirnalda (tapaba el acento de «Dónde»).
+- `deploy/bodas-ejemplo/armar.py`: `install` acepta `media=None` y `credits=None`.
+- Sin sección de álbum. En producción desde el 21-dic (slug nuevo: se subió completo, sin enlaces de prueba y sin las fotos que no se usan).
