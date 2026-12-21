@@ -142,6 +142,11 @@
   padding-top: calc(var(--ornament-h, clamp(4.6rem, 24vw, 8rem)) / 2 + 0.75rem);
 }
 
+/* Con guirnalda arriba, la rama de la esquina sobra: se encimaría con ella. */
+:root[data-theme='buganvilia'] .invitation .section--ornamented.section--panel::before {
+  content: none;
+}
+
 /* Los paneles con título grande empiezan debajo de la rama de la esquina, para que no lo tape. */
 :root[data-theme='buganvilia']
   .section.section--panel:is(.section--blessing, .section--dress-code, .section--hotels) {
