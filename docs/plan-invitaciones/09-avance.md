@@ -905,4 +905,4 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - `sobre-lacre` admite foto en la tarjeta (`portada,,imagen` + `foto_tarjeta,SI`); sin esas filas no cambia.
 - `buganvilia`: más aire arriba en las secciones con guirnalda (tapaba el acento de «Dónde»).
 - `deploy/bodas-ejemplo/armar.py`: `install` acepta `media=None` y `credits=None`.
-- Sin sección de álbum. En producción desde el 21-dic (slug nuevo: se subió completo, sin enlaces de prueba y sin las fotos que no se usan).
+- Sin sección de álbum. En producción desde el 21-dic, release v76; las 25 configuraciones públicas salieron idénticas antes y después (slug nuevo: se subió completo, sin enlaces de prueba y sin las fotos que no se usan).
