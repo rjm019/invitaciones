@@ -919,3 +919,8 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - El interruptor «Quitar el oscurecido» del gestor pasa a «Oscurecer las fotos», apagado de fábrica (`oscurecer`). `sin_oscurecer` se ignora sin avisar.
 - Cambia en las capas que no lo tenían: la boda en Centala, `boda-isabella-mateo` (y `-encaje`), `xv-valeria` y `xv-ximena`. NAT no tiene capa.
 
+## 21-dic · Boda en Centala: música y guirnalda sin rama de esquina (en Fly, release v79)
+- Sección `musica` (`musica_fuente=archivo`) sin MP3: lo sube el usuario en el gestor de producción (`musica_audio`); mientras, los botones quedan desactivados.
+- Los paneles con guirnalda (`adorno_arriba`) ya no llevan la rama de la esquina: se encimaban.
+- En el servidor solo se agregaron esas filas a su `invitacion.csv` (respaldo en `respaldos/`). Lo que se ocultó en local (las preguntas frecuentes) no se subió.
+
