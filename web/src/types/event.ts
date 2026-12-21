@@ -366,6 +366,8 @@ export interface SectionConfig {
   men_list?: string[]
   women_list?: string[]
   references?: DressReference[]
+  /** Vestimenta: encabezado de los colores sugeridos (sin él, «Paleta sugerida»). */
+  palette_title?: string
   /** Vestimenta: el accesorio especial (título, texto y dibujos de línea, hasta 4). */
   accessory?: DressAccessory
   /** Historia: sus momentos (hasta 8). */

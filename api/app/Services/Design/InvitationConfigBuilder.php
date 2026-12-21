@@ -439,6 +439,7 @@ final class InvitationConfigBuilder
             'button' => trim($f['boton'] ?? '') ?: null,
             'send_button' => $kind === 'confirmacion' ? (trim($f['boton_enviar'] ?? '') ?: null) : null,
             'variant' => trim($f['variante'] ?? '') ?: null,
+            'palette_title' => $kind === 'vestimenta' ? (trim($f['paleta_titulo'] ?? '') ?: null) : null,
             'background' => $background === [] ? null : $background,
             'effects' => $effects,
             'visible' => true,

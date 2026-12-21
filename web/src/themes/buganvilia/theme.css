@@ -1,21 +1,21 @@
 /*
  * Buganvilia: papelería fina en arena, beige y marfil. Mismo oficio que `lacre` (papel de
  * algodón, filete, lacre, textura), con otra paleta: el oro antiguo es el detalle, el azul
- * marino (el sobre, el lacre, la banda de la cuenta regresiva) y el fiusha de las buganvilias
+ * pizarra (el sobre, el lacre, la banda de la cuenta regresiva) y el fiusha de las buganvilias
  * son los acentos, siempre con medida. Fuera de aquí no hay colores fijos: los diseños de
  * sección leen estos tokens. Los nombres `olivo` y `borgona` los leen las variantes de
- * `lacre` (el sobre, los acentos); aquí valen marino y fiusha profundo.
+ * `lacre` (el sobre, los acentos); aquí valen pizarra y fiusha profundo.
  */
 :root[data-theme='buganvilia'] {
   --color-bg: #dccfb9;
   --color-text: #3a322a;
-  --color-primary: #26304d;
+  --color-primary: #526375; /* el pizarra un paso más hondo: los títulos se leen sobre el marfil */
   --color-primary-strong: #3a322a;
   --color-primary-soft: #a89a82;
   --color-accent: #a8884f;
   --color-accent-soft: #ece3d1;
   /* Botones del panel del dueño (letra blanca encima) */
-  --color-accent-strong: #26304d;
+  --color-accent-strong: #526375;
   --color-surface: #f7f1e6;
   --color-frame: #a89a82;
   --color-lino: #efe6d4;
@@ -24,23 +24,23 @@
   --color-panel-alt: #efe6d4;
   --color-panel-warm: #f3ebdb;
   --color-panel-pearl: #faf6ee;
-  --color-night: #26304d;
+  --color-night: #6a7b8d;
   --color-on-night: #f7f1e6;
   /* Materiales de la papelería */
   --color-arena: #cdbb9a;
   --color-arena-medio: #b9a584;
-  --color-marino: #1f2a47;
-  --color-olivo: #26304d; /* el sobre de la portada y de la mesa de regalos: marino */
-  --color-olivo-medio: #3a4668;
+  --color-marino: #6a7b8d;
+  --color-olivo: #6a7b8d; /* el sobre de la portada y de la mesa de regalos: pizarra */
+  --color-olivo-medio: #8293a5;
   --color-taupe: #a89a82;
   --color-borgona: #9b1b5a; /* los acentos finos de las variantes: fiusha profundo, solo en detalles */
   --color-fiusha: #b0195e;
   --color-filete: #a8884f; /* los filetes de tarjetas y portada: oro antiguo, no fiusha */
-  --seal-burgundy: var(--color-lacre, #1d2845); /* el lacre: marino profundo; `lacre` en colores lo cambia */
-  --player-light: var(--color-lacre-claro, #3d4b73);
-  --player-hole: var(--color-lacre-hueco, #18213a);
-  --player-deep: var(--color-lacre-hondo, #111832);
-  --player-ink: var(--color-lacre-tinta, #c9a96a);
+  --seal-burgundy: var(--color-lacre, #5b6c7f); /* el lacre: pizarra; `lacre` en colores lo cambia */
+  --player-light: var(--color-lacre-claro, #8b9db0);
+  --player-hole: var(--color-lacre-hueco, #526274);
+  --player-deep: var(--color-lacre-hondo, #3f4d5d);
+  --player-ink: var(--color-lacre-tinta, #f0e2c0);
   --color-oro: #a8884f;
   --color-stone: #dccfb9;
   --color-cotton: #f7f1e6;
@@ -81,7 +81,7 @@
 /* Lino arena: la trama de lino sobre la arena, con tinta oscura y oro. */
 :root[data-theme='buganvilia'] .section--bg-arena {
   --color-text: #3a322a;
-  --color-primary: #26304d;
+  --color-primary: #46576a;
   --color-primary-strong: #3a322a;
   --color-primary-soft: #7d6f58;
   --color-accent: #8a6d38;
@@ -99,14 +99,14 @@
     var(--color-arena);
 }
 
-/* La banda marino: letra marfil y oro; el relieve, hundido; el fiusha se vuelve oro viejo. */
+/* La banda pizarra: letra marfil y oro; el relieve, hundido; el fiusha se vuelve oro viejo. */
 :root[data-theme='buganvilia'] .section--bg-marino {
   --color-text: #f7f1e6;
   --color-primary: #f7f1e6;
   --color-primary-strong: #fcf9f2;
-  --color-primary-soft: #c4bfb4;
-  --color-accent: #d6bd8a;
-  --color-borgona: #d6bd8a;
+  --color-primary-soft: #ebe7df;
+  --color-accent: #f0dfb6;
+  --color-borgona: #f0dfb6;
   --relief-light: rgb(255 255 255 / 0.06);
   --relief-dark: rgb(0 0 0 / 0.4);
   --monogram-color: #f7f1e6;
@@ -140,6 +140,19 @@
 /* Con guirnalda arriba, la mitad que cuelga no tapa el título (ni sus acentos). */
 :root[data-theme='buganvilia'] .section.section--ornamented {
   padding-top: calc(var(--ornament-h, clamp(4.6rem, 24vw, 8rem)) / 2 + 0.75rem);
+}
+
+/* Los paneles con título grande empiezan debajo de la rama de la esquina, para que no lo tape. */
+:root[data-theme='buganvilia']
+  .section.section--panel:is(.section--blessing, .section--dress-code, .section--hotels) {
+  padding-top: 5rem;
+}
+@media (max-width: 40rem) {
+  :root[data-theme='buganvilia']
+    .invitation
+    .section.section--panel:is(.section--blessing, .section--dress-code, .section--hotels)::before {
+    --corner-size: 4.6rem;
+  }
 }
 
 /* El papel marfil: tinta oscura. (La fibra la pone la textura "algodon" de la página.) */

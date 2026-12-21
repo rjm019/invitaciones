@@ -10,6 +10,7 @@ import { loadTheme, themeAssets } from '@/themes'
 import type { EventConfig, ResolvedSection } from '@/types/event'
 import BlessingEditorial from '../BlessingEditorial.vue'
 import CountdownBand from '../CountdownBand.vue'
+import DressCodeEditorial from '../DressCodeEditorial.vue'
 import HeroSealedEnvelope from '../HeroSealedEnvelope.vue'
 import ItineraryMinute from '../ItineraryMinute.vue'
 import LocationStationery from '../LocationStationery.vue'
@@ -41,6 +42,7 @@ const event = {
   timezone: 'America/Mexico_City',
   venue: { name: 'Hacienda Santa Elena', display_name: 'Hacienda Santa Elena', city: 'San Miguel de Allende', address: '', maps_url: '' },
   family,
+  dress_code: { colors: ['#c2185b'] },
   itinerary: [
     { time: '17:00', label: 'Ceremonia' },
     { time: '19:00', label: 'Cóctel' },
@@ -172,6 +174,12 @@ describe('diseños de papelería (tema lacre)', () => {
     expect(wrapper.find('.lh__amp .fxt').classes()).toContain('fxt--calligraphy')
     expect(wrapper.find('.lh__name .fxt').classes()).toContain('fxt--stamp')
     wrapper.unmount()
+  })
+
+  it('vestimenta editorial: el encabezado de los colores se puede cambiar', () => {
+    expect(render(DressCodeEditorial, {}).find('.dr__palette .dr__label').text()).toBe('Paleta sugerida')
+    const custom = render(DressCodeEditorial, { palette_title: 'Colores vivos / alegres' })
+    expect(custom.find('.dr__palette .dr__label').text()).toBe('Colores vivos / alegres')
   })
 
   it('bendición editorial: sin repetir a los papás si la portada ya los trae', () => {

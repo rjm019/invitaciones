@@ -906,3 +906,11 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - `buganvilia`: más aire arriba en las secciones con guirnalda (tapaba el acento de «Dónde»).
 - `deploy/bodas-ejemplo/armar.py`: `install` acepta `media=None` y `credits=None`.
 - Sin sección de álbum. En producción desde el 21-dic, release v76; las 25 configuraciones públicas salieron idénticas antes y después (slug nuevo: se subió completo, sin enlaces de prueba y sin las fotos que no se usan).
+
+## 21-dic · Cambios del cliente a la boda en Centala (en local; sin publicar)
+- El azul del tema `buganvilia` pasa de marino a pizarra (`#6a7b8d`, el de la muestra que mandaron): sobre, lacre y banda de la cuenta regresiva; los títulos usan un paso más hondo para que se lean.
+- Textos: «para renovar nuestro sí frente a ustedes», «un abrigo no sobra», fuera lo del tacón de aguja, los niños son bienvenidos.
+- Vestimenta: campo nuevo `paleta_titulo` (encabezado de los colores, variante `editorial`), aquí «Colores vivos / alegres», con muestras fucsia, naranja, amarillo y verde.
+- Sección `bendicion` después de la portada con «Una historia, una vida, un amor…».
+- La rama de la esquina ya no tapa los títulos de la frase, la vestimenta y el hospedaje.
+

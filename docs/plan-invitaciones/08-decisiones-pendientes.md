@@ -193,7 +193,7 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 87. **Madison (cumple 3):** ¿canción? Falta el MP3 (se sube en el gestor); sin él el botón sale apagado.
 88. **Madison:** ¿calle y número del Salón Franco? Hoy solo sale «Ixmiquilpan, Hidalgo» y el mapa. ¿La ceremonia es en el mismo salón?
 
-89. **Boda en Centala** (`boda-jose-maria`): ¿hora? (hoy 5:00 pm), ¿hay misa aparte (dónde)?, papás y padrinos, canción, mesa de regalos y datos bancarios y fecha límite del RSVP (hoy 25-ene-2027). Itinerario, código de vestimenta y preguntas frecuentes (niños, estacionamiento) siguen de relleno en `eventos/boda-jose-maria/armar.py`.
+89. **Boda en Centala** (`boda-jose-maria`): ¿hora? (hoy 5:00 pm), ¿hay misa aparte (dónde)?, papás y padrinos, canción, mesa de regalos y datos bancarios y fecha límite del RSVP (hoy 25-ene-2027). Itinerario, código de vestimenta y estacionamiento siguen de relleno en `eventos/boda-jose-maria/armar.py` (los niños ya se confirmaron: sí van). La cuenta regresiva habla de renovar votos: ¿se cambian también «nos casamos», «Nuestra boda» y «nuestro matrimonio»?
 
 90. **Violeta (cumple 5):** ¿lugar, dirección y enlace de Maps? Hoy dice «Lugar por confirmar».
 91. **Violeta:** ¿fecha límite para confirmar? Quedó 15-dic (provisional).

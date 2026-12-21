@@ -882,6 +882,7 @@ final class Catalog
                 ['key' => 'lista_mujer', 'label' => 'Lista bajo la figura de mujer (uno por línea, hasta 6)', 'input' => 'lines', 'placeholder' => "Vestido largo\nTacones", 'max_length' => 300],
                 ['key' => 'restricciones', 'label' => 'Qué evitar (uno por línea, hasta 6)', 'input' => 'lines', 'placeholder' => "Blanco o marfil\nTacones de aguja en el jardín", 'max_length' => 400],
                 ['key' => 'colores', 'label' => 'Colores sugeridos', 'input' => 'colors', 'help' => 'De 1 a 4.'],
+                ['key' => 'paleta_titulo', 'label' => 'Encabezado de los colores', 'input' => 'text', 'placeholder' => 'Paleta sugerida', 'max_length' => 60, 'help' => 'Lo usa "Página de revista".'],
                 ['key' => 'iconos', 'label' => 'Íconos grabados de la vestimenta', 'input' => 'toggle'],
                 ['key' => 'accesorio_titulo', 'label' => 'Accesorio especial: título', 'input' => 'text', 'placeholder' => 'Toque vaquero', 'max_length' => 60, 'help' => 'Un recuadro aparte para pedir algo especial (un accesorio, un color, un disfraz). Sin título ni texto no aparece.'],
                 ['key' => 'accesorio_texto', 'label' => 'Accesorio especial: texto', 'input' => 'textarea', 'max_length' => 300],

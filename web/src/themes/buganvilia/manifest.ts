@@ -2,10 +2,10 @@ import type { ThemeManifest } from '../types'
 
 /**
  * Tema "Buganvilia": la papelería de `lacre` en arena, beige y marfil, con el oro antiguo como
- * detalle y el azul marino y el fiusha como acentos (ver theme.css). Un sobre marino con forro
- * de damasco y lacre marino con el monograma en oro; adentro, una tarjeta marfil con las
+ * detalle y el azul pizarra y el fiusha como acentos (ver theme.css). Un sobre pizarra con forro
+ * de damasco y lacre pizarra con el monograma en oro; adentro, una tarjeta marfil con las
  * esquinas recortadas. Las secciones se turnan entre papel marfil, paneles de lino arena, una
- * banda marino (la cuenta regresiva) y secciones que son solo tipografía sobre la piedra.
+ * banda pizarra (la cuenta regresiva) y secciones que son solo tipografía sobre la piedra.
  *
  * Lo propio son las buganvilias de Blender: una guirnalda sobre algunas divisiones
  * (`adorno_arriba`), una rama en las esquinas de los paneles (`esquinas`) y la que asoma tras

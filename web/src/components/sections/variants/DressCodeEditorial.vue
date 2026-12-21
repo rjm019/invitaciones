@@ -48,7 +48,7 @@ const references = computed(() =>
     <p v-if="section.text" class="dr__text" data-text="text">{{ section.text }}</p>
 
     <div v-if="colors.length" class="dr__palette">
-      <p class="dr__label">Paleta sugerida</p>
+      <p class="dr__label">{{ section.palette_title ?? 'Paleta sugerida' }}</p>
       <ul class="dr__swatches" aria-label="Colores sugeridos">
         <li
           v-for="color in colors"
