@@ -870,7 +870,6 @@ ARRULLO = [
     ('capa', 'visible', 'SI'),
     ('capa', 'variante', 'media'),
     ('capa', 'imagen', 'manita.webp'),
-    ('capa', 'sin_oscurecer', 'SI'),
     ('capa', 'titulo', 'Una tarde para esperarla'),
     ('capa', 'texto', 'Con juegos, dulces y mucho cariño.'),
 
@@ -918,7 +917,6 @@ ARRULLO = [
     ('capa-2', 'visible', 'SI'),
     ('capa-2', 'variante', 'media'),
     ('capa-2', 'imagen', 'pies-en-manos.webp'),
-    ('capa-2', 'sin_oscurecer', 'SI'),
     ('capa-2', 'titulo', 'Gracias por acompañarnos'),
     ('capa-2', 'texto', 'Sábado 20 de febrero de 2027 · Querétaro'),
 
@@ -1142,7 +1140,6 @@ SEDA = [
     ('capa', 'visible', 'SI'),
     ('capa', 'imagen', 'xv-cierre.webp'),
     ('capa', 'variante', 'alta'),
-    ('capa', 'sin_oscurecer', 'SI'),
 
     ('mesa_regalos', 'visible', 'SI'),
     ('mesa_regalos', 'variante', 'etiqueta'),
@@ -1320,7 +1317,6 @@ VINO = [
     ('capa', 'visible', 'SI'),
     ('capa', 'imagen', 'xv-lago.webp'),
     ('capa', 'variante', 'alta'),
-    ('capa', 'sin_oscurecer', 'SI'),
 
     ('mesa_regalos', 'visible', 'SI'),
     ('mesa_regalos', 'titulo', 'Tu presencia es mi mejor regalo'),
@@ -1485,7 +1481,6 @@ ALBERCA = [
     ('capa', 'visible', 'SI'),
     ('capa', 'imagen', 'risas.webp'),
     ('capa', 'variante', 'alta'),
-    ('capa', 'sin_oscurecer', 'SI'),
     ('capa', 1, 'foto', 'gemela-der.webp'),
     ('capa', 2, 'foto', 'bajo-el-agua.webp'),
 

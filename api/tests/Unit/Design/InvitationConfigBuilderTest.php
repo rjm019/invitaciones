@@ -413,15 +413,20 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertArrayNotHasKey('sheet', $plain->config['sections'][0]);
     }
 
-    public function test_a_layer_can_drop_its_shadow(): void
+    public function test_layer_photos_are_only_shaded_when_asked(): void
     {
-        $plain = $this->build($this->minimal([new DesignSection('capa', ['imagen' => 'salon.webp', 'sin_oscurecer' => 'SI'])]));
-        $this->assertSame([], $plain->warnings());
-        $this->assertTrue($plain->config['sections'][0]['plain']);
+        $result = $this->build($this->minimal([
+            new DesignSection('capa', ['imagen' => 'salon.webp']),
+            new DesignSection('capa', ['imagen' => 'salon.webp', 'oscurecer' => 'SI']),
+            // El campo de antes ya no se lee y no avisa nada.
+            new DesignSection('capa', ['imagen' => 'salon.webp', 'sin_oscurecer' => 'NO']),
+        ]));
+        [$normal, $shaded, $old] = $result->config['sections'];
 
-        // Sin el campo, la sección no cambia.
-        $shaded = $this->build($this->minimal([new DesignSection('capa', ['imagen' => 'salon.webp'])]));
-        $this->assertArrayNotHasKey('plain', $shaded->config['sections'][0]);
+        $this->assertSame([], $result->warnings());
+        $this->assertTrue($normal['plain']);
+        $this->assertArrayNotHasKey('plain', $shaded);
+        $this->assertTrue($old['plain']);
     }
 
     public function test_the_safe_zone_is_validated(): void

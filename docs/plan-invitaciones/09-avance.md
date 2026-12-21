@@ -915,3 +915,7 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - La rama de la esquina ya no tapa los títulos de la frase, la vestimenta y el hospedaje.
 - Publicado: `fly deploy` y solo su `invitacion.csv` (respaldo en `respaldos/` del servidor). Las otras 25 configuraciones salieron idénticas antes y después.
 
+## 21-dic · Las fotos de la capa ya no se oscurecen
+- El interruptor «Quitar el oscurecido» del gestor pasa a «Oscurecer las fotos», apagado de fábrica (`oscurecer`). `sin_oscurecer` se ignora sin avisar.
+- Cambia en las capas que no lo tenían: la boda en Centala, `boda-isabella-mateo` (y `-encaje`), `xv-valeria` y `xv-ximena`. NAT no tiene capa.
+

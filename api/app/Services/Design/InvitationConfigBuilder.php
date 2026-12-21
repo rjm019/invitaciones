@@ -557,7 +557,8 @@ final class InvitationConfigBuilder
             if ($layers !== []) {
                 $entry['layers'] = $layers;
             }
-            if (Normalizer::yes($f['sin_oscurecer'] ?? 'NO')) {
+            // La foto se ve tal cual; la sombra se pide.
+            if (! Normalizer::yes($f['oscurecer'] ?? 'NO')) {
                 $entry['plain'] = true;
             }
         }
@@ -660,6 +661,10 @@ final class InvitationConfigBuilder
             }
         }
 
+        // `sin_oscurecer` ya es lo normal: las invitaciones que lo traen no deben avisar nada.
+        if ($kind === 'capa') {
+            unset($f['sin_oscurecer']);
+        }
         $this->unknownKeys($id, $f, Catalog::fieldOrder($kind), section: true);
 
         return $entry;
