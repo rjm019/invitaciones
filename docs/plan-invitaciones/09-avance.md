@@ -925,7 +925,7 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - En el servidor solo se agregaron esas filas a su `invitacion.csv` (respaldo en `respaldos/`). Lo que se ocultó en local (las preguntas frecuentes) no se subió.
 
 
-## 21-dic · Tema `miami` y XV de Vane (en `main`, sin `fly deploy`)
+## 21-dic · Tema `miami` y XV de Vane (en `main`, GitHub y Fly release v80; el evento `xv-vane` no se ha subido)
 - **Pedido:** una invitación «basada completamente en la de Annie» con enfoque de fiesta rosa elegante, tendencias de Miami (referencia: invitación de TikTok con bola de espejos rosa, copas de champaña, la fecha apilada en serif y «Faltan» sobre un arco). Alcance elegido por el usuario: Annie + toque Miami (mismas secciones y orden; diseño nuevo solo en fecha, cuenta regresiva y cierre).
 - **Tema `miami`** («Miami rosa»; `themes/miami/`): copia de `seda` (tarjetas de barba, mismos diseños de sección, portada `sobre-forro`) con perla, frambuesa, plata y champaña; Cormorant Garamond, Pinyon Script y Jost; franjas fundidas con orilla de ola y confeti metálico. Efectos repartidos: `escarcha` (`glitter`), `luces_disco` (`disco-lights`) y las palmeras de alberca (`palm-trees`) en la ubicación.
 - **Tres diseños nuevos, globales:** fecha `bola-espejos` (`SaveTheDateDisco.vue`; copas, frase, bola que gira y DD / MM / AA en serif), cuenta regresiva `arco` (`CountdownArc.vue`) y cierre `neon` (`ClosingNeon.vue`; bola colgante y título en tubo de neón). Más `ChampagneToast.vue` y `numericDateParts` (`dateFormatService`).
