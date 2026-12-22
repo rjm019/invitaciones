@@ -608,3 +608,19 @@ Globales; `alberca` los reparte en su manifest. Solo transform y opacity (y tran
 Portada `sobre-alberca` (7-dic): sobre apaisado con la fiesta impresa en la solapa, sello de lacre con la inicial y la foto asomando, sobre mármol; al abrir entra `flotador` con detalles de playa. Efectos nuevos `calcomanias_playa` (`beach-stickers`), `sol_playa` (`beach-sun`) y `convertible`; diez dibujos propios en `_shared/assets` (sin marcas). Desde el 7-dic la foto del sobre cerrado va redonda (aro de flotador) en la esquina de abajo a la derecha y, al abrir, se guarda en el sobre (capas interior → foto → bolsillo → solapa; la de la esquina vuela y cambia por la de adentro con `opacity`).
 
 Reestructura «pool party & spa» (7-dic): pantalla del sobre con título arriba, foto recortada hacia la festejada y adornos repartidos con aire; capas que siguen al dedo (`usePointerLayers` + `parallaxService`); portada abierta con fotos en capas que se cambian al tocar; galería `capas-globos` (abanico con `deckService`, puntos y arrastre); frase `spa` (letrero que cuelga, `headlineService` separa el arranque); cinco calcomanías de spa en `beach-stickers`; más aire en el tema (`--section-padding-block: var(--space-5)`).
+
+## Tema `miami` (XV en rosa de fiesta, 21-dic): diseños y piezas
+
+Sale de `seda` (mismos diseños de sección y portada `sobre-forro`). Todo es global: cualquier tema puede pedirlo. Solo transform y opacity; con «menos movimiento» la bola queda en su primer cuadro y el neón, encendido; lejos de la pantalla se pausa (`.section.is-idle`).
+
+| Sección | Diseño | Componente | Qué hace |
+|---|---|---|---|
+| fecha | `bola-espejos` | `SaveTheDateDisco.vue` | Copas que brindan, frase (`texto`), día de la semana y DD / MM / AA apilados en serif enorme (`numericDateParts`), y una bola de espejos que gira: tira de 8 cuadros (`bola-espejos-rosa-giro.webp`) movida con `steps()` y `translateX`. `titulo` es un rótulo opcional. Ranura `bola_giro` (`imagen_bola_giro`) |
+| cuenta regresiva | `arco` | `CountdownArc.vue` | «Faltan» y el reloj grande (días : horas : min : seg) sobre una colina de papel que llega a la orilla de la sección (margen negativo igual al relleno lateral) |
+| cierre | `neon` | `ClosingNeon.vue` | Foto a sangre con velo, una bola colgando de un hilo que se mece y el título en tubo de neón (`::after` con `data-neon`: solo cambia su opacity al entrar a la vista). Ranura `bola` (`imagen_bola`) |
+
+- **`ChampagneToast.vue`** (`components/ui`): dos copas de línea fina que brindan, con una chispa que titila; toma `currentColor`.
+- **Bendición `vellum`, campo `memoria`:** un grupo con `memoria,SI` sale aparte (nunca se junta con otro del mismo rol), con una ✦ (`aria-hidden`) y nombres en cursiva más suaves; es un homenaje a quien ya no está. La config trae `memorial: true` solo en ese grupo.
+- **Piezas** (`themes/_shared/assets/`, de `web/scripts/render-miami/`): `bola-espejos-rosa-sola`, `bola-espejos-rosa-giro`, `bolas-colgantes` (`adorno_arriba`: cadena de perlitas en festones con bolas; repite en horizontal), `forro-espejos` (**máscara**: `sobre-forro` solo lee su alfa y la tiñe con la paleta) y `papel-perla` (fondo de página en mosaico de 256 px). Los eventos las copian a su `media/` (ver `eventos/xv-vane/armar.py`).
+- **Con una sola ubicación**, `bolsillo` no muestra la etiqueta ni la hora (solo con dos o más): van en el `titulo`.
+- **Trampa:** el servidor de desarrollo de PHP atiende de uno en uno; una petición lenta al clima (servicio externo) traba todo lo demás en las capturas.

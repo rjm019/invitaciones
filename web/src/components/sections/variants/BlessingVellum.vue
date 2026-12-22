@@ -52,7 +52,8 @@ onMounted(() => {
       <div class="bv__card paper-card">
         <p v-if="section.subtitle" class="bv__label" data-text="subtitle">{{ section.subtitle }}</p>
         <div v-if="groups.length" class="bv__groups">
-          <div v-for="(group, i) in groups" :key="i" class="bv__group">
+          <div v-for="(group, i) in groups" :key="i" class="bv__group" :class="{ 'bv__group--memorial': group.memorial }">
+            <span v-if="group.memorial" class="bv__star" aria-hidden="true">✦</span>
             <p class="bv__role" data-text="role">{{ group.role }}</p>
             <p class="bv__names" data-text="names">
               <span v-for="(n, j) in group.names" :key="j">{{ n }}</span>
@@ -118,6 +119,16 @@ onMounted(() => {
 .bv__groups {
   display: grid;
   gap: 1.1rem;
+}
+.bv__star {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.7rem;
+  color: var(--color-primary);
+}
+.bv__group--memorial .bv__names {
+  font-style: italic;
+  opacity: 0.85;
 }
 .bv__role {
   margin: 0 0 0.3rem;

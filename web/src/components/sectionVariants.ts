@@ -49,6 +49,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     loteria: () => import('./sections/variants/SaveTheDateLoteria.vue'),
     globos: () => import('./sections/variants/SaveTheDateBalloons.vue'),
     'tarjeta-cuenta': () => import('./sections/variants/SaveTheDateCard.vue'),
+    'bola-espejos': () => import('./sections/variants/SaveTheDateDisco.vue'),
     'sobre-celeste': () => import('./sections/variants/SaveTheDateCelestial.vue'),
     toalla: () => import('./sections/variants/SaveTheDateTowel.vue'),
   },
@@ -103,6 +104,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
   'no-kids': { cordon: () => import('./sections/variants/NoKidsRope.vue') },
   countdown: {
     tablero: () => import('./sections/variants/CountdownBoard.vue'),
+    arco: () => import('./sections/variants/CountdownArc.vue'),
     corazon: () => import('./sections/variants/CountdownHeart.vue'),
     banda: () => import('./sections/variants/CountdownBand.vue'),
     azulejos: () => import('./sections/variants/CountdownTiles.vue'),
@@ -158,6 +160,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     paseo: () => import('./sections/variants/ClosingStroll.vue'),
     liston: () => import('./sections/variants/ClosingRibbon.vue'),
     'sobre-marfil': () => import('./sections/variants/ClosingIvoryEnvelope.vue'),
+    neon: () => import('./sections/variants/ClosingNeon.vue'),
   },
 }
 

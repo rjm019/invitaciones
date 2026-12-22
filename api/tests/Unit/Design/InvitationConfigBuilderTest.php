@@ -244,6 +244,21 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertSame('M D', $on->config['sections'][0]['initials']);
     }
 
+    public function test_memorial_family_groups_stay_apart_and_others_are_unchanged(): void
+    {
+        $items = [
+            ['rol' => 'Mis papás', 'nombres' => 'Uno'],
+            ['rol' => 'Mis papás', 'nombres' => 'Dos', 'memoria' => 'NO'],
+            ['rol' => 'Mis papás', 'nombres' => 'Tres', 'memoria' => 'SI'],
+        ];
+        $config = $this->build($this->minimal([new DesignSection('bendicion', [], $items)]))->config;
+
+        $this->assertSame([
+            ['role' => 'Mis papás', 'names' => ['Uno', 'Dos']],
+            ['role' => 'Mis papás', 'names' => ['Tres'], 'memorial' => true],
+        ], $config['family']);
+    }
+
     public function test_live_itinerary_is_only_flagged_when_asked(): void
     {
         $off = $this->build($this->minimal([new DesignSection('itinerario', [], [['hora' => '17:00', 'actividad' => 'Misa']])]));

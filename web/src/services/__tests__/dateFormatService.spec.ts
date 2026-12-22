@@ -4,6 +4,7 @@ import {
   dayMonth,
   hourMinute,
   longDate,
+  numericDateParts,
   shortDateTime,
   time12h,
 } from '../dateFormatService'
@@ -23,6 +24,17 @@ describe('dateFormatService', () => {
     })
     // A las 23:30 en México ya es otro día en UTC: debe seguir siendo 28.
     expect(dateParts('2026-11-28T23:30:00-06:00', 'America/Mexico_City').day).toBe('28')
+  })
+
+  it('partes numéricas de dos cifras, en la zona del evento', () => {
+    expect(numericDateParts('2027-02-06T19:00:00-06:00', 'America/Mexico_City')).toEqual({
+      day: '06',
+      month: '02',
+      year: '27',
+      weekday: 'sábado',
+    })
+    // A las 20:00 en México ya es el día siguiente en UTC: debe seguir siendo 06.
+    expect(numericDateParts('2027-02-06T20:00:00-06:00', 'America/Mexico_City').day).toBe('06')
   })
 
   it('horas de 24 h a 12 h', () => {

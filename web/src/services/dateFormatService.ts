@@ -18,6 +18,17 @@ export function dateParts(iso: string, timeZone: string) {
   return { day: p.day ?? '', month: p.month ?? '', year: p.year ?? '', weekday: p.weekday ?? '' }
 }
 
+/** "2027-02-06T19:00:00-06:00" → { day: '06', month: '02', year: '27', weekday: 'sábado' } (todo en números de dos cifras). */
+export function numericDateParts(iso: string, timeZone: string) {
+  const p = parts(iso, timeZone, {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    weekday: 'long',
+  })
+  return { day: p.day ?? '', month: p.month ?? '', year: p.year ?? '', weekday: p.weekday ?? '' }
+}
+
 /** "2026-11-06" → "6 de noviembre". Es una fecha de calendario: no se mueve con la zona. */
 export function dayMonth(date: string): string {
   const [y, m, d] = date.split('-').map(Number)

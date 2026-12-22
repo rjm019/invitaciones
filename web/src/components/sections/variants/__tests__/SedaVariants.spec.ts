@@ -94,6 +94,16 @@ describe('bendición vellum', () => {
     expect(w.find('.bv__veil svg').exists()).toBe(true)
   })
 
+  it('un grupo en memoria lleva la estrella y su clase; los demás no', () => {
+    reduceMotion(false)
+    const w = render(BlessingVellum, { text: 'x' }, { family: [{ role: 'Mis papás', names: ['A'] }, { role: 'Desde el cielo', names: ['B'], memorial: true }] })
+    const groups = w.findAll('.bv__group')
+    expect(groups[0].classes()).not.toContain('bv__group--memorial')
+    expect(groups[0].find('.bv__star').exists()).toBe(false)
+    expect(groups[1].classes()).toContain('bv__group--memorial')
+    expect(groups[1].find('.bv__star').text()).toBe('✦')
+  })
+
   it('al entrar a la vista la hoja se descubre (clase is-open)', async () => {
     const w = render(BlessingVellum, { text: 'x' })
     expect(w.find('.bv').classes()).not.toContain('is-open')

@@ -1,0 +1,114 @@
+/*
+ * Miami rosa: perla (la página y las tarjetas), tinta frambuesa, plata y champaña de detalle.
+ * La paleta se puede cambiar por invitación (bloque "colores"); los diseños leen estos tokens.
+ */
+:root[data-theme='miami'] {
+  --color-bg: #FBF4F6;
+  --color-text: #6E2F4C;
+  --color-primary: #C0517F;
+  --color-primary-strong: #8E3B5E;
+  --color-primary-soft: #F0C2D4;
+  --color-accent: #C77C9B;
+  --color-accent-soft: #F6DCE6;
+  /* Botones del panel del dueño (letra blanca encima) */
+  --color-accent-strong: #8E3B5E;
+  --color-surface: #FFF9FB;
+  --color-frame: #E8B7CB;
+  --color-on-button: #FFF9FB;
+  --color-paper: #FFF9FB;
+  --color-panel: #FFF9FB;
+  --color-panel-alt: #F6DCE6;
+  --color-panel-warm: #FBEAF0;
+  --color-panel-pearl: #FFFFFF;
+  --color-night: #4A1D31;
+  --color-on-night: #FBEAF0;
+  /* Los materiales de la papelería */
+  --color-rosa-viejo: #C98FA6;
+  --color-rosa-palo: #F0C2D4;
+  --color-ciruela: #8E3B5E;
+  --color-oro: #CFA088;
+  --color-plata: #C9C4CC;
+  --color-neon: #FF5FA2;
+  /* El lacre de la portada (WaxSeal) en oro rosa; su brillo, rosado */
+  --seal-gold: #E2B8C6;
+  --seal-light: #FBE4EC;
+  --seal-tone: gold;
+  /* Iniciales del lacre si la invitación no trae las suyas (`iniciales` de la portada), en letra
+     de imprenta con serif (la caligráfica no se lee a ese tamaño) */
+  --seal-initials: 'XV';
+  --seal-serif: 1;
+  --seal-font: var(--font-serif);
+
+  --shadow-card: 0 10px 22px -12px rgb(110 47 76 / 0.45);
+  --shadow-button: 0 6px 12px -6px rgb(110 47 76 / 0.55);
+  --panel-radius: 0;
+  --panel-shadow: none;
+  --panel-border: none;
+}
+
+/*
+ * La postal de la dedicatoria (diseño de Nueva York) en la paleta de miami: tinta y rayas
+ * ciruela y rosa viejo, y el botón del tema. Va en la sección para tomar los colores de la
+ * invitación (bloque "colores").
+ */
+:root[data-theme='miami'] .section--dedications--postal {
+  --postal-ink: var(--color-text);
+  --postal-ink-soft: var(--color-primary-soft);
+  --postal-stripe-a: var(--color-text);
+  --postal-stripe-b: var(--color-primary-soft);
+  --postal-button: var(--button-gradient);
+}
+
+/* Los rótulos en versalitas llevan mucho tracking. */
+:root[data-theme='miami'] .section--panel [data-text='subtitle'] {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/*
+ * El botón flotante de la música: una píldora «MÚSICA» (su ::after) pegada al círculo del botón. Al
+ * aparecer se ve la píldora entera; pasados unos segundos la etiqueta se encoge hacia el
+ * círculo (solo transform y opacity) y queda el círculo con el icono. Con «menos movimiento»
+ * no hay etiqueta, solo el círculo.
+ */
+:root[data-theme='miami'] .mini-player {
+  background: var(--color-ciruela);
+  color: var(--color-on-button);
+  box-shadow: var(--shadow-button);
+}
+:root[data-theme='miami'] .mini-player::after {
+  content: 'MÚSICA';
+  inset: 0 1.6rem 0 auto;
+  display: grid;
+  place-items: center;
+  width: auto;
+  padding: 0 1.1rem 0 1.2rem;
+  border: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--color-ciruela);
+  color: var(--color-on-button);
+  font-family: var(--font-caps);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  opacity: 1;
+  transform-origin: right center;
+  animation: miami-pill-fold calc(0.8s * var(--motion-scale)) ease-in calc(3.6s * var(--motion-scale)) forwards;
+  pointer-events: none;
+}
+@keyframes miami-pill-fold {
+  from {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='miami'] .mini-player::after {
+    display: none;
+  }
+}

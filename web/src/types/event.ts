@@ -542,7 +542,7 @@ export interface EventConfig {
   /** rol → familia; se aplica como --font-<rol>. */
   fonts: Record<string, string>
   sections: SectionConfig[]
-  family: { role: string; names: string[] }[]
+  family: { role: string; names: string[]; memorial?: boolean }[]
   itinerary: ItineraryItem[]
   locations: EventLocation[]
   hotels: EventHotel[]

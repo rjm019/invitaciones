@@ -1602,10 +1602,21 @@ final class InvitationConfigBuilder
             if ($role === '' || $names === []) {
                 continue;
             }
-            $groups[$role] = [...($groups[$role] ?? []), ...$names];
+            if (Normalizer::yes($item['memoria'] ?? 'NO')) {
+                $groups[] = ['role' => $role, 'names' => $names, 'memorial' => true];
+
+                continue;
+            }
+            $at = array_search($role, array_column(array_filter($groups, fn ($g) => ! isset($g['memorial'])), 'role'), true);
+            if ($at === false) {
+                $groups[] = ['role' => $role, 'names' => $names];
+            } else {
+                $key = array_keys(array_filter($groups, fn ($g) => ! isset($g['memorial'])))[$at];
+                $groups[$key]['names'] = [...$groups[$key]['names'], ...$names];
+            }
         }
 
-        return array_map(fn ($role, $names) => ['role' => (string) $role, 'names' => $names], array_keys($groups), $groups);
+        return $groups;
     }
 
     /** @return list<array<string, string>> */

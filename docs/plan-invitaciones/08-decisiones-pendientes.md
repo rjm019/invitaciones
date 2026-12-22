@@ -199,3 +199,10 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 91. **Violeta:** ¿fecha límite para confirmar? Quedó 15-dic (provisional).
 92. **Violeta:** ¿canción? Falta el MP3 (se sube en el gestor).
 93. **Violeta:** «cada invitada»: ¿confirman solo las niñas o también el adulto que acompaña? Cambia cuántos pases se generan.
+
+94. **Vane (XV, 6-feb-2027):** ¿canción? Falta el MP3 (se sube en el gestor); mientras, la sección de música está oculta.
+95. **Vane:** ¿fecha límite para confirmar? Quedó 23-ene-2027 (provisional).
+96. **Vane:** ¿mesa de regalos (tienda y número de evento) y lluvia de sobres? Hoy están ocultas.
+97. **Vane:** ¿la ceremonia es religiosa (misa) y es en Centala? Hoy dice «Ceremonia» a las 19:15 en Centala y la bendición dice «Con la bendición de Dios y el amor de mi familia».
+98. **Vane:** ¿su nombre completo? ¿El segundo nombre de su papá lleva acento? ¿Se queda la frase de la fecha («Hay noches que se viven una vez…», tomada de la referencia) o ponemos una propia?
+99. **Vane:** el texto de la vestimenta (vestido largo o midi, traje oscuro y corbata) es el de Annie: ¿se queda? ¿Habrá niños? Sobre las fotos: ¿se usan también las horizontales (v8, v10, v11, v12 del Drive)?
