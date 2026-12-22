@@ -1205,7 +1205,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn__city {
   font-size: calc(5cqi * var(--t-city-size, 1));
-  color: var(--t-city-color, var(--rn-ink));
+  color: var(--t-city-color, var(--t-place-color, var(--rn-ink)));
 }
 
 /*
@@ -1452,7 +1452,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 }
 .rn-full__city {
   font-size: calc(clamp(0.72rem, 3.8cqi, 0.95rem) * var(--t-city-size, 1));
-  color: var(--t-city-color, var(--rn-ink));
+  color: var(--t-city-color, var(--t-place-color, var(--rn-ink)));
 }
 .rn-full.is-growing .rn-full__photo {
   will-change: transform;
