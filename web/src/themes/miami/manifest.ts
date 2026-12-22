@@ -49,8 +49,8 @@ const theme: ThemeManifest = {
     rsvp: { variant: 'deckle', effects: ['reveal-slide', 'glitter'] },
     dedications: { variant: 'deckle', effects: ['reveal-slide'] },
     'guest-album': { effects: ['reveal-slide'] },
-    // El cierre es una foto a sangre con una bola colgando y el título en neón: sin panel.
-    closing: { panel: false, variant: 'neon', effects: ['disco-lights', 'glitter'] },
+    // El cierre es la foto entera con el título debajo, sin velo, bola ni neón: sin panel.
+    closing: { panel: false, variant: 'retrato', effects: ['reveal-slide'] },
     quote: { effects: ['reveal-slide'] },
     'photo-arch': { panel: false, variant: 'expandir' },
     'no-kids': { variant: 'deckle', effects: ['reveal-slide'] },

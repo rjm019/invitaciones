@@ -29,7 +29,7 @@ describe('tema miami', () => {
       'hero-envelope': 'sobre-forro',
       'save-the-date': 'bola-espejos',
       countdown: 'arco',
-      closing: 'neon',
+      closing: 'retrato',
     })
   })
 
@@ -47,9 +47,12 @@ describe('tema miami', () => {
   it('reparte la escarcha y las palmeras', async () => {
     const manifest = await loadTheme('miami')
     const effects = (type: string) => manifest!.sections[type]?.effects ?? []
-    for (const type of ['save-the-date', 'countdown', 'itinerary', 'rsvp', 'closing']) {
+    for (const type of ['save-the-date', 'countdown', 'itinerary', 'rsvp']) {
       expect(effects(type), type).toContain('glitter')
     }
     expect(effects('location')).toContain('palm-trees')
+    // El cierre va limpio: ni brillantina ni reflejos de disco.
+    expect(effects('closing')).not.toContain('glitter')
+    expect(effects('closing')).not.toContain('disco-lights')
   })
 })

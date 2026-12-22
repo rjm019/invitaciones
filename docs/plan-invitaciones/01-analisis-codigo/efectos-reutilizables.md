@@ -618,6 +618,7 @@ Sale de `seda` (mismos diseños de sección y portada `sobre-forro`). Todo es gl
 | fecha | `bola-espejos` | `SaveTheDateDisco.vue` | Copas que brindan, frase (`texto`), día de la semana y DD / MM / AA apilados en serif enorme (`numericDateParts`), y una bola de espejos que gira: tira de 8 cuadros (`bola-espejos-rosa-giro.webp`) movida con `steps()` y `translateX`. `titulo` es un rótulo opcional. Ranura `bola_giro` (`imagen_bola_giro`) |
 | cuenta regresiva | `arco` | `CountdownArc.vue` | «Faltan» y el reloj grande (días : horas : min : seg) sobre una colina de papel que llega a la orilla de la sección (margen negativo igual al relleno lateral) |
 | cierre | `neon` | `ClosingNeon.vue` | Foto a sangre con velo, una bola colgando de un hilo que se mece y el título en tubo de neón (`::after` con `data-neon`: solo cambia su opacity al entrar a la vista). Ranura `bola` (`imagen_bola`) |
+| cierre | `retrato` | `ClosingPortrait.vue` | Cierre limpio: la foto entera (`imagen` o la de portada, 2:3) sin velo, bola ni neón y, debajo, sobre el papel de la página, el título en letra de pluma y el texto en versalitas. Nada se mueve |
 
 - **`ChampagneToast.vue`** (`components/ui`): dos copas de línea fina que brindan, con una chispa que titila; toma `currentColor`.
 - **Bendición `vellum`, campo `memoria`:** un grupo con `memoria,SI` sale aparte (nunca se junta con otro del mismo rol), con una ✦ (`aria-hidden`) y nombres en cursiva más suaves; es un homenaje a quien ya no está. La config trae `memorial: true` solo en ese grupo.

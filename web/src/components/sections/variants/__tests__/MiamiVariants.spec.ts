@@ -5,6 +5,7 @@ import { sectionVariants } from '@/components/sectionVariants'
 import { provideEvent } from '@/composables/useEvent'
 import type { EventConfig, ResolvedSection } from '@/types/event'
 import ClosingNeon from '../ClosingNeon.vue'
+import ClosingPortrait from '../ClosingPortrait.vue'
 import CountdownArc from '../CountdownArc.vue'
 import SaveTheDateDisco from '../SaveTheDateDisco.vue'
 
@@ -39,6 +40,7 @@ describe('diseños del tema miami, registrados', () => {
     expect(sectionVariants['save-the-date']['bola-espejos']).toBeTypeOf('function')
     expect(sectionVariants.countdown.arco).toBeTypeOf('function')
     expect(sectionVariants.closing.neon).toBeTypeOf('function')
+    expect(sectionVariants.closing.retrato).toBeTypeOf('function')
   })
 })
 
@@ -104,5 +106,25 @@ describe('cierre con letrero de neón', () => {
     expect(w.find('.cn__photo').attributes('src')).toBe('/retrato.webp')
     expect(w.find('.cn__ball').attributes('src')).toBe('/otra-bola.webp')
     expect(w.find('.cn__title').text()).toBe('Nos vemos pronto')
+  })
+})
+
+describe('cierre de retrato', () => {
+  it('muestra la foto entera con el título y el texto debajo, sin velo ni bola ni neón', () => {
+    const w = render(ClosingPortrait, { title: 'Nos vemos pronto', text: 'Mis XV · Vane', image: '/cierre.webp' })
+    expect(w.find('.cp__photo').attributes('src')).toBe('/cierre.webp')
+    expect(w.find('.cp__title').text()).toBe('Nos vemos pronto')
+    expect(w.find('.cp__text').text()).toBe('Mis XV · Vane')
+    expect(w.find('.cp__title').attributes('data-neon')).toBeUndefined()
+    expect(w.find('.cp__veil').exists()).toBe(false)
+    expect(w.find('img.cp__ball').exists()).toBe(false)
+    expect(w.findAll('img')).toHaveLength(1)
+  })
+
+  it('sin foto propia usa la de portada y sin texto no escribe el párrafo', () => {
+    const w = render(ClosingPortrait, {})
+    expect(w.find('.cp__photo').attributes('src')).toBe('/retrato.webp')
+    expect(w.find('.cp__title').text()).toBe('Nos vemos pronto')
+    expect(w.find('.cp__text').exists()).toBe(false)
   })
 })

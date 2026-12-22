@@ -161,6 +161,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     liston: () => import('./sections/variants/ClosingRibbon.vue'),
     'sobre-marfil': () => import('./sections/variants/ClosingIvoryEnvelope.vue'),
     neon: () => import('./sections/variants/ClosingNeon.vue'),
+    retrato: () => import('./sections/variants/ClosingPortrait.vue'),
   },
 }
 
