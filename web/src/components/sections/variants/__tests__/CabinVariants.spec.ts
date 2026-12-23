@@ -1,3 +1,4 @@
+import QuoteLetter from '../QuoteLetter.vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick } from 'vue'
@@ -130,5 +131,24 @@ describe('lugar, tiras y cierre', () => {
     const w = render(ClosingCherubs, { decor: { cherubs: '/q.svg' }, text: 'Pronto' })
     expect(w.find('img').attributes('src')).toBe('/q.svg')
     expect(w.find('.ch__names').text()).toBe('Ana & Luis')
+  })
+})
+
+describe('QuoteLetter', () => {
+  const render = (text: string) =>
+    mount(QuoteLetter, { props: { section: { text } as never } })
+
+  it('reparte cada renglón: apertura, destacado, cuerpo y cierre', () => {
+    const wrapper = render('Uno\nDos\nTres\nCuatro\nCinco')
+    expect(wrapper.find('.ql__lead').text()).toBe('Uno')
+    expect(wrapper.find('.ql__highlight').text()).toBe('Dos')
+    expect(wrapper.findAll('.ql__body').map((p) => p.text())).toEqual(['Tres', 'Cuatro'])
+    expect(wrapper.find('.ql__closing').text()).toBe('Cinco')
+  })
+
+  it('con un solo renglón sale como párrafo', () => {
+    const wrapper = render('Solo una frase')
+    expect(wrapper.find('.ql__body').text()).toBe('Solo una frase')
+    expect(wrapper.find('.ql__highlight').exists()).toBe(false)
   })
 })

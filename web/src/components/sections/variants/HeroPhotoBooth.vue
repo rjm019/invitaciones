@@ -446,18 +446,20 @@ onBeforeUnmount(() => {
   line-height: 0.92;
   color: var(--t-subtitle-color, var(--color-caligrafia));
 }
+/* Acomodo que dejó el cliente en el gestor, en medidas del collage para que no cambie con la pantalla. */
 .pb__word--0 {
-  translate: -18% 0;
+  translate: calc(-18% - 1.2cqi) 4.3cqi;
 }
 .pb__word--1 {
   font-size: 0.66em;
-  translate: 4% 0;
+  translate: calc(4% + 0.9cqi) 5.9cqi;
 }
 .pb__word--2 {
-  translate: 16% 0;
+  translate: calc(16% + 1.2cqi) 9.6cqi;
 }
 .pb__date {
   margin-top: 0.75em;
+  translate: 3.3cqi 10.8cqi;
   font-family: var(--t-date-font, var(--font-serif));
   font-size: calc(6.4cqi * var(--t-date-size, 1));
   letter-spacing: 0.06em;

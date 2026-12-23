@@ -635,6 +635,7 @@ Sale de `seda` (mismos diseños de sección y portada `sobre-forro`). Todo es gl
 | `hoja` | fecha | Mes en una hoja con moño y el día en un corazón relleno (`--color-contador`); `hora,NO` guarda el día completo | `lazo` |
 | `odometro` | cuenta regresiva | Una línea `d:hh:mm:ss`; solo gira el dígito que cambia (`OdometerDigit`) | — |
 | `tiras` | galería | Fotos a color en dos tiras de cabina, con visor | — |
+| `carta` | frase | Texto largo repartido por renglones: apertura, destacado en caligrafía, cuerpo y cierre en versalitas | — |
 | `querubines` | cierre | Dibujo de línea, texto, despedida y nombres | `querubines` |
 
 Colores propios del tema: `caligrafia`, `contador` y `tinta_suave` (bloque `colores`). Piezas: `marco-barroco`, `mono-marfil`,

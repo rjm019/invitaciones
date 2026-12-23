@@ -81,6 +81,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     picado: () => import('./sections/variants/QuotePicado.vue'),
     nube: () => import('./sections/variants/QuoteCloud.vue'),
     spa: () => import('./sections/variants/QuoteSpaSign.vue'),
+    carta: () => import('./sections/variants/QuoteLetter.vue'),
   },
   itinerary: {
     avenida: () => import('./sections/variants/ItineraryAvenue.vue'),

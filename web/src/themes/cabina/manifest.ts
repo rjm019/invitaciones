@@ -44,6 +44,7 @@ const theme: ThemeManifest = {
         locket: 'relicario-oro.webp',
       },
     },
+    'music-player': { panel: false, effects: ['reveal-slide'] },
     location: { panel: false, variant: 'caligrafia', effects: ['reveal-slide'] },
     'save-the-date': {
       panel: false,
@@ -53,6 +54,7 @@ const theme: ThemeManifest = {
     },
     countdown: { panel: false, variant: 'odometro', effects: ['reveal-slide'] },
     gallery: { panel: false, variant: 'tiras', effects: ['reveal-slide'] },
+    quote: { panel: false, variant: 'carta', effects: ['reveal-slide'] },
     closing: {
       panel: false,
       variant: 'querubines',
