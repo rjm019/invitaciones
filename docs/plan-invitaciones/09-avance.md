@@ -946,3 +946,10 @@ Un solo fondo en `alberca` (7-dic): la portada (sobre y abierta) llega a las ori
 - Se omitió la vista del formulario (decisión del usuario). En producción desde el 23-dic (release v83; las dos subidas como eventos nuevos, con NAT idéntica); a partir de ahora su CSV de referencia es el del servidor. Moños en marfil (olivo en la segunda) y óvalo plisado en las dos, a pedido del usuario.
 - Después: la frase de los novios en una sección `frase` con la variante nueva `carta`, antes del cierre, y el acomodo de «Save the Date» que el usuario hizo en el gestor local, fijado en la portada en medidas del collage (con las filas de lienzo se descuadraba en pantallas anchas; borradores anteriores en `respaldos/`). Con la sección `musica` («Nuestra canción», sin archivo: el MP3 lo sube el usuario en el gestor); todo en producción desde el 23-dic.
 - Opción nueva en la sección de música, para cualquier tema: interruptor «Solo escuchar (sin reproductor)» (`musica,,solo_audio,SI`): la canción suena, la sección no se pinta y queda el botón flotante para pausarla; con Spotify no aplica.
+
+## 23-dic — Yoselin & Javier: queda la olivo
+
+- El cliente eligió la olivo: en producción pasó a `/e/boda-yoselin-javier` y la de la paleta del documento a `/e/boda-yoselin-javier-vintage` (se renombraron las carpetas en Fly; `-olivo` ya no existe).
+- Lugar: «Nuestra celebración», primero la ceremonia religiosa (sin lugar ni hora todavía) y después la fiesta en Spacio Jardín.
+- Cierre: «Más adelante les haremos llegar su invitación formal. Por ahora, ¡reserven la fecha!».
+- Se conservó la canción que subió el usuario, con «Solo escuchar». Solo cambió el diseño; sin deploy de código.
