@@ -1,0 +1,37 @@
+/*
+ * Cabina: marfil, tinta café grisácea (nunca negro), oro en los objetos, oliva en los
+ * botones y vino solo en el contador. Cada invitación cambia la paleta en su bloque
+ * "colores" (`fondo`, `texto`, `primario`… y los propios `caligrafia` y `contador`).
+ */
+:root[data-theme='cabina'] {
+  --color-bg: #f6f2ee;
+  --color-text: #5f534b;
+  --color-primary: #7f7132;
+  --color-primary-strong: #6a5e28;
+  --color-primary-soft: #e4ddc6;
+  --color-accent: #c49a6c;
+  --color-accent-soft: #e6cba6;
+  --color-accent-strong: #6a5e28;
+  --color-surface: #faf7f4;
+  --color-frame: #ddd5cd;
+  --color-paper: #fdfbf8;
+  --color-panel: #faf7f4;
+  --color-panel-alt: #f1ede8;
+  --color-on-button: #fdfbf8;
+  /* Propios: la tinta suave (etiquetas), la caligrafía y el contador. */
+  --color-tinta-suave: #76695f;
+  --color-caligrafia: #6f6355;
+  --color-contador: #5e2028;
+
+  --shadow-card: 0 6px 14px rgb(60 45 35 / 0.2), 0 1px 2px rgb(60 45 35 / 0.16);
+  --shadow-button: 0 3px 8px rgb(60 45 35 / 0.18);
+  --shadow-object: drop-shadow(0 10px 14px rgb(80 55 35 / 0.22));
+  --panel-radius: 0;
+  --panel-shadow: none;
+  --panel-border: none;
+}
+
+/* Mucho aire entre una escena y la siguiente. */
+:root[data-theme='cabina'] main section + section {
+  padding-block: 2rem;
+}

@@ -625,3 +625,18 @@ Sale de `seda` (mismos diseños de sección y portada `sobre-forro`). Todo es gl
 - **Piezas** (`themes/_shared/assets/`, de `web/scripts/render-miami/`): `bola-espejos-rosa-sola`, `bola-espejos-rosa-giro`, `bolas-colgantes` (`adorno_arriba`: cadena de perlitas en festones con bolas; repite en horizontal), `forro-espejos` (**máscara**: `sobre-forro` solo lee su alfa y la tiñe con la paleta) y `papel-perla` (fondo de página en mosaico de 256 px). Los eventos las copian a su `media/` (ver `eventos/xv-vane/armar.py`).
 - **Con una sola ubicación**, `bolsillo` no muestra la etiqueta ni la hora (solo con dos o más): van en el `titulo`.
 - **Trampa:** el servidor de desarrollo de PHP atiende de uno en uno; una petición lenta al clima (servicio externo) traba todo lo demás en las capturas.
+
+## Tema `cabina` (save the date vintage, 23-dic): diseños y piezas
+
+| Variante | Sección | Qué hace | Ranuras |
+|---|---|---|---|
+| `cabina` | portada | Marco con ranura que imprime una tira en blanco y negro; al tocar, collage por capas. Fecha `DD.MM.AA`, «Save the Date» (o `subtitulo`) e iniciales sobre el relicario | `marco`, `lazo`, `lazo_largo`, `ovalo`, `liston`, `alcatraz`, `relicario`, `tira_1..3` |
+| `caligrafia` | ubicación | Lugar en letra de pluma, sin tarjetas | — |
+| `hoja` | fecha | Mes en una hoja con moño y el día en un corazón relleno (`--color-contador`); `hora,NO` guarda el día completo | `lazo` |
+| `odometro` | cuenta regresiva | Una línea `d:hh:mm:ss`; solo gira el dígito que cambia (`OdometerDigit`) | — |
+| `tiras` | galería | Fotos a color en dos tiras de cabina, con visor | — |
+| `querubines` | cierre | Dibujo de línea, texto, despedida y nombres | `querubines` |
+
+Colores propios del tema: `caligrafia`, `contador` y `tinta_suave` (bloque `colores`). Piezas: `marco-barroco`, `mono-marfil`,
+`mono-olivo`, `liston-saten-{marfil,olivo}`, `ovalo-perlas-{marfil,olivo}`, `alcatraces-crema`, `relicario-oro` y
+`querubines.svg`. Salvo los querubines y el óvalo (Blender, `ovalo.py`; lo pidió el usuario en las dos paletas), son fotografías recortadas (`web/scripts/render-cabina/`, con créditos). Para cambiar una pieza en un evento, se copia a su `media/` y se pone en `imagen_<ranura>`.

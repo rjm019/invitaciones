@@ -206,3 +206,10 @@ Salieron durante la implementación y se juntaron para el final. Al responder un
 97. **Vane:** ¿la ceremonia es religiosa (misa) y es en Centala? Hoy dice «Ceremonia» a las 19:15 en Centala y la bendición dice «Con la bendición de Dios y el amor de mi familia».
 98. **Vane:** ¿su nombre completo? ¿El segundo nombre de su papá lleva acento? ¿Se queda la frase de la fecha («Hay noches que se viven una vez…», tomada de la referencia) o ponemos una propia?
 99. **Vane:** el texto de la vestimenta (vestido largo o midi, traje oscuro y corbata) es el de Annie: ¿se queda? ¿Habrá niños? Sobre las fotos: ¿se usan también las horizontales (v8, v10, v11, v12 del Drive)?
+
+### Save the date de Yoselin & Javier (tema `cabina`, 23-dic)
+
+100. **¿Cuál propuesta se queda?** La vintage (`boda-yoselin-javier`) o la olivo (`boda-yoselin-javier-olivo`).
+101. **¿A qué hora es la boda?** La cuenta corre al inicio del 17-abr-2027 y el calendario guarda el día completo.
+102. **¿Canción?** Hoy no tiene música.
+103. **¿La dirección final?** Se llama `boda-yoselin-javier`; si se publica la olivo, ¿con ese mismo nombre?

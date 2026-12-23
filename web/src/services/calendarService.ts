@@ -89,6 +89,14 @@ export function eventWeek(iso: string, timeZone: string, weekStartsOn: 0 | 1 = 0
   })
 }
 
+/** El día del evento (en su zona) como rango de todo el día: el final no cuenta. */
+function allDayRange(iso: string, timeZone: string): string {
+  const { year, month, day } = localDate(iso, timeZone)
+  const stamp = (d: number) => new Date(d).toISOString().slice(0, 10).replace(/-/g, '')
+  const first = Date.UTC(year, month - 1, day)
+  return `${stamp(first)}/${stamp(first + 86_400_000)}`
+}
+
 /** Enlace "Agregar a Google Calendar" con el evento ya escrito. */
 export function googleCalendarUrl(event: {
   title: string
@@ -96,6 +104,8 @@ export function googleCalendarUrl(event: {
   hours?: number
   location?: string
   details?: string
+  /** Zona del evento: con ella es de todo el día (aún no hay hora) y `hours` no cuenta. */
+  allDay?: string
 }): string {
   const start = new Date(event.startsAt)
   const end = new Date(start.getTime() + (event.hours ?? 6) * 3_600_000)
@@ -107,7 +117,7 @@ export function googleCalendarUrl(event: {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: event.title,
-    dates: `${stamp(start)}/${stamp(end)}`,
+    dates: event.allDay ? allDayRange(event.startsAt, event.allDay) : `${stamp(start)}/${stamp(end)}`,
   })
   if (event.location) params.set('location', event.location)
   if (event.details) params.set('details', event.details)

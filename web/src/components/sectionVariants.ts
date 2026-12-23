@@ -24,6 +24,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     'sobre-vaquero': () => import('./sections/variants/HeroRodeoEnvelope.vue'),
     flotador: () => import('./sections/variants/HeroPoolFloat.vue'),
     'sobre-alberca': () => import('./sections/variants/HeroPoolEnvelope.vue'),
+    cabina: () => import('./sections/variants/HeroPhotoBooth.vue'),
   },
   'music-player': {
     vinilo: () => import('./sections/variants/MusicVinyl.vue'),
@@ -52,6 +53,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     'bola-espejos': () => import('./sections/variants/SaveTheDateDisco.vue'),
     'sobre-celeste': () => import('./sections/variants/SaveTheDateCelestial.vue'),
     toalla: () => import('./sections/variants/SaveTheDateTowel.vue'),
+    hoja: () => import('./sections/variants/SaveTheDateSheet.vue'),
   },
   'photo-arch': {
     ventana: () => import('./sections/variants/PhotoTower.vue'),
@@ -71,6 +73,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     boleto: () => import('./sections/variants/LocationTicket.vue'),
     letrero: () => import('./sections/variants/LocationSignpost.vue'),
     escalerilla: () => import('./sections/variants/LocationPoolSign.vue'),
+    caligrafia: () => import('./sections/variants/LocationScript.vue'),
   },
   quote: {
     neon: () => import('./sections/variants/QuoteNeon.vue'),
@@ -112,6 +115,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     lacres: () => import('./sections/variants/CountdownSeals.vue'),
     banderines: () => import('./sections/variants/CountdownBunting.vue'),
     pelotas: () => import('./sections/variants/CountdownBeachBalls.vue'),
+    odometro: () => import('./sections/variants/CountdownOdometer.vue'),
   },
   'envelope-rain': {
     sobre: () => import('./sections/variants/EnvelopeRainShower.vue'),
@@ -131,6 +135,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     cartel: () => import('./sections/variants/GalleryPosters.vue'),
     'arco-globos': () => import('./sections/variants/GalleryPoolBalloons.vue'),
     'capas-globos': () => import('./sections/variants/GalleryPoolLayers.vue'),
+    tiras: () => import('./sections/variants/GalleryStrips.vue'),
   },
   hotels: {
     colgantes: () => import('./sections/variants/HotelsHangers.vue'),
@@ -162,6 +167,7 @@ export const sectionVariants: Record<string, Record<string, Loader>> = {
     'sobre-marfil': () => import('./sections/variants/ClosingIvoryEnvelope.vue'),
     neon: () => import('./sections/variants/ClosingNeon.vue'),
     retrato: () => import('./sections/variants/ClosingPortrait.vue'),
+    querubines: () => import('./sections/variants/ClosingCherubs.vue'),
   },
 }
 

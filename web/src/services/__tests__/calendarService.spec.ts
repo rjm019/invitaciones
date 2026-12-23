@@ -66,3 +66,14 @@ describe('googleCalendarUrl', () => {
     expect(url.searchParams.get('location')).toBe('Salón')
   })
 })
+
+describe('evento de todo el día', () => {
+  it('usa el día del evento en su zona, sin hora', () => {
+    const url = googleCalendarUrl({
+      title: 'Boda',
+      startsAt: '2027-04-17T00:00:00-06:00',
+      allDay: 'America/Mexico_City',
+    })
+    expect(decodeURIComponent(url)).toContain('dates=20270417/20270418')
+  })
+})
