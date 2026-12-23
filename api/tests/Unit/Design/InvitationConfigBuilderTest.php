@@ -576,6 +576,18 @@ class InvitationConfigBuilderTest extends TestCase
         $this->assertCount(2, $demo['photos']);
     }
 
+    public function test_music_can_be_heard_without_showing_its_player(): void
+    {
+        $music = fn (array $fields) => $this->build($this->minimal(
+            [new DesignSection('musica', ['visible' => 'SI', ...$fields])],
+            ['musica_audio' => 'c.mp3'],
+        ))->config['sections'][0];
+
+        $this->assertArrayNotHasKey('audio_only', $music([]));
+        $this->assertArrayNotHasKey('audio_only', $music(['solo_audio' => 'NO']));
+        $this->assertTrue($music(['solo_audio' => 'SI'])['audio_only']);
+    }
+
     public function test_music_start_is_omitted_when_empty_or_zero_and_exposed_when_positive(): void
     {
         $base = $this->build($this->minimal(event: ['musica_audio' => 'c.mp3']));

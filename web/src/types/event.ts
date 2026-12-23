@@ -368,6 +368,8 @@ export interface SectionConfig {
   references?: DressReference[]
   /** Vestimenta: encabezado de los colores sugeridos (sin él, «Paleta sugerida»). */
   palette_title?: string
+  /** Música: la canción suena sin que se pinte la sección. */
+  audio_only?: boolean
   /** Vestimenta: el accesorio especial (título, texto y dibujos de línea, hasta 4). */
   accessory?: DressAccessory
   /** Historia: sus momentos (hasta 8). */

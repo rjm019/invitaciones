@@ -443,6 +443,7 @@ final class InvitationConfigBuilder
             'background' => $background === [] ? null : $background,
             'effects' => $effects,
             'visible' => true,
+            'audio_only' => $kind === 'musica' && Normalizer::yes($f['solo_audio'] ?? '') ? true : null,
             'desktop' => self::DESKTOP[$desktop] ?? null,
             'edge' => $edge,
             'silhouette' => $this->choice($f['silueta'] ?? '', Catalog::SILHOUETTES, $id, 'silueta'),

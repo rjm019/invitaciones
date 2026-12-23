@@ -248,6 +248,14 @@ describe('withContent', () => {
     expect(types(withContent(all, event(null), after))).toEqual(['quote'])
   })
 
+  it('la música de «solo escuchar» no se pinta, salvo que suene por Spotify', () => {
+    const list = [section({ type: 'music-player', audio_only: true }), section({ type: 'quote' })]
+    expect(types(withContent(list, event(null), before))).toEqual(['quote'])
+    const spotify = event(null)
+    const played = { ...spotify, music: { ...spotify.music, source: 'spotify' as const } }
+    expect(types(withContent(list, played, before))).toEqual(['music-player', 'quote'])
+  })
+
   it('el hospedaje solo aparece si la pestaña hoteles trae alguno', () => {
     const list = [section({ type: 'hotels' }), section({ type: 'quote' })]
     expect(types(withContent(list, event(null), before))).toEqual(['hotels', 'quote'])

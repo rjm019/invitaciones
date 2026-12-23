@@ -345,6 +345,8 @@ Campos comunes: `x`, `y` y `ancho` en % del ancho de `.section__content` (tambi�
 - `musica_inicio` (solo con MP3): segundo en que empieza la canción, entero de 0 a 36000 (vacío o 0 = desde el principio; 45 se salta la intro). Debe ser menor que la duración del MP3: el gestor la muestra al elegir el archivo, el servidor la lee de las cabeceras del MP3 y rechaza un inicio que no cabe, y el reproductor ignora un valor mayor a la duración. Al repetir, la canción regresa a ese segundo. Con Spotify se ignora.
 - `spotify`: suena la playlist (o la canción) de `spotify` (el enlace de Compartir → Copiar enlace). El reproductor de Spotify aparece en la sección `playlist` (o, si no hay, debajo del reproductor `musica`) y los controles dorados y el botón flotante lo manejan. Quien no tiene sesión de Spotify en ese navegador oye muestras de 30 s por canción; en iPhone, Safari puede pedir tocar ▶ en el reproductor (la invitación lo avisa).
 
+`musica,,solo_audio,SI` (interruptor «Solo escuchar (sin reproductor)» en el gestor): la canción suena al abrir, pero la sección no se pinta; queda el botón flotante para pausarla. Solo con MP3: con Spotify la sección se muestra igual.
+
 Sin `musica_fuente`: se usa el MP3 si hay; si no hay MP3 pero sí playlist, Spotify. Con MP3, la `playlist` es un reproductor aparte (al tocarlo se pausa la canción de la invitación).
 
 **Playlist** (`playlist`): la playlist de `spotify` con su lista de canciones, como la comparte Spotify. Se puede tocar: play, pausa, elegir canción y recorrer la lista dentro del reproductor. `variante`: `completa` (por defecto, se ven unas 7 canciones), `lista` (3, el tamaño estándar de Spotify) o `compacta` (solo portada y botón). Sin enlace válido de Spotify la sección no aparece.

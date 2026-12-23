@@ -111,6 +111,8 @@ export function withContent<T extends SectionConfig>(
   now: number,
 ): T[] {
   return sections.filter((s) => {
+    // «Solo escuchar»: con Spotify no aplica, su reproductor tiene que estar en la página.
+    if (s.type === 'music-player' && s.audio_only) return event.music.source === 'spotify'
     if (s.type === 'spotify') return spotifyEmbed(event.music.spotify_url) !== null
     if (s.type === 'hotels') return event.hotels.length > 0
     // La mesa con estuche también se sostiene sola con su título o su texto.
